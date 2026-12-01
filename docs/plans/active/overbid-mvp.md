@@ -154,7 +154,7 @@
   - Files: `apps/web/src/server/do/GameRoomDO.ts`, `apps/web/test/gameRoom.test.ts`
   - Work: Wire `PartyServer` (`hibernate: true`), seat configuration, `game-core` state transitions, alarm-driven turn timeouts & bot think delays (`1.2–3.2s`), 40s reconnect grace & automatic host transfer, free chat + quick taunts, and rematch resets.
   - Proof: `pnpm --filter @overbid/web test -- gameRoom`
-- [ ] **Commit 10:** `feat(server): implement Hono HTTP API and sharded MatchmakerDO with bot backfill`
+- [x] **Commit 10:** `feat(server): implement Hono HTTP API and sharded MatchmakerDO with bot backfill`
   - Files: `apps/web/src/server/do/MatchmakerDO.ts`, `apps/web/src/server/index.ts`, `apps/web/test/api.test.ts`
   - Work: Implement Hono routes (`/api/health`, `/api/themes`, `/api/rooms`, `/api/matchmaking/join`, `/api/matches/:id`), PartyServer routing (`/parties/*`), and regional `MatchmakerDO` (`region:lang` shards) with 10s bot-backfill alarm.
   - Proof: `pnpm --filter @overbid/web test`

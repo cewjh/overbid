@@ -12,6 +12,7 @@
     "@overbid/game-core": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.2",
+    "hono": "^4.13.23",
     "partyserver": "^0.5.10",
     "zod": "^3.25.76"
   },

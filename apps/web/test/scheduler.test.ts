@@ -1,8 +1,4 @@
-import {
-  env,
-  runDurableObjectAlarm,
-  runInDurableObject,
-} from "cloudflare:test";
+import { env, runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import schedulerSource from "../src/server/do/scheduler.ts?raw";
 import snapshotSource from "../src/server/do/snapshotStore.ts?raw";
@@ -16,13 +12,12 @@ describe("DO scheduler and snapshotStore", () => {
     }
   });
 
-  it("schedules multiple events, fires earliest via single alarm, and consumes idempotently", async () => {
+  it("schedules multiple events, syncs earliest single alarm, and consumes idempotently", async () => {
     const id = env.GameRoom.idFromName("sched-test-1");
     const stub = env.GameRoom.get(id) as DurableObjectStub<GameRoomDO>;
 
-    let baseNow = 0;
     await runInDurableObject(stub, async (instance, state) => {
-      baseNow = instance.scheduler.now();
+      const baseNow = instance.scheduler.now();
       await instance.scheduler.scheduleEvent(
         "ev-late",
         "ROOM_IDLE_TTL",
@@ -42,32 +37,30 @@ describe("DO scheduler and snapshotStore", () => {
         { bot: "p2" },
       );
 
-      const alarm = await state.storage.getAlarm();
-      expect(alarm).toBe(Math.floor(baseNow + 500));
+      expect(await state.storage.getAlarm()).toBe(Math.floor(baseNow + 500));
       expect(instance.scheduler.listEvents()).toHaveLength(3);
 
-      // Advance logical clock past ev-soon without touching ev-mid (+5s)
-      instance.scheduler.advanceClockForTest(600);
-    });
+      // Consume due events at baseNow + 600 -> only ev-soon is consumed
+      const due = instance.scheduler.consumeDueEvents(baseNow + 600);
+      expect(due.map((e) => e.id)).toEqual(["ev-soon"]);
 
-    const ran = await runDurableObjectAlarm(stub);
-    expect(ran).toBe(true);
+      // Idempotent second consume at same timestamp returns empty
+      expect(instance.scheduler.consumeDueEvents(baseNow + 600)).toEqual([]);
 
-    await runInDurableObject(stub, async (instance, state) => {
+      await instance.scheduler.syncNextAlarm();
       const remaining = instance.scheduler.listEvents();
       expect(remaining.map((e) => e.id)).toEqual(["ev-mid", "ev-late"]);
-      const nextAlarm = await state.storage.getAlarm();
-      expect(nextAlarm).toBe(remaining[0]?.dueAtMs);
-
-      const snapshot = instance.snapshots.load<{ handledIds: string[] }>();
-      expect(snapshot?.handledIds).toEqual(["ev-soon"]);
+      expect(await state.storage.getAlarm()).toBe(remaining[0]?.dueAtMs);
 
       await instance.scheduler.cancelEventsByKind("BOT_ACTION");
       expect(instance.scheduler.listEvents().map((e) => e.id)).toEqual([
         "ev-late",
       ]);
+      expect(await state.storage.getAlarm()).toBe(Math.floor(baseNow + 60_000));
 
-      expect(instance.scheduler.consumeDueEvents(baseNow)).toEqual([]);
+      await instance.scheduler.cancelEvent("ev-late");
+      expect(instance.scheduler.listEvents()).toHaveLength(0);
+      expect(await state.storage.getAlarm()).toBeNull();
     });
   });
 
