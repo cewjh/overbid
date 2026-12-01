@@ -1,34 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
-import { AlarmScheduler } from "./do/scheduler.js";
-import { SnapshotStore } from "./do/snapshotStore.js";
+import { routePartykitRequest } from "partyserver";
+import { GameRoomDO } from "./do/GameRoomDO.js";
 
-export class GameRoomDO extends DurableObject<Env> {
-  readonly scheduler: AlarmScheduler;
-  readonly snapshots: SnapshotStore;
-
-  constructor(ctx: DurableObjectState, env: Env) {
-    super(ctx, env);
-    this.scheduler = new AlarmScheduler(ctx.storage);
-    this.snapshots = new SnapshotStore(ctx.storage);
-  }
-
-  override async fetch(): Promise<Response> {
-    return new Response("GameRoomDO stub", { status: 200 });
-  }
-
-  override async alarm(): Promise<void> {
-    const events = this.scheduler.consumeDueEvents(this.scheduler.now());
-    if (events.length > 0) {
-      const existing = this.snapshots.load<{ handledIds: string[] }>() ?? {
-        handledIds: [],
-      };
-      this.snapshots.save({
-        handledIds: [...existing.handledIds, ...events.map((e) => e.id)],
-      });
-    }
-    await this.scheduler.syncNextAlarm();
-  }
-}
+export { GameRoomDO };
 
 export class MatchmakerDO extends DurableObject<Env> {
   override async fetch(): Promise<Response> {
@@ -37,7 +11,9 @@ export class MatchmakerDO extends DurableObject<Env> {
 }
 
 export default {
-  async fetch(): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const partyRes = await routePartykitRequest(request, env);
+    if (partyRes) return partyRes;
     return new Response("ok", { status: 200 });
   },
 };

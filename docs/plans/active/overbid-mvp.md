@@ -150,7 +150,7 @@
   - Files: `apps/web/src/server/do/scheduler.ts`, `apps/web/src/server/do/snapshotStore.ts`, `apps/web/test/scheduler.test.ts`
   - Work: Implement `scheduled_events` table + `syncNextAlarm()` + idempotent `consumeDueEvents()` + compact single-row `room_state` JSON persistence; verify zero `setTimeout`/`setInterval` usage.
   - Proof: `pnpm --filter @overbid/web test -- scheduler`
-- [ ] **Commit 9:** `feat(server): implement PartyServer GameRoomDO with turn loop, bots, chat and reconnect`
+- [x] **Commit 9:** `feat(server): implement PartyServer GameRoomDO with turn loop, bots, chat and reconnect`
   - Files: `apps/web/src/server/do/GameRoomDO.ts`, `apps/web/test/gameRoom.test.ts`
   - Work: Wire `PartyServer` (`hibernate: true`), seat configuration, `game-core` state transitions, alarm-driven turn timeouts & bot think delays (`1.2–3.2s`), 40s reconnect grace & automatic host transfer, free chat + quick taunts, and rematch resets.
   - Proof: `pnpm --filter @overbid/web test -- gameRoom`
