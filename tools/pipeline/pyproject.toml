@@ -1,0 +1,31 @@
+[project]
+name = "overbid-pipeline"
+version = "0.1.0"
+description = "Offline content generation, WebP asset processing, and DeepEval/Langfuse evaluation suite for overbid"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "pydantic>=2.10",
+  "google-genai>=1.0",
+  "pillow>=11.0",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+evals = [
+  "deepeval>=2.0",
+  "langfuse>=5.0",
+]
+assets = [
+  "rembg>=2.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "evals"]
+markers = [
+  "live_llm: Live Gemini DeepEval and Langfuse experiment tests (cost-bearing)",
+]

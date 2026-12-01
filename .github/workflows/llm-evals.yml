@@ -1,0 +1,63 @@
+name: LLM Roast Judge Evals
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/web/src/server/judge/**"
+      - "packages/game-core/src/protocol.ts"
+      - "tools/pipeline/evals/**"
+  pull_request:
+    paths:
+      - "apps/web/src/server/judge/**"
+      - "packages/game-core/src/protocol.ts"
+      - "tools/pipeline/evals/**"
+
+jobs:
+  deterministic-gate:
+    name: Tier 1-2 Deterministic Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm biome check .
+      - run: pnpm --filter @overbid/game-core test
+      - run: pnpm --filter @overbid/web test -- judge
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv --directory tools/pipeline sync --dev
+      - run: uv --directory tools/pipeline run pytest evals/test_roast_judge_eval.py -m "not live_llm"
+
+  live-deepeval:
+    name: DeepEval GeminiModel GEval & Langfuse Experiment
+    needs: deterministic-gate
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+      LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+      LANGFUSE_BASE_URL: https://cloud.langfuse.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Sync eval dependencies
+        run: uv --directory tools/pipeline sync --dev --extra evals
+      - name: Run live DeepEval GEval suite (when GEMINI_API_KEY configured)
+        if: env.GEMINI_API_KEY != ''
+        run: uv --directory tools/pipeline run pytest evals/test_roast_judge_eval.py -m live_llm
+      - name: Sync Langfuse experiment (when Langfuse credentials configured)
+        if: env.GEMINI_API_KEY != '' && env.LANGFUSE_PUBLIC_KEY != '' && env.LANGFUSE_SECRET_KEY != ''
+        run: uv --directory tools/pipeline run python evals/run_langfuse_experiment.py --live
