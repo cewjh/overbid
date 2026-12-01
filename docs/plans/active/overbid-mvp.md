@@ -131,7 +131,7 @@
   - Files: `packages/game-core/package.json`, `packages/game-core/tsconfig.json`, `packages/game-core/src/types.ts`, `packages/game-core/src/protocol.ts`, `packages/game-core/src/i18n.ts`, `packages/game-core/src/index.ts`, `packages/game-core/test/protocol.test.ts`
   - Work: Implement pure TS domain models, `JudgeVerdictSchema` (roast/commentary fields strictly above rankings/winner), all C2S/S2C Zod schemas, and TR/EN taunt registries.
   - Proof: `pnpm --filter @overbid/game-core test`
-- [ ] **Commit 5:** `feat(game-core): implement seeded turn-based auction state machine and all edge cases`
+- [x] **Commit 5:** `feat(game-core): implement seeded turn-based auction state machine and all edge cases`
   - Files: `packages/game-core/src/engine.ts`, `packages/game-core/test/engine.test.ts`
   - Work: Implement Fisher-Yates seeded shuffle, 2–6 player support, budget/minStep scaling (`$20–$50` -> `$1`, `$100` -> `$5`), rotating mandatory opening bid, raise/pass-out, pre-pass `0 ms` skip, turn timeout auto-pass, early bankruptcy (`cash < minStep`), single remaining eligible player auto-claim, `scene_slots` replacement tracking, and match completion detection.
   - Proof: `pnpm --filter @overbid/game-core test`
