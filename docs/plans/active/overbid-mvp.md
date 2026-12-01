@@ -127,7 +127,7 @@
 
 ### Phase 1 — Pure Game Core (`packages/game-core`)
 
-- [ ] **Commit 4:** `feat(game-core): define shared types, i18n keys and Zod WS/HTTP protocol schemas`
+- [x] **Commit 4:** `feat(game-core): define shared types, i18n keys and Zod WS/HTTP protocol schemas`
   - Files: `packages/game-core/package.json`, `packages/game-core/tsconfig.json`, `packages/game-core/src/types.ts`, `packages/game-core/src/protocol.ts`, `packages/game-core/src/i18n.ts`, `packages/game-core/src/index.ts`, `packages/game-core/test/protocol.test.ts`
   - Work: Implement pure TS domain models, `JudgeVerdictSchema` (roast/commentary fields strictly above rankings/winner), all C2S/S2C Zod schemas, and TR/EN taunt registries.
   - Proof: `pnpm --filter @overbid/game-core test`
