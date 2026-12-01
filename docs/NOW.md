@@ -1,10 +1,10 @@
 # NOW — Current Workspace State
 
 - **Last updated:** 2026-12-01
-- **Current milestone:** Phase 3 in progress — Commit 13 complete (Python uv + Pydantic v2 batch theme generator).
+- **Current milestone:** Phase 3 in progress — Commit 14 complete (WebP asset processor, R2 uploader, D1 seed exporter).
 
 ## Next, in Order
-1. Complete Phase 3 (Commit 14: WebP/rembg processor, R2 uploader & D1 seed exporter; Commit 15: 3 MVP themes & visual assets).
+1. Complete Phase 3 (Commit 15: Generate & validate 3 MVP themes + visual assets + R2/D1 seed).
 2. Execute Phase 2 (`apps/web/src/server` + `tools/pipeline/evals`: Commits 7–12 — D1, DO scheduler/rooms/matchmaker, Roast Judge + Langfuse OTLP, DeepEval).
 3. Execute Phase 3 (`tools/pipeline`: Commits 13–15 — offline content & asset pipeline + 3 MVP themes to R2/D1).
 4. Execute Phase 4–5 (React 19 SPA, layered DOM scene, Canvas result card, E2E verification, production deploy).

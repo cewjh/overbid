@@ -173,7 +173,7 @@
   - Files: `tools/pipeline/pyproject.toml`, `tools/pipeline/src/overbid_pipeline/__init__.py`, `tools/pipeline/src/overbid_pipeline/models.py`, `tools/pipeline/src/overbid_pipeline/generate_theme.py`, `tools/pipeline/tests/test_models.py`
   - Work: Set up `uv` venv, define strict Pydantic v2 models enforcing `base_value` tier quotas (cheap/trap/mid/star), `0–100%` scene bounds, and TR/EN strings; implement `google-genai` batch generator.
   - Proof: `uv --directory tools/pipeline run pytest`
-- [ ] **Commit 14:** `feat(pipeline): add rembg/Pillow WebP processor, R2 uploader and D1 seed exporter`
+- [x] **Commit 14:** `feat(pipeline): add rembg/Pillow WebP processor, R2 uploader and D1 seed exporter`
   - Files: `tools/pipeline/src/overbid_pipeline/process_assets.py`, `tools/pipeline/src/overbid_pipeline/publish.py`, `tools/pipeline/src/overbid_pipeline/cli.py`, `tools/pipeline/tests/test_pipeline.py`
   - Work: Implement automated background removal (`rembg`), alpha crop + WebP optimization (`Pillow`), R2 upload helper, and idempotent D1 seed SQL generator.
   - Proof: `uv --directory tools/pipeline run pytest`
