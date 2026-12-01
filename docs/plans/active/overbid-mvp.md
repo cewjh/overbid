@@ -120,7 +120,7 @@
   - Files: `AGENTS.md`, `.agents/skills/cf-do-rules/SKILL.md`, `.agents/skills/game-core-testing/SKILL.md`, `.githooks/pre-commit`, `.githooks/commit-msg`, `.github/workflows/ci.yml`
   - Work: Create `<150`-line root `AGENTS.md` pointing to `docs/NOW.md` and `docs/INVARIANTS.md`; enable `git config core.hooksPath .githooks`; block commits matching secret patterns (`AQ\.`, `AIza`, `sk-`, `sk-lf-`, `.dev.vars`), enforce Conventional Commits, run Biome + `game-core` tests on pre-commit and PR CI.
   - Proof: `git config core.hooksPath; pnpm biome check .`
-- [ ] **Commit 3:** `chore(infra): configure wrangler, D1, R2 CORS policy and AI Gateway bindings`
+- [x] **Commit 3:** `chore(infra): configure wrangler, D1, R2 CORS policy and AI Gateway bindings`
   - Files: `apps/web/package.json`, `apps/web/wrangler.jsonc`, `apps/web/.dev.vars.example`
   - Work: Provision Cloudflare D1 database (`overbid-db`), R2 bucket (`overbid-assets`) with `GET`/`HEAD` CORS headers for Canvas export, and AI Gateway (`overbid-gw`) via Cloudflare MCP / Wrangler; configure `wrangler.jsonc` bindings and DO SQLite migrations; document `GOOGLE_GENERATIVE_AI_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` in `.dev.vars.example` and prompt user to populate `LANGFUSE_SECRET_KEY` locally (`apps/web/.dev.vars`, `tools/pipeline/.env`) and via `wrangler secret put` before live tracing; verify gitignored `.dev.vars` and `.env` never appear in `git status`.
   - Proof: `pnpm --filter @overbid/web exec wrangler types`

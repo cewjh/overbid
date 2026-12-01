@@ -1,0 +1,16 @@
+{
+  "name": "@overbid/web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "typegen": "wrangler types",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250410.0",
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.14.0"
+  }
+}

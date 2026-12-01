@@ -1,0 +1,54 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "overbid",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/parties/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "overbid-db",
+      "database_id": "4069aa8b-10ad-49d7-bb92-d3ef8eca9175",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ASSETS_BUCKET",
+      "bucket_name": "overbid-assets"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "GameRoom",
+        "class_name": "GameRoomDO"
+      },
+      {
+        "name": "Matchmaker",
+        "class_name": "MatchmakerDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["GameRoomDO", "MatchmakerDO"]
+    }
+  ],
+  "vars": {
+    "AI_GATEWAY_ID": "overbid-gw",
+    "CF_ACCOUNT_ID": "8e48bfbe0756e8e730d36d9a1b2f836a",
+    "PUBLIC_ASSETS_BASE_URL": "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev",
+    "LANGFUSE_BASE_URL": "https://cloud.langfuse.com"
+  }
+}

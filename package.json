@@ -15,5 +15,12 @@
     "@biomejs/biome": "^2.0.0",
     "typescript": "^5.8.2",
     "vitest": "^3.2.4"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd",
+      "sharp"
+    ]
   }
 }
