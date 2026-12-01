@@ -1,0 +1,31 @@
+# Secrets & Environment Variables (NEVER COMMIT)
+.dev.vars
+**/.dev.vars
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+!**/.dev.vars.example
+*.key
+*.pem
+
+# JS / TS / Cloudflare
+node_modules/
+dist/
+.wrangler/
+.vite/
+coverage/
+*.tsbuildinfo
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
