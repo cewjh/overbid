@@ -135,7 +135,7 @@
   - Files: `packages/game-core/src/engine.ts`, `packages/game-core/test/engine.test.ts`
   - Work: Implement Fisher-Yates seeded shuffle, 2–6 player support, budget/minStep scaling (`$20–$50` -> `$1`, `$100` -> `$5`), rotating mandatory opening bid, raise/pass-out, pre-pass `0 ms` skip, turn timeout auto-pass, early bankruptcy (`cash < minStep`), single remaining eligible player auto-claim, `scene_slots` replacement tracking, and match completion detection.
   - Proof: `pnpm --filter @overbid/game-core test`
-- [ ] **Commit 6:** `feat(game-core): implement normalized Utility AI bot engine with 3 personalities`
+- [x] **Commit 6:** `feat(game-core): implement normalized Utility AI bot engine with 3 personalities`
   - Files: `packages/game-core/src/bot.ts`, `packages/game-core/test/bot.test.ts`
   - Work: Implement `<1 ms` `evaluateItemForBot` and `decideBotAction` scaling `baseValue` (1–100) to match budget/slots, synergy/anti-synergy tags, `trapScore`, opponent cash awareness, and `shark`/`accountant`/`bluffer` profiles across `$20` and `$100` matches.
   - Proof: `pnpm --filter @overbid/game-core test`

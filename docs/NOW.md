@@ -1,10 +1,10 @@
 # NOW — Current Workspace State
 
 - **Last updated:** 2026-12-01
-- **Current milestone:** Phase 1 in progress — Commit 5 complete (auction state machine & edge cases).
+- **Current milestone:** Phase 1 complete (Commits 4–6) — Phase 2 (Backend, DOs, D1, Judge & Evals) ready.
 
 ## Next, in Order
-1. Complete Phase 1 (Commit 6: Utility AI bot engine).
+1. Execute Phase 2 (`apps/web/src/server` + `tools/pipeline/evals`: Commits 7–12).
 2. Execute Phase 2 (`apps/web/src/server` + `tools/pipeline/evals`: Commits 7–12 — D1, DO scheduler/rooms/matchmaker, Roast Judge + Langfuse OTLP, DeepEval).
 3. Execute Phase 3 (`tools/pipeline`: Commits 13–15 — offline content & asset pipeline + 3 MVP themes to R2/D1).
 4. Execute Phase 4–5 (React 19 SPA, layered DOM scene, Canvas result card, E2E verification, production deploy).
