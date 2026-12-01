@@ -146,7 +146,7 @@
   - Files: `apps/web/drizzle.config.ts`, `apps/web/src/server/db/schema.ts`, `apps/web/src/server/db/queries.ts`, `apps/web/drizzle/0000_init.sql`
   - Work: Define `themes`, `items`, `matches` tables with `drizzle-zod`, generate initial SQL migration, and apply locally with `wrangler d1 migrations apply --local`.
   - Proof: `pnpm --filter @overbid/web exec drizzle-kit check; pnpm --filter @overbid/web exec tsc --noEmit`
-- [ ] **Commit 8:** `feat(server): implement DO embedded SQLite snapshot store and single-alarm scheduler`
+- [x] **Commit 8:** `feat(server): implement DO embedded SQLite snapshot store and single-alarm scheduler`
   - Files: `apps/web/src/server/do/scheduler.ts`, `apps/web/src/server/do/snapshotStore.ts`, `apps/web/test/scheduler.test.ts`
   - Work: Implement `scheduled_events` table + `syncNextAlarm()` + idempotent `consumeDueEvents()` + compact single-row `room_state` JSON persistence; verify zero `setTimeout`/`setInterval` usage.
   - Proof: `pnpm --filter @overbid/web test -- scheduler`

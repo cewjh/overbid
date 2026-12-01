@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "typegen": "wrangler types",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@overbid/game-core": "workspace:*",
@@ -14,10 +15,12 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
     "@cloudflare/workers-types": "^5.20261129.1",
     "@types/node": "^22.15.0",
     "drizzle-kit": "^0.31.11",
     "typescript": "^5.8.2",
+    "vitest": "^4.1.0",
     "wrangler": "^4.170.0"
   }
 }
