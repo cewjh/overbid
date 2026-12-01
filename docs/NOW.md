@@ -1,10 +1,10 @@
 # NOW — Current Workspace State
 
 - **Last updated:** 2026-12-01
-- **Current milestone:** Phase 0 in progress — Commit 1 complete (monorepo + GitHub `cewjh/overbid` initialized).
+- **Current milestone:** Phase 0 in progress — Commit 2 complete (AGENTS.md, skills, git hooks, CI workflow).
 
 ## Next, in Order
-1. Complete Phase 0 (Commit 2: harness/hooks/CI; Commit 3: Wrangler, D1, R2 CORS, AI Gateway).
+1. Complete Phase 0 (Commit 3: Wrangler, D1, R2 CORS, AI Gateway).
 2. Execute Phase 1 (`packages/game-core`: turn-based auction engine, Utility AI bot, Zod WS protocol, Vitest suite).
 3. Execute Phase 2 (Cloudflare Worker, Hono API, PartyServer `GameRoomDO` + `MatchmakerDO`, D1 Drizzle, Vercel AI SDK + AI Gateway Roast Judge, DeepEval/Langfuse evals).
 4. Execute Phase 3 (`tools/pipeline` Python/Pydantic v2 offline content & asset pipeline + 3 MVP themes to R2/D1).

@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+set -eu
+
+msg_file="$1"
+first_line=$(head -n 1 "$msg_file" | tr -d '\r')
+
+if ! printf '%s' "$first_line" | grep -Eq '^(feat|fix|chore|docs|test|refactor|ci|perf|style|build)(\([a-z0-9_-]+\))?: .+'; then
+  echo "ERROR: Commit message must follow Conventional Commits, e.g. 'feat(game-core): add engine'" >&2
+  echo "Got: $first_line" >&2
+  exit 1
+fi

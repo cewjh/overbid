@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  ts-checks:
+    name: TypeScript, Lint & Vitest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Biome lint & format check
+        run: pnpm biome check .
+
+      - name: TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Workspace tests
+        run: pnpm test
+
+      - name: Workspace build
+        run: pnpm build
+
+  python-checks:
+    name: Python Pipeline & Deterministic Evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check if Python pipeline exists
+        id: check_py
+        run: |
+          if [ -f "tools/pipeline/pyproject.toml" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: astral-sh/setup-uv@v5
+        if: steps.check_py.outputs.exists == 'true'
+        with:
+          enable-cache: true
+
+      - name: Install pipeline dependencies
+        if: steps.check_py.outputs.exists == 'true'
+        run: uv --directory tools/pipeline sync --dev
+
+      - name: Run deterministic pytest suite
+        if: steps.check_py.outputs.exists == 'true'
+        run: uv --directory tools/pipeline run pytest -m "not live_llm"

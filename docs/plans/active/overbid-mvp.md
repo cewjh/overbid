@@ -116,7 +116,7 @@
   - Files: `.gitignore`, `.env.example`, `package.json`, `pnpm-workspace.yaml`, `biome.json`, `tsconfig.base.json`
   - Work: Verify root `.gitignore` (already created) retains all secret/env ignores before running `git init` and connecting remote `https://github.com/cewjh/overbid.git` (Public repo via GitHub MCP); install `pnpm` and `uv` locally; configure Biome and pnpm workspaces.
   - Proof: `pnpm -v; uv --version; pnpm biome check .`
-- [ ] **Commit 2:** `chore(harness): add AGENTS.md, minimal skills, pre-commit secret/lint hooks and CI workflow`
+- [x] **Commit 2:** `chore(harness): add AGENTS.md, minimal skills, pre-commit secret/lint hooks and CI workflow`
   - Files: `AGENTS.md`, `.agents/skills/cf-do-rules/SKILL.md`, `.agents/skills/game-core-testing/SKILL.md`, `.githooks/pre-commit`, `.githooks/commit-msg`, `.github/workflows/ci.yml`
   - Work: Create `<150`-line root `AGENTS.md` pointing to `docs/NOW.md` and `docs/INVARIANTS.md`; enable `git config core.hooksPath .githooks`; block commits matching secret patterns (`AQ\.`, `AIza`, `sk-`, `sk-lf-`, `.dev.vars`), enforce Conventional Commits, run Biome + `game-core` tests on pre-commit and PR CI.
   - Proof: `git config core.hooksPath; pnpm biome check .`
