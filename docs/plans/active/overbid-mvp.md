@@ -169,7 +169,7 @@
 
 ### Phase 3 — Offline Content & Asset Pipeline (`tools/pipeline`) + 3 MVP Themes
 
-- [ ] **Commit 13:** `feat(pipeline): scaffold Python uv project with Pydantic v2 batch theme generator`
+- [x] **Commit 13:** `feat(pipeline): scaffold Python uv project with Pydantic v2 batch theme generator`
   - Files: `tools/pipeline/pyproject.toml`, `tools/pipeline/src/overbid_pipeline/__init__.py`, `tools/pipeline/src/overbid_pipeline/models.py`, `tools/pipeline/src/overbid_pipeline/generate_theme.py`, `tools/pipeline/tests/test_models.py`
   - Work: Set up `uv` venv, define strict Pydantic v2 models enforcing `base_value` tier quotas (cheap/trap/mid/star), `0–100%` scene bounds, and TR/EN strings; implement `google-genai` batch generator.
   - Proof: `uv --directory tools/pipeline run pytest`

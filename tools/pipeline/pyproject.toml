@@ -1,3 +1,7 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "overbid-pipeline"
 version = "0.1.0"
@@ -19,10 +23,16 @@ assets = [
   "rembg>=2.0",
 ]
 
+[project.scripts]
+overbid-pipeline = "overbid_pipeline.cli:main"
+
 [dependency-groups]
 dev = [
   "pytest>=8.3",
 ]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/overbid_pipeline"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evals"]
