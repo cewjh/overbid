@@ -9,7 +9,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.130",
     "@overbid/game-core": "workspace:*",
+    "ai": "^7.0.187",
+    "ai-gateway-provider": "^4.0.2",
     "drizzle-orm": "^0.45.4",
     "drizzle-zod": "^0.8.2",
     "hono": "^4.13.23",

@@ -1,10 +1,10 @@
 # NOW — Current Workspace State
 
 - **Last updated:** 2026-12-01
-- **Current milestone:** Phase 2 in progress — Commit 10 complete (Hono HTTP API & sharded `MatchmakerDO`).
+- **Current milestone:** Phase 2 in progress — Commit 11 complete (Roast Judge, AI Gateway, Workers AI/emergency fallbacks & Langfuse OTLP).
 
 ## Next, in Order
-1. Continue Phase 2 (Commit 11: Roast Judge + AI Gateway + Langfuse OTLP; Commit 12: DeepEval + Langfuse evals).
+1. Complete Phase 2 (Commit 12: DeepEval GeminiModel GEval suite + Langfuse experiment sync + `llm-evals.yml`).
 2. Execute Phase 2 (`apps/web/src/server` + `tools/pipeline/evals`: Commits 7–12 — D1, DO scheduler/rooms/matchmaker, Roast Judge + Langfuse OTLP, DeepEval).
 3. Execute Phase 3 (`tools/pipeline`: Commits 13–15 — offline content & asset pipeline + 3 MVP themes to R2/D1).
 4. Execute Phase 4–5 (React 19 SPA, layered DOM scene, Canvas result card, E2E verification, production deploy).

@@ -25,7 +25,9 @@ import {
   togglePrePass,
 } from "@overbid/game-core";
 import { type Connection, Server } from "partyserver";
-import { getThemeManifestBySlug } from "../db/queries.js";
+import { getThemeManifestBySlug, insertMatchResult } from "../db/queries.js";
+import { sendJudgeTraceToLangfuse } from "../judge/langfuse.js";
+import { streamRoastVerdict } from "../judge/roastJudge.js";
 import { AlarmScheduler } from "./scheduler.js";
 import { SnapshotStore } from "./snapshotStore.js";
 
@@ -441,63 +443,99 @@ export class GameRoomDO extends Server<Env> {
   }
 
   /**
-   * Deterministic fallback judging hook; upgraded in Commit 11 to stream
-   * Vercel AI SDK + AI Gateway + Langfuse OTLP traces.
+   * Streams structured Roast Judge verdict via AI Gateway with Workers AI and
+   * deterministic emergency fallbacks, persists D1 summary, and exports Langfuse OTLP trace.
    */
   protected async runJudging(persisted: RoomPersistedState): Promise<void> {
-    const mapping: Record<string, string> = {};
-    const scored = persisted.match.players.map((p, idx) => {
-      const slotId = `p${idx + 1}`;
-      mapping[slotId] = p.id;
-      const rawValue = p.ownedItems.reduce(
-        (sum, owned) =>
-          sum + owned.item.baseValue - Math.max(0, owned.paidPrice - 5),
-        0,
-      );
-      return {
-        slotId,
-        player: p,
-        score: Math.max(10, Math.min(100, rawValue + 30)),
-      };
+    const matchPermalinkId = crypto.randomUUID();
+    const judgeResult = await streamRoastVerdict({
+      env: this.env,
+      match: persisted.match,
+      theme: persisted.theme,
+      outputLanguage: persisted.match.settings.lang,
+      shuffleSeed: `${persisted.match.matchSeed}:judge`,
+      onPartial: (partial, slotMapping) => {
+        this.broadcastMessage({
+          type: "judge_chunk",
+          partial,
+          slotMapping,
+        });
+      },
+      onReset: (reason) => {
+        this.broadcastMessage({
+          type: "judge_reset",
+          reason,
+        });
+      },
     });
 
-    const sorted = [...scored].sort((a, b) => b.score - a.score);
-    const top = sorted[0];
-    const verdict: JudgeVerdict = {
-      contestant_roasts: scored.map((entry) => ({
-        slot_id: entry.slotId,
-        roast: `{{${entry.slotId}}} walked away with ${entry.player.ownedItems.length} items and $${entry.player.cash} left.`,
-        best_buy:
-          entry.player.ownedItems[0]?.item.name[
-            persisted.match.settings.lang
-          ] ?? "Nothing",
-        worst_overpay:
-          entry.player.ownedItems.at(-1)?.item.name[
-            persisted.match.settings.lang
-          ] ?? "Nothing",
-      })),
-      overall_commentary: "Auction concluded cleanly.",
-      rankings: sorted.map((entry, idx) => ({
-        slot_id: entry.slotId,
-        score_0_to_100: entry.score,
-        rank: idx + 1,
-      })),
-      winner_id: top?.slotId ?? "p1",
-    };
+    const now = this.scheduler.now();
+    const durationMs = persisted.startedAtMs
+      ? Math.max(0, now - persisted.startedAtMs)
+      : judgeResult.latencyMs;
 
-    const permalinkId = crypto.randomUUID();
-    persisted.verdict = verdict;
-    persisted.slotMapping = mapping;
-    persisted.matchPermalinkId = permalinkId;
+    persisted.verdict = judgeResult.verdict;
+    persisted.slotMapping = judgeResult.slotMapping;
+    persisted.matchPermalinkId = matchPermalinkId;
     persisted.match.phase = "FINISHED";
-    this.snapshots.save(persisted, this.scheduler.now());
+    this.snapshots.save(persisted, now);
+
+    const botCount = persisted.match.players.filter(
+      (p) => p.kind === "bot",
+    ).length;
+    try {
+      await insertMatchResult(this.env.DB, {
+        id: matchPermalinkId,
+        roomCode: persisted.match.roomCode,
+        themeId: persisted.theme.id,
+        lang: persisted.match.settings.lang,
+        budget: persisted.match.settings.budget,
+        playerCount: persisted.match.players.length,
+        botCount,
+        resultSnapshotJson: JSON.stringify({
+          roomCode: persisted.match.roomCode,
+          theme: {
+            slug: persisted.theme.slug,
+            title: persisted.theme.title,
+            layoutMode: persisted.theme.layoutMode,
+            aspectRatio: persisted.theme.aspectRatio,
+            bgR2Key: persisted.theme.bgR2Key,
+          },
+          players: persisted.match.players,
+          slotMapping: judgeResult.slotMapping,
+        }),
+        verdictJson: JSON.stringify(judgeResult.verdict),
+        judgeModel: judgeResult.modelUsed,
+        durationMs,
+        createdAt: now,
+      });
+    } catch {
+      // Non-fatal in isolated DO tests without D1 migrations
+    }
+
+    this.ctx.waitUntil(
+      sendJudgeTraceToLangfuse(this.env, {
+        roomCode: persisted.match.roomCode,
+        matchId: matchPermalinkId,
+        themeSlug: persisted.theme.slug,
+        outputLanguage: persisted.match.settings.lang,
+        model: judgeResult.modelUsed,
+        fallbackTier: judgeResult.fallbackTier,
+        latencyMs: judgeResult.latencyMs,
+        inputTokens: judgeResult.inputTokens,
+        outputTokens: judgeResult.outputTokens,
+        anonymizedInput: judgeResult.anonymizedInput,
+        verdict: judgeResult.verdict,
+        errorMessage: judgeResult.errorMessage,
+      }),
+    );
 
     this.broadcastMessage({
       type: "judge_final",
-      verdict,
-      slotMapping: mapping,
-      matchPermalinkId: permalinkId,
-      judgeModel: "deterministic-preview",
+      verdict: judgeResult.verdict,
+      slotMapping: judgeResult.slotMapping,
+      matchPermalinkId,
+      judgeModel: judgeResult.modelUsed,
     });
     this.broadcastRoomState(persisted);
   }

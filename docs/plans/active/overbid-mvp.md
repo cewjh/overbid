@@ -158,7 +158,7 @@
   - Files: `apps/web/src/server/do/MatchmakerDO.ts`, `apps/web/src/server/index.ts`, `apps/web/test/api.test.ts`
   - Work: Implement Hono routes (`/api/health`, `/api/themes`, `/api/rooms`, `/api/matchmaking/join`, `/api/matches/:id`), PartyServer routing (`/parties/*`), and regional `MatchmakerDO` (`region:lang` shards) with 10s bot-backfill alarm.
   - Proof: `pnpm --filter @overbid/web test`
-- [ ] **Commit 11:** `feat(judge): add Vercel AI SDK streaming roast judge via CF AI Gateway with Langfuse OTLP tracing`
+- [x] **Commit 11:** `feat(judge): add Vercel AI SDK streaming roast judge via CF AI Gateway with Langfuse OTLP tracing`
   - Files: `apps/web/src/server/judge/roastJudge.ts`, `apps/web/src/server/judge/promptBuilder.ts`, `apps/web/src/server/judge/langfuse.ts`, `apps/web/test/judge.test.ts`
   - Work: Implement contestant Fisher-Yates shuffle + `p1..pN` anonymization, English system prompt + `output_language`, `streamText` + `Output.object({ schema: JudgeVerdictSchema })` via AI Gateway -> Gemini Flash-Lite, DO mid-stream catch + `judge_reset` + Workers AI fallback, deterministic `baseValue` emergency fallback, D1 match persistence, and fail-open `sendJudgeTraceToLangfuse` (direct OTLP HTTP `fetch` with `x-langfuse-ingestion-version: 4` via `ctx.waitUntil(...)`, tested with mocked `fetch`).
   - Proof: `pnpm --filter @overbid/web test -- judge`
