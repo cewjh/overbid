@@ -168,12 +168,11 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
             seats={roomState.seats}
             players={roomState.players}
             isHost={isHost}
-            onConfigureSeat={(seatIndex, kind, personality) =>
+            onConfigureSeat={(seatIndex, kind) =>
               sendMessage({
                 type: "configure_seat",
                 seatIndex,
                 kind,
-                personality,
               })
             }
           />

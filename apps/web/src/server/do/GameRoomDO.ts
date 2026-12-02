@@ -75,6 +75,19 @@ export interface InitRoomPayload {
   themeOverride?: ThemeManifest;
 }
 
+const BOT_PERSONALITIES: readonly BotPersonality[] = [
+  "shark",
+  "accountant",
+  "bluffer",
+];
+
+function pickRandomBotPersonality(): BotPersonality {
+  return (
+    BOT_PERSONALITIES[Math.floor(Math.random() * BOT_PERSONALITIES.length)] ??
+    "accountant"
+  );
+}
+
 const BOT_NAMES: Record<BotPersonality, { tr: string; en: string }> = {
   shark: { tr: "Köpekbalığı Bot", en: "Shark Bot" },
   accountant: { tr: "Muhasebeci Bot", en: "Accountant Bot" },
@@ -153,7 +166,7 @@ export class GameRoomDO extends Server<Env> {
     }
     return [
       { seatIndex: 0, kind: "human" },
-      { seatIndex: 1, kind: "bot", personality: "accountant" },
+      { seatIndex: 1, kind: "bot", personality: pickRandomBotPersonality() },
       { seatIndex: 2, kind: "closed" },
       { seatIndex: 3, kind: "closed" },
       { seatIndex: 4, kind: "closed" },
@@ -219,10 +232,12 @@ export class GameRoomDO extends Server<Env> {
     const players: PlayerState[] = [];
     for (const seat of seats) {
       if (seat.kind === "bot") {
+        const personality = seat.personality ?? pickRandomBotPersonality();
+        seat.personality = personality;
         players.push(
           this.createBotPlayer(
             seat.seatIndex,
-            seat.personality ?? "accountant",
+            personality,
             budget,
             maxSlots,
             lang,
@@ -788,7 +803,8 @@ export class GameRoomDO extends Server<Env> {
         continue;
       }
       if (seat.kind === "bot") {
-        const personality = seat.personality ?? "accountant";
+        const personality = seat.personality ?? pickRandomBotPersonality();
+        seat.personality = personality;
         updatedPlayers.push(
           this.createBotPlayer(
             seat.seatIndex,
@@ -1013,9 +1029,13 @@ export class GameRoomDO extends Server<Env> {
         );
         return;
       }
+      const prevPersonality =
+        seat.kind === "bot" ? seat.personality : undefined;
       seat.kind = msg.kind;
       seat.personality =
-        msg.kind === "bot" ? (msg.personality ?? "accountant") : undefined;
+        msg.kind === "bot"
+          ? (msg.personality ?? prevPersonality ?? pickRandomBotPersonality())
+          : undefined;
 
       const activeSeats = persisted.match.seats.filter(
         (s) => s.kind !== "closed",

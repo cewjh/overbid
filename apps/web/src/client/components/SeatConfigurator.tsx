@@ -1,4 +1,4 @@
-import type { BotPersonality, SeatConfig, SeatKind } from "@overbid/game-core";
+import type { SeatConfig, SeatKind } from "@overbid/game-core";
 import { Bot, Lock, ShieldCheck, User } from "lucide-react";
 import { translate } from "../i18n/index.js";
 import { useGameStore } from "../store/useGameStore.js";
@@ -12,23 +12,10 @@ interface SeatConfiguratorProps {
     nickname: string;
     connected: boolean;
     isHost: boolean;
-    personality?: BotPersonality;
   }>;
   isHost: boolean;
-  onConfigureSeat: (
-    seatIndex: number,
-    kind: SeatKind,
-    personality?: BotPersonality,
-  ) => void;
+  onConfigureSeat: (seatIndex: number, kind: SeatKind) => void;
 }
-
-const PERSONALITIES: BotPersonality[] = ["accountant", "shark", "bluffer"];
-
-const PERSONALITY_LABELS: Record<BotPersonality, { tr: string; en: string }> = {
-  accountant: { tr: "Muhasebeci", en: "Accountant" },
-  shark: { tr: "Köpekbalığı", en: "Shark" },
-  bluffer: { tr: "Blöfçü", en: "Bluffer" },
-};
 
 export function SeatConfigurator({
   seats,
@@ -116,15 +103,7 @@ export function SeatConfigurator({
                           key={kind}
                           type="button"
                           aria-pressed={active}
-                          onClick={() =>
-                            onConfigureSeat(
-                              seat.seatIndex,
-                              kind,
-                              kind === "bot"
-                                ? (seat.personality ?? "accountant")
-                                : undefined,
-                            )
-                          }
+                          onClick={() => onConfigureSeat(seat.seatIndex, kind)}
                           className={`min-h-[32px] rounded-[6px] px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
                             active
                               ? "bg-surface text-ink shadow-xs"
@@ -145,32 +124,6 @@ export function SeatConfigurator({
                   </div>
                 )}
               </div>
-
-              {seat.kind === "bot" && isHost && (
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pl-9">
-                  {PERSONALITIES.map((pers) => {
-                    const selected =
-                      (seat.personality ?? "accountant") === pers;
-                    return (
-                      <button
-                        key={pers}
-                        type="button"
-                        aria-pressed={selected}
-                        onClick={() =>
-                          onConfigureSeat(seat.seatIndex, "bot", pers)
-                        }
-                        className={`min-h-[30px] rounded-[8px] border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                          selected
-                            ? "border-accent bg-accent/12 text-accent"
-                            : "border-hairline bg-surface text-muted hover:text-ink"
-                        }`}
-                      >
-                        {PERSONALITY_LABELS[pers][locale]}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
             </div>
           );
         })}

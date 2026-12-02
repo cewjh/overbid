@@ -1,9 +1,21 @@
 import { DurableObject } from "cloudflare:workers";
-import type { Locale, SeatConfig } from "@overbid/game-core";
+import type { BotPersonality, Locale, SeatConfig } from "@overbid/game-core";
 import { AlarmScheduler } from "./scheduler.js";
 
 const BACKFILL_DELAY_MS = 10_000;
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const BOT_PERSONALITIES: readonly BotPersonality[] = [
+  "shark",
+  "accountant",
+  "bluffer",
+];
+
+function pickRandomBotPersonality(): BotPersonality {
+  return (
+    BOT_PERSONALITIES[Math.floor(Math.random() * BOT_PERSONALITIES.length)] ??
+    "accountant"
+  );
+}
 
 export function generateRoomCode(length = 6): string {
   const bytes = new Uint8Array(length);
@@ -111,7 +123,11 @@ export class MatchmakerDO extends DurableObject<Env> {
         const room = await this.provisionRoom(body.locale, [
           { seatIndex: 0, kind: "human" },
           { seatIndex: 1, kind: "human" },
-          { seatIndex: 2, kind: "bot", personality: "accountant" },
+          {
+            seatIndex: 2,
+            kind: "bot",
+            personality: pickRandomBotPersonality(),
+          },
           { seatIndex: 3, kind: "closed" },
           { seatIndex: 4, kind: "closed" },
           { seatIndex: 5, kind: "closed" },
@@ -222,8 +238,8 @@ export class MatchmakerDO extends DurableObject<Env> {
 
       const room = await this.provisionRoom(payload.locale, [
         { seatIndex: 0, kind: "human" },
-        { seatIndex: 1, kind: "bot", personality: "shark" },
-        { seatIndex: 2, kind: "bot", personality: "accountant" },
+        { seatIndex: 1, kind: "bot", personality: pickRandomBotPersonality() },
+        { seatIndex: 2, kind: "bot", personality: pickRandomBotPersonality() },
         { seatIndex: 3, kind: "closed" },
         { seatIndex: 4, kind: "closed" },
         { seatIndex: 5, kind: "closed" },
