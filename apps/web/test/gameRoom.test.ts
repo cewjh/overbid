@@ -190,4 +190,55 @@ describe("PartyServer GameRoomDO", () => {
 
     p2.ws.close(1000, "done");
   });
+
+  it("persists host aiScene settings cleanly in lobby room_state", async () => {
+    const roomCode = "AISCN1";
+    const id = env.GameRoom.idFromName(roomCode);
+    const stub = env.GameRoom.get(id) as DurableObjectStub<GameRoomDO>;
+    await stub.fetch("http://do/init", {
+      method: "POST",
+      body: JSON.stringify({ roomCode, budget: 30, lang: "en" }),
+    });
+
+    const host = await connectPlayer(roomCode);
+    host.ws.send(
+      JSON.stringify({
+        type: "join",
+        playerId: "u-ai-1",
+        token: "tok-ai",
+        nickname: "SceneHost",
+        locale: "en",
+      }),
+    );
+    await vi.waitFor(() => {
+      expect(host.messages.some((m) => m.type === "room_state")).toBe(true);
+    });
+
+    host.ws.send(
+      JSON.stringify({
+        type: "update_settings",
+        themeSlug: "dream-room",
+        budget: 50,
+        maxSlots: 4,
+        turnDurationSec: 8,
+        lang: "tr",
+        aiScene: { enabled: true, policy: "duel_both_else_winner" },
+      }),
+    );
+
+    await vi.waitFor(() => {
+      const latest = host.messages
+        .filter((m) => m.type === "room_state")
+        .at(-1);
+      expect(latest?.type).toBe("room_state");
+      if (latest?.type === "room_state") {
+        expect(latest.state.settings.aiScene).toEqual({
+          enabled: true,
+          policy: "duel_both_else_winner",
+        });
+      }
+    });
+
+    host.ws.close(1000, "done");
+  });
 });

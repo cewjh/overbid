@@ -1,6 +1,9 @@
 # Copy to apps/web/.dev.vars (gitignored) for local Wrangler / Vite dev.
 # Production values belong in Cloudflare Worker Secrets (`wrangler secret put`).
 GOOGLE_GENERATIVE_AI_API_KEY=
+FAL_KEY=
+SCENE_RENDER_PROVIDER=gemini
+SCENE_RENDER_MODEL=
 LANGFUSE_PUBLIC_KEY=
 LANGFUSE_SECRET_KEY=
 LANGFUSE_BASE_URL=https://cloud.langfuse.com

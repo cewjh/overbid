@@ -1,4 +1,5 @@
 import {
+  type AiSceneSettings,
   applyBid,
   applyPass,
   type BotPersonality,
@@ -14,9 +15,12 @@ import {
   type JudgeVerdict,
   type Locale,
   type MatchState,
+  normalizeAiSceneSettings,
   type PlayerState,
+  type RenderedSceneRecord,
   type RoomSettings,
   type RoomStateView,
+  resolveSceneRenderTargets,
   type S2CMessage,
   type SeatConfig,
   startMatch,
@@ -25,9 +29,18 @@ import {
   togglePrePass,
 } from "@overbid/game-core";
 import { type Connection, Server } from "partyserver";
-import { getThemeManifestBySlug, insertMatchResult } from "../db/queries.js";
+import {
+  getThemeManifestBySlug,
+  insertMatchResult,
+  updateMatchSnapshot,
+} from "../db/queries.js";
 import { sendJudgeTraceToLangfuse } from "../judge/langfuse.js";
 import { streamRoastVerdict } from "../judge/roastJudge.js";
+import {
+  defaultEntitlementResolver,
+  type SceneRenderEnv,
+} from "../scene/policy.js";
+import { createSceneRenderer } from "../scene/renderer.js";
 import { AlarmScheduler } from "./scheduler.js";
 import { SnapshotStore } from "./snapshotStore.js";
 
@@ -47,6 +60,7 @@ export interface RoomPersistedState {
   slotMapping: Record<string, string>;
   matchPermalinkId: string | null;
   startedAtMs: number | null;
+  renderedScenes: Record<string, RenderedSceneRecord>;
 }
 
 export interface InitRoomPayload {
@@ -56,6 +70,7 @@ export interface InitRoomPayload {
   maxSlots?: number;
   turnDurationSec?: TurnDurationOption;
   lang?: Locale;
+  aiScene?: AiSceneSettings;
   seats?: SeatConfig[];
   themeOverride?: ThemeManifest;
 }
@@ -198,6 +213,7 @@ export class GameRoomDO extends Server<Env> {
       maxSlots,
       turnDurationSec: initPayload?.turnDurationSec ?? 10,
       lang,
+      aiScene: normalizeAiSceneSettings(initPayload?.aiScene),
     };
 
     const players: PlayerState[] = [];
@@ -228,6 +244,7 @@ export class GameRoomDO extends Server<Env> {
       slotMapping: {},
       matchPermalinkId: null,
       startedAtMs: null,
+      renderedScenes: {},
     };
 
     const now = this.scheduler.now();
@@ -296,6 +313,7 @@ export class GameRoomDO extends Server<Env> {
       verdict: persisted.verdict,
       slotMapping: persisted.slotMapping,
       matchPermalinkId: persisted.matchPermalinkId,
+      renderedScenes: persisted.renderedScenes ?? {},
     };
   }
 
@@ -478,7 +496,59 @@ export class GameRoomDO extends Server<Env> {
     persisted.slotMapping = judgeResult.slotMapping;
     persisted.matchPermalinkId = matchPermalinkId;
     persisted.match.phase = "FINISHED";
+
+    const aiSettings = normalizeAiSceneSettings(
+      persisted.match.settings.aiScene,
+    );
+    const hostPlayerId =
+      persisted.match.players.find((p) => p.isHost)?.id ?? "unknown";
+    const entitlement = await defaultEntitlementResolver.resolve({
+      env: this.env as unknown as SceneRenderEnv,
+      roomCode: persisted.match.roomCode,
+      hostPlayerId,
+      requestedEnabled: aiSettings.enabled,
+      requestedPolicy: aiSettings.policy,
+      requestedTopK: aiSettings.topK,
+      playerCount: persisted.match.players.length,
+    });
+
+    const renderTargets = entitlement.allowed
+      ? resolveSceneRenderTargets({
+          players: persisted.match.players,
+          rankings: judgeResult.verdict.rankings,
+          slotMapping: judgeResult.slotMapping,
+          policy: entitlement.effectivePolicy,
+          topK: aiSettings.topK,
+          maxRenders: entitlement.maxRenders,
+        })
+      : [];
+
+    const initialRenderedScenes: Record<string, RenderedSceneRecord> = {};
+    for (const target of renderTargets) {
+      initialRenderedScenes[target.id] = {
+        playerId: target.id,
+        status: "pending",
+      };
+    }
+    persisted.renderedScenes = initialRenderedScenes;
     this.snapshots.save(persisted, now);
+
+    const buildSnapshotPayload = (
+      renderedScenes: Record<string, RenderedSceneRecord>,
+    ) =>
+      JSON.stringify({
+        roomCode: persisted.match.roomCode,
+        theme: {
+          slug: persisted.theme.slug,
+          title: persisted.theme.title,
+          layoutMode: persisted.theme.layoutMode,
+          aspectRatio: persisted.theme.aspectRatio,
+          bgR2Key: persisted.theme.bgR2Key,
+        },
+        players: persisted.match.players,
+        slotMapping: judgeResult.slotMapping,
+        renderedScenes,
+      });
 
     const botCount = persisted.match.players.filter(
       (p) => p.kind === "bot",
@@ -492,18 +562,7 @@ export class GameRoomDO extends Server<Env> {
         budget: persisted.match.settings.budget,
         playerCount: persisted.match.players.length,
         botCount,
-        resultSnapshotJson: JSON.stringify({
-          roomCode: persisted.match.roomCode,
-          theme: {
-            slug: persisted.theme.slug,
-            title: persisted.theme.title,
-            layoutMode: persisted.theme.layoutMode,
-            aspectRatio: persisted.theme.aspectRatio,
-            bgR2Key: persisted.theme.bgR2Key,
-          },
-          players: persisted.match.players,
-          slotMapping: judgeResult.slotMapping,
-        }),
+        resultSnapshotJson: buildSnapshotPayload(initialRenderedScenes),
         verdictJson: JSON.stringify(judgeResult.verdict),
         judgeModel: judgeResult.modelUsed,
         durationMs,
@@ -537,7 +596,177 @@ export class GameRoomDO extends Server<Env> {
       matchPermalinkId,
       judgeModel: judgeResult.modelUsed,
     });
+    for (const sceneRec of Object.values(initialRenderedScenes)) {
+      this.broadcastMessage({
+        type: "scene_render_update",
+        playerId: sceneRec.playerId,
+        status: sceneRec.status,
+      });
+    }
     this.broadcastRoomState(persisted);
+
+    if (renderTargets.length > 0) {
+      this.ctx.waitUntil(
+        this.executePendingSceneRenders({
+          matchPermalinkId,
+          theme: persisted.theme,
+          targets: renderTargets,
+          buildSnapshotPayload,
+        }),
+      );
+    }
+  }
+
+  private async loadAssetBytes(
+    r2Key: string,
+  ): Promise<{ bytes: Uint8Array; mimeType: string } | null> {
+    try {
+      if (this.env.ASSETS_BUCKET) {
+        const obj = await this.env.ASSETS_BUCKET.get(r2Key);
+        if (obj) {
+          const buf = new Uint8Array(await obj.arrayBuffer());
+          const mimeType = obj.httpMetadata?.contentType ?? "image/webp";
+          return { bytes: buf, mimeType };
+        }
+      }
+    } catch {
+      // Fallback to public CDN URL
+    }
+
+    try {
+      const base = (
+        this.env.PUBLIC_ASSETS_BASE_URL ??
+        "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev"
+      ).replace(/\/+$/, "");
+      const res = await fetch(`${base}/${r2Key}`, {
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (!res.ok) return null;
+      return {
+        bytes: new Uint8Array(await res.arrayBuffer()),
+        mimeType: res.headers.get("content-type") ?? "image/webp",
+      };
+    } catch {
+      return null;
+    }
+  }
+
+  private async executePendingSceneRenders(params: {
+    matchPermalinkId: string;
+    theme: ThemeManifest;
+    targets: PlayerState[];
+    buildSnapshotPayload: (
+      renderedScenes: Record<string, RenderedSceneRecord>,
+    ) => string;
+  }): Promise<void> {
+    const { matchPermalinkId, theme, targets, buildSnapshotPayload } = params;
+    const sceneEnv = this.env as unknown as SceneRenderEnv;
+    const renderer = createSceneRenderer(sceneEnv);
+    const finalizedScenes: Record<string, RenderedSceneRecord> = {};
+
+    const markFailed = (playerId: string) => {
+      const rec: RenderedSceneRecord = { playerId, status: "failed" };
+      finalizedScenes[playerId] = rec;
+      const latest = this.snapshots.load<RoomPersistedState>();
+      if (latest && latest.matchPermalinkId === matchPermalinkId) {
+        latest.renderedScenes = {
+          ...(latest.renderedScenes ?? {}),
+          [playerId]: rec,
+        };
+        this.snapshots.save(latest, this.scheduler.now());
+      }
+      this.broadcastMessage({
+        type: "scene_render_update",
+        playerId,
+        status: "failed",
+      });
+    };
+
+    if (!renderer) {
+      for (const t of targets) markFailed(t.id);
+      return;
+    }
+
+    const baseAsset = await this.loadAssetBytes(theme.bgR2Key);
+    const publicBase =
+      this.env.PUBLIC_ASSETS_BASE_URL ??
+      "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
+
+    await Promise.allSettled(
+      targets.map(async (player) => {
+        try {
+          const itemInputs = await Promise.all(
+            player.ownedItems.slice(0, 6).map(async (owned) => {
+              const asset = await this.loadAssetBytes(owned.item.r2Key);
+              return {
+                slug: owned.item.slug,
+                nameEn: owned.item.name.en,
+                r2Key: owned.item.r2Key,
+                imageBytes: asset?.bytes,
+                mimeType: asset?.mimeType,
+              };
+            }),
+          );
+
+          const res = await renderer.renderComposite({
+            themeSlug: theme.slug,
+            themeTitleEn: theme.title.en,
+            bgR2Key: theme.bgR2Key,
+            baseSceneBytes: baseAsset?.bytes,
+            baseSceneMime: baseAsset?.mimeType,
+            items: itemInputs,
+            publicAssetsBaseUrl: publicBase,
+          });
+
+          const ext =
+            res.contentType === "image/webp"
+              ? "webp"
+              : res.contentType === "image/jpeg"
+                ? "jpg"
+                : "png";
+          const outKey = `matches/${matchPermalinkId}/scene-${player.id}.${ext}`;
+          await this.env.ASSETS_BUCKET.put(outKey, res.imageBytes, {
+            httpMetadata: { contentType: res.contentType },
+          });
+
+          const readyRec: RenderedSceneRecord = {
+            playerId: player.id,
+            status: "ready",
+            r2Key: outKey,
+            modelUsed: res.modelUsed,
+          };
+          finalizedScenes[player.id] = readyRec;
+
+          const latest = this.snapshots.load<RoomPersistedState>();
+          if (latest && latest.matchPermalinkId === matchPermalinkId) {
+            latest.renderedScenes = {
+              ...(latest.renderedScenes ?? {}),
+              [player.id]: readyRec,
+            };
+            this.snapshots.save(latest, this.scheduler.now());
+          }
+          this.broadcastMessage({
+            type: "scene_render_update",
+            playerId: player.id,
+            status: "ready",
+            r2Key: outKey,
+            modelUsed: res.modelUsed,
+          });
+        } catch {
+          markFailed(player.id);
+        }
+      }),
+    );
+
+    try {
+      await updateMatchSnapshot(
+        this.env.DB,
+        matchPermalinkId,
+        buildSnapshotPayload(finalizedScenes),
+      );
+    } catch {
+      // Non-fatal in isolated DO unit tests
+    }
   }
 
   private syncSeatPlayers(persisted: RoomPersistedState): void {
@@ -751,6 +980,9 @@ export class GameRoomDO extends Server<Env> {
         maxSlots: msg.maxSlots,
         turnDurationSec: msg.turnDurationSec,
         lang: msg.lang,
+        aiScene: normalizeAiSceneSettings(
+          msg.aiScene ?? persisted.match.settings.aiScene,
+        ),
       };
       this.syncSeatPlayers(persisted);
       this.snapshots.save(persisted, this.scheduler.now());
@@ -805,6 +1037,7 @@ export class GameRoomDO extends Server<Env> {
         persisted.verdict = null;
         persisted.slotMapping = {};
         persisted.matchPermalinkId = null;
+        persisted.renderedScenes = {};
         const result = startMatch(
           persisted.match,
           persisted.theme.items,
@@ -904,6 +1137,7 @@ export class GameRoomDO extends Server<Env> {
       persisted.slotMapping = {};
       persisted.matchPermalinkId = null;
       persisted.startedAtMs = null;
+      persisted.renderedScenes = {};
       persisted.match.phase = "LOBBY";
       persisted.match.currentRound = null;
       persisted.match.deck = [];

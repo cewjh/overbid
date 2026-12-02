@@ -49,6 +49,7 @@
     "AI_GATEWAY_ID": "overbid-gw",
     "CF_ACCOUNT_ID": "8e48bfbe0756e8e730d36d9a1b2f836a",
     "PUBLIC_ASSETS_BASE_URL": "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev",
-    "LANGFUSE_BASE_URL": "https://cloud.langfuse.com"
+    "LANGFUSE_BASE_URL": "https://cloud.langfuse.com",
+    "SCENE_RENDER_PROVIDER": "gemini"
   }
 }

@@ -122,6 +122,18 @@ export async function insertMatchResult(
   await db.insert(schema.matches).values(record);
 }
 
+export async function updateMatchSnapshot(
+  d1: D1Database,
+  matchId: string,
+  resultSnapshotJson: string,
+): Promise<void> {
+  const db = drizzle(d1, { schema });
+  await db
+    .update(schema.matches)
+    .set({ resultSnapshotJson })
+    .where(eq(schema.matches.id, matchId));
+}
+
 export async function getMatchById(
   d1: D1Database,
   matchId: string,
