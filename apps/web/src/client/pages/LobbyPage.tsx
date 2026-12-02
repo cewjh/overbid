@@ -1,6 +1,9 @@
 import {
+  type AiSceneSettings,
   BUDGET_OPTIONS,
   type BudgetOption,
+  normalizeAiSceneSettings,
+  type SceneRenderPolicyMode,
   TURN_DURATION_OPTIONS,
   type TurnDurationOption,
 } from "@overbid/game-core";
@@ -59,6 +62,7 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
       budget: BudgetOption;
       maxSlots: number;
       turnDurationSec: TurnDurationOption;
+      aiScene: AiSceneSettings;
     }>,
   ) {
     if (!roomState) return;
@@ -70,8 +74,12 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
       turnDurationSec:
         patch.turnDurationSec ?? roomState.settings.turnDurationSec,
       lang: locale,
+      aiScene:
+        patch.aiScene ?? normalizeAiSceneSettings(roomState.settings.aiScene),
     });
   }
+
+  const aiScene = normalizeAiSceneSettings(roomState.settings.aiScene);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10 space-y-6">
@@ -235,6 +243,81 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
                 ))}
               </div>
             </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-surface-elevated/70 p-3.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold text-white">
+                  {locale === "tr"
+                    ? "AI Final Sahne Render"
+                    : "AI Final Scene Render"}
+                </div>
+                <div className="text-[11px] text-slate-400">
+                  {locale === "tr"
+                    ? "Maç sonunda eşyaları odaya fotogerçekçi yerleştirir"
+                    : "Composites won items into final scene at match end"}
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={aiScene.enabled}
+                disabled={!isHost}
+                onClick={() =>
+                  updateSettings({
+                    aiScene: { ...aiScene, enabled: !aiScene.enabled },
+                  })
+                }
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer disabled:opacity-60 ${
+                  aiScene.enabled
+                    ? "bg-emerald text-slate-950"
+                    : "bg-surface border border-white/15 text-slate-300"
+                }`}
+              >
+                {aiScene.enabled
+                  ? locale === "tr"
+                    ? "Açık"
+                    : "ON"
+                  : locale === "tr"
+                    ? "Kapalı"
+                    : "OFF"}
+              </button>
+            </div>
+
+            {aiScene.enabled && (
+              <select
+                aria-label={
+                  locale === "tr" ? "AI Render Kapsamı" : "AI Render Scope"
+                }
+                disabled={!isHost}
+                value={aiScene.policy}
+                onChange={(e) =>
+                  updateSettings({
+                    aiScene: {
+                      ...aiScene,
+                      policy: e.target.value as SceneRenderPolicyMode,
+                    },
+                  })
+                }
+                className="w-full rounded-lg border border-white/15 bg-surface px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
+              >
+                <option value="duel_both_else_winner">
+                  {locale === "tr"
+                    ? "2 kişide ikisi, 3+ kişide sadece kazanan"
+                    : "Both players in 2P duel, winner only in 3+"}
+                </option>
+                <option value="winner_only">
+                  {locale === "tr" ? "Sadece Kazanan" : "Winner only"}
+                </option>
+                <option value="top_k">
+                  {locale === "tr" ? "İlk K Oyuncu" : "Top K players"}
+                </option>
+                <option value="all">
+                  {locale === "tr" ? "Tüm Oyuncular" : "All players"}
+                </option>
+              </select>
+            )}
           </div>
 
           {isHost ? (

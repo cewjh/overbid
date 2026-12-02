@@ -3,6 +3,7 @@ import type {
   LayoutMode,
   Locale,
   PlayerState,
+  RenderedSceneRecord,
 } from "@overbid/game-core";
 import { Download, Loader2, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -10,11 +11,12 @@ import {
   renderResultCardPng,
   resolvePlaceholders,
 } from "../canvas/resultCard.js";
-import { LayeredScene } from "../components/LayeredScene.js";
-import { OrderedSlotBoard } from "../components/OrderedSlotBoard.js";
+import { CollectionShowcase } from "../components/CollectionShowcase.js";
 import { translate } from "../i18n/index.js";
 import { webPlatformAdapter } from "../platform/webAdapter.js";
 import { useGameStore } from "../store/useGameStore.js";
+
+const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
 
 interface MatchApiPayload {
   id: string;
@@ -30,6 +32,7 @@ interface MatchApiPayload {
     };
     players: PlayerState[];
     slotMapping: Record<string, string>;
+    renderedScenes?: Record<string, RenderedSceneRecord>;
   };
   verdict: JudgeVerdict;
 }
@@ -92,6 +95,7 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
         players: snapshot.players,
         verdict,
         slotMapping: snapshot.slotMapping,
+        renderedScenes: snapshot.renderedScenes,
       });
       webPlatformAdapter.downloadBlob(blob, `overbid-${roomCode}.png`);
     } finally {
@@ -156,17 +160,21 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
                   </span>
                 </div>
 
-                {snapshot.theme.layoutMode === "ordered_slots" ? (
-                  <OrderedSlotBoard
+                {snapshot.renderedScenes?.[player.id]?.status === "ready" &&
+                snapshot.renderedScenes[player.id]?.r2Key ? (
+                  <div className="overflow-hidden rounded-xl border border-gold/30 bg-canvas">
+                    <img
+                      src={`${ASSETS_BASE}/${snapshot.renderedScenes[player.id]?.r2Key}`}
+                      alt={`${player.nickname} AI scene`}
+                      crossOrigin="anonymous"
+                      className="w-full aspect-video object-cover"
+                    />
+                  </div>
+                ) : (
+                  <CollectionShowcase
                     bgR2Key={snapshot.theme.bgR2Key}
                     ownedItems={player.ownedItems}
                     maxSlots={player.maxSlots}
-                  />
-                ) : (
-                  <LayeredScene
-                    bgR2Key={snapshot.theme.bgR2Key}
-                    aspectRatio={snapshot.theme.aspectRatio}
-                    ownedItems={player.ownedItems}
                   />
                 )}
 

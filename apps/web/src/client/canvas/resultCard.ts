@@ -3,6 +3,7 @@ import type {
   LayoutMode,
   Locale,
   PlayerState,
+  RenderedSceneRecord,
 } from "@overbid/game-core";
 
 const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
@@ -73,6 +74,7 @@ export interface RenderResultCardParams {
   players: PlayerState[];
   verdict: JudgeVerdict;
   slotMapping: Record<string, string>;
+  renderedScenes?: Record<string, RenderedSceneRecord>;
 }
 
 export async function renderResultCardPng(
@@ -82,11 +84,11 @@ export async function renderResultCardPng(
     roomCode,
     themeTitle,
     bgR2Key,
-    layoutMode,
     locale,
     players,
     verdict,
     slotMapping,
+    renderedScenes = {},
   } = params;
 
   const canvas = document.createElement("canvas");
@@ -141,11 +143,16 @@ export async function renderResultCardPng(
     )
     .slice(0, 2);
 
-  // Preload bg + item R2 images with crossOrigin="anonymous"
+  // Preload bg + item + AI scene R2 images with crossOrigin="anonymous"
   const bgImg = await loadImageWithCors(`${ASSETS_BASE}/${bgR2Key}`);
   const itemImageMap = new Map<string, HTMLImageElement>();
+  const aiSceneImageMap = new Map<string, HTMLImageElement>();
   const uniqueKeys = new Set<string>();
   for (const entry of rankedPlayers) {
+    const aiRec = renderedScenes[entry.player.id];
+    if (aiRec?.status === "ready" && aiRec.r2Key) {
+      uniqueKeys.add(aiRec.r2Key);
+    }
     for (const owned of entry.player.ownedItems) {
       uniqueKeys.add(owned.item.r2Key);
     }
@@ -153,7 +160,12 @@ export async function renderResultCardPng(
   await Promise.all(
     Array.from(uniqueKeys).map(async (key) => {
       const img = await loadImageWithCors(`${ASSETS_BASE}/${key}`);
-      if (img) itemImageMap.set(key, img);
+      if (!img) return;
+      if (key.startsWith("matches/")) {
+        aiSceneImageMap.set(key, img);
+      } else {
+        itemImageMap.set(key, img);
+      }
     }),
   );
 
@@ -172,46 +184,62 @@ export async function renderResultCardPng(
     ctx.lineWidth = isWinner ? 3 : 1.5;
     ctx.strokeRect(x, startY, cardWidth, 430);
 
-    // Scene viewport
+    // Scene / Showcase viewport
     ctx.save();
     ctx.beginPath();
     ctx.rect(x + 8, startY + 8, cardWidth - 16, sceneHeight);
     ctx.clip();
 
-    if (bgImg) {
-      ctx.globalAlpha = layoutMode === "ordered_slots" ? 0.45 : 1;
-      ctx.drawImage(bgImg, x + 8, startY + 8, cardWidth - 16, sceneHeight);
-      ctx.globalAlpha = 1;
+    const aiRec = renderedScenes[entry.player.id];
+    const aiImg =
+      aiRec?.status === "ready" && aiRec.r2Key
+        ? aiSceneImageMap.get(aiRec.r2Key)
+        : undefined;
+
+    if (aiImg) {
+      ctx.drawImage(aiImg, x + 8, startY + 8, cardWidth - 16, sceneHeight);
     } else {
-      ctx.fillStyle = "#0D101B";
-      ctx.fillRect(x + 8, startY + 8, cardWidth - 16, sceneHeight);
-    }
+      if (bgImg) {
+        ctx.globalAlpha = 0.25;
+        ctx.drawImage(bgImg, x + 8, startY + 8, cardWidth - 16, sceneHeight);
+        ctx.globalAlpha = 1;
+      } else {
+        ctx.fillStyle = "#0D101B";
+        ctx.fillRect(x + 8, startY + 8, cardWidth - 16, sceneHeight);
+      }
 
-    const sortedItems = entry.player.ownedItems
-      .slice()
-      .sort((a, b) => a.item.zIndex - b.item.zIndex);
+      const items = entry.player.ownedItems;
+      const cols = Math.min(3, Math.max(1, items.length));
+      const rows = Math.max(1, Math.ceil(items.length / cols));
+      const pad = 12;
+      const innerW = cardWidth - 16 - pad * 2;
+      const innerH = sceneHeight - pad * 2;
+      const cellW = innerW / cols;
+      const cellH = innerH / rows;
 
-    if (layoutMode === "ordered_slots") {
-      const slotW = (cardWidth - 36) / Math.max(1, sortedItems.length);
-      sortedItems.forEach((owned, i) => {
+      items.forEach((owned, i) => {
         const img = itemImageMap.get(owned.item.r2Key);
         if (!img) return;
-        const dx = x + 16 + i * slotW;
-        const dw = Math.min(slotW - 8, 110);
-        const dh = (img.height / Math.max(1, img.width)) * dw;
-        ctx.drawImage(img, dx, startY + 8 + (sceneHeight - dh) / 2, dw, dh);
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const boxX = x + 8 + pad + c * cellW + 4;
+        const boxY = startY + 8 + pad + r * cellH + 4;
+        const maxW = cellW - 8;
+        const maxH = cellH - 8;
+        const ratio = Math.min(
+          maxW / Math.max(1, img.width),
+          maxH / Math.max(1, img.height),
+        );
+        const dw = img.width * ratio;
+        const dh = img.height * ratio;
+        ctx.drawImage(
+          img,
+          boxX + (maxW - dw) / 2,
+          boxY + (maxH - dh) / 2,
+          dw,
+          dh,
+        );
       });
-    } else {
-      for (const owned of sortedItems) {
-        const img = itemImageMap.get(owned.item.r2Key);
-        if (!img) continue;
-        const innerW = cardWidth - 16;
-        const dx = x + 8 + (owned.item.sceneX / 100) * innerW;
-        const dy = startY + 8 + (owned.item.sceneY / 100) * sceneHeight;
-        const dw = (owned.item.sceneW / 100) * innerW;
-        const dh = (img.height / Math.max(1, img.width)) * dw;
-        ctx.drawImage(img, dx, dy, dw, dh);
-      }
     }
     ctx.restore();
 

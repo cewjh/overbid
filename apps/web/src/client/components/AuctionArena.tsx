@@ -2,12 +2,10 @@ import {
   getMinStepForBudget,
   getQuickIncrements,
   isPlayerEligible,
-  type LayoutMode,
   type PlayerState,
   type RoomStateView,
-  willItemReplaceSlot,
 } from "@overbid/game-core";
-import { AlertTriangle, CheckCircle2, Clock, Gavel, Hand } from "lucide-react";
+import { CheckCircle2, Clock, Gavel, Hand } from "lucide-react";
 import { useEffect, useState } from "react";
 import { translate } from "../i18n/index.js";
 import { useGameStore } from "../store/useGameStore.js";
@@ -17,10 +15,9 @@ const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
 interface AuctionArenaProps {
   roomState: RoomStateView;
   me: PlayerState | undefined;
-  layoutMode: LayoutMode;
 }
 
-export function AuctionArena({ roomState, me, layoutMode }: AuctionArenaProps) {
+export function AuctionArena({ roomState, me }: AuctionArenaProps) {
   const locale = useGameStore((s) => s.locale);
   const sendMessage = useGameStore((s) => s.sendMessage);
   const round = roomState.currentRound;
@@ -69,9 +66,6 @@ export function AuctionArena({ roomState, me, layoutMode }: AuctionArenaProps) {
   const eligible = me ? isPlayerEligible(me, minStep) : false;
   const canPrePass =
     Boolean(me) && eligible && !isMyTurn && !isHighestBidder && !hasPassed;
-  const replaceWarning = me
-    ? willItemReplaceSlot(me, round.item, layoutMode)
-    : false;
 
   return (
     <div className="rounded-2xl border border-white/10 bg-surface p-4 sm:p-5 shadow-2xl space-y-4">
@@ -134,11 +128,6 @@ export function AuctionArena({ roomState, me, layoutMode }: AuctionArenaProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {round.item.slotKey && (
-              <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-slate-300">
-                {round.item.slotKey}
-              </span>
-            )}
             {round.item.synergyTags.map((tag) => (
               <span
                 key={tag}
@@ -164,13 +153,6 @@ export function AuctionArena({ roomState, me, layoutMode }: AuctionArenaProps) {
           </div>
         </div>
       </div>
-
-      {replaceWarning && (
-        <div className="flex items-center gap-2 rounded-xl border border-coral/40 bg-coral/15 px-3.5 py-2 text-xs font-semibold text-coral">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{translate(locale, "match.will_replace_slot")}</span>
-        </div>
-      )}
 
       {me && (
         <div className="flex flex-wrap items-center gap-2 pt-1">

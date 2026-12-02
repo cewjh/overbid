@@ -1,6 +1,7 @@
 import type {
   JudgeVerdict,
   JudgeVerdictPartial,
+  RenderedSceneRecord,
   RoomStateView,
 } from "@overbid/game-core";
 import {
@@ -11,6 +12,7 @@ import {
   Loader2,
   RotateCcw,
   Share2,
+  Sparkles,
   Trophy,
 } from "lucide-react";
 import { useState } from "react";
@@ -21,6 +23,9 @@ import {
 import { translate } from "../i18n/index.js";
 import { webPlatformAdapter } from "../platform/webAdapter.js";
 import { useGameStore } from "../store/useGameStore.js";
+import { CollectionShowcase } from "./CollectionShowcase.js";
+
+const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
 
 interface RoastPodiumProps {
   roomState: RoomStateView;
@@ -47,6 +52,12 @@ export function RoastPodium({
 
   const [exporting, setExporting] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [viewModeByPlayer, setViewModeByPlayer] = useState<
+    Record<string, "ai" | "showcase">
+  >({});
+
+  const renderedScenes: Record<string, RenderedSceneRecord> =
+    roomState.renderedScenes ?? {};
 
   const activeVerdict = finalVerdict ?? streamingVerdict;
   const themeObj = themes.find((t) => t.slug === roomState.settings.themeSlug);
@@ -70,6 +81,7 @@ export function RoastPodium({
         players: roomState.players,
         verdict: finalVerdict,
         slotMapping,
+        renderedScenes,
       });
       webPlatformAdapter.downloadBlob(
         blob,
@@ -93,6 +105,7 @@ export function RoastPodium({
         players: roomState.players,
         verdict: finalVerdict,
         slotMapping,
+        renderedScenes,
       });
       const file = new File([blob], `overbid-${roomState.roomCode}.png`, {
         type: "image/png",
@@ -222,6 +235,81 @@ export function RoastPodium({
                   </span>
                 )}
               </div>
+
+              {player && (
+                <div className="space-y-2">
+                  {renderedScenes[player.id]?.status === "pending" && (
+                    <div className="flex items-center gap-2 rounded-lg border border-gold/25 bg-gold/10 px-3 py-1.5 text-[11px] font-medium text-gold">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>
+                        {locale === "tr"
+                          ? "AI final sahnesi oluşturuluyor..."
+                          : "Rendering AI composite scene..."}
+                      </span>
+                    </div>
+                  )}
+
+                  {renderedScenes[player.id]?.status === "ready" &&
+                    renderedScenes[player.id]?.r2Key && (
+                      <div className="flex items-center gap-1.5 text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setViewModeByPlayer((p) => ({
+                              ...p,
+                              [player.id]: "ai",
+                            }))
+                          }
+                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold transition cursor-pointer ${
+                            (viewModeByPlayer[player.id] ?? "ai") === "ai"
+                              ? "bg-gold text-canvas"
+                              : "bg-white/5 text-slate-300"
+                          }`}
+                        >
+                          <Sparkles className="h-3 w-3" />
+                          <span>
+                            {locale === "tr" ? "AI Sahne" : "AI Scene"}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setViewModeByPlayer((p) => ({
+                              ...p,
+                              [player.id]: "showcase",
+                            }))
+                          }
+                          className={`rounded-md px-2.5 py-1 font-semibold transition cursor-pointer ${
+                            viewModeByPlayer[player.id] === "showcase"
+                              ? "bg-gold text-canvas"
+                              : "bg-white/5 text-slate-300"
+                          }`}
+                        >
+                          {locale === "tr" ? "Koleksiyon Vitrini" : "Showcase"}
+                        </button>
+                      </div>
+                    )}
+
+                  {renderedScenes[player.id]?.status === "ready" &&
+                  renderedScenes[player.id]?.r2Key &&
+                  (viewModeByPlayer[player.id] ?? "ai") === "ai" ? (
+                    <div className="overflow-hidden rounded-xl border border-gold/30 bg-canvas">
+                      <img
+                        src={`${ASSETS_BASE}/${renderedScenes[player.id]?.r2Key}`}
+                        alt={`${player.nickname} AI scene`}
+                        crossOrigin="anonymous"
+                        className="w-full aspect-video object-cover"
+                      />
+                    </div>
+                  ) : (
+                    <CollectionShowcase
+                      bgR2Key={roomState.bgR2Key}
+                      ownedItems={player.ownedItems}
+                      maxSlots={player.maxSlots}
+                    />
+                  )}
+                </div>
+              )}
 
               {entry.roast && (
                 <p className="text-sm text-slate-200 leading-relaxed">

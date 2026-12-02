@@ -243,6 +243,24 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           matchPermalinkId: msg.matchPermalinkId,
           judgeModel: msg.judgeModel,
         });
+      } else if (msg.type === "scene_render_update") {
+        set((prev) => {
+          if (!prev.roomState) return prev;
+          return {
+            roomState: {
+              ...prev.roomState,
+              renderedScenes: {
+                ...(prev.roomState.renderedScenes ?? {}),
+                [msg.playerId]: {
+                  playerId: msg.playerId,
+                  status: msg.status,
+                  ...(msg.r2Key ? { r2Key: msg.r2Key } : {}),
+                  ...(msg.modelUsed ? { modelUsed: msg.modelUsed } : {}),
+                },
+              },
+            },
+          };
+        });
       } else if (msg.type === "error") {
         set({ lastError: msg.message });
       }
