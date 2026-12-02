@@ -16,6 +16,18 @@ const PLAYER_ID_KEY = "overbid.player.id";
 const PLAYER_TOKEN_KEY = "overbid.player.token";
 const PLAYER_NICK_KEY = "overbid.player.nickname";
 const LOCALE_KEY = "overbid.locale";
+const UI_THEME_KEY = "overbid.ui.theme";
+
+export type UiTheme = "gallery" | "salon";
+
+function getInitialUiTheme(): UiTheme {
+  const saved = webPlatformAdapter.storage.getItem(UI_THEME_KEY);
+  const resolved: UiTheme = saved === "salon" ? "salon" : "gallery";
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.uiTheme = resolved;
+  }
+  return resolved;
+}
 
 function getOrCreateStorageId(key: string): string {
   const existing = webPlatformAdapter.storage.getItem(key);
@@ -57,6 +69,7 @@ interface GameStoreState {
   token: string;
   nickname: string;
   locale: Locale;
+  uiTheme: UiTheme;
   mutedSound: boolean;
   themes: ThemeManifest[];
   themesLoaded: boolean;
@@ -77,6 +90,7 @@ interface GameStoreState {
 
   setNickname: (nickname: string) => void;
   setLocale: (locale: Locale) => void;
+  setUiTheme: (theme: UiTheme) => void;
   toggleMuteSound: () => void;
   setPeekPlayerId: (playerId: string | null) => void;
   clearError: () => void;
@@ -91,6 +105,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   token: getOrCreateStorageId(PLAYER_TOKEN_KEY),
   nickname: webPlatformAdapter.storage.getItem(PLAYER_NICK_KEY) ?? "",
   locale: getInitialLocale(),
+  uiTheme: getInitialUiTheme(),
   mutedSound: soundManager.isMuted(),
   themes: [],
   themesLoaded: false,
@@ -117,6 +132,14 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   setLocale(locale) {
     webPlatformAdapter.storage.setItem(LOCALE_KEY, locale);
     set({ locale });
+  },
+
+  setUiTheme(uiTheme) {
+    webPlatformAdapter.storage.setItem(UI_THEME_KEY, uiTheme);
+    if (typeof document !== "undefined") {
+      document.documentElement.dataset.uiTheme = uiTheme;
+    }
+    set({ uiTheme });
   },
 
   toggleMuteSound() {
