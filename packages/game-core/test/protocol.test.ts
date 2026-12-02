@@ -6,8 +6,10 @@ import {
   CreateRoomSchema,
   JudgeVerdictSchema,
   QuickMatchJoinSchema,
+  resolveSceneRenderTargets,
   S2CMessageSchema,
-} from "../src/protocol.js";
+} from "../src/index.js";
+import type { PlayerState } from "../src/types.js";
 
 describe("packages/game-core pure boundary", () => {
   it("has zero Cloudflare, PartyServer, React, DOM, or network imports", () => {
@@ -127,5 +129,120 @@ describe("C2S / S2C / HTTP Zod schemas", () => {
         ts: 1700000000000,
       }),
     ).toMatchObject({ type: "taunt_event", tauntId: "trap_alert" });
+
+    expect(
+      S2CMessageSchema.parse({
+        type: "scene_render_update",
+        playerId: "p-1",
+        status: "ready",
+        r2Key: "matches/m1/scene-p-1.png",
+        modelUsed: "gemini-3.1-flash-image",
+      }),
+    ).toMatchObject({ type: "scene_render_update", status: "ready" });
+  });
+});
+
+function stubPlayer(id: string, itemCount: number): PlayerState {
+  return {
+    id,
+    seatIndex: Number(id.slice(-1)) || 0,
+    kind: "human",
+    nickname: id,
+    locale: "en",
+    connected: true,
+    isHost: id === "u-0",
+    cash: 10,
+    totalSpent: 20,
+    ownedItems: Array.from({ length: itemCount }, (_, i) => ({
+      item: {
+        id: `it-${i}`,
+        slug: `it-${i}`,
+        name: { tr: "A", en: "A" },
+        desc: { tr: "B", en: "B" },
+        baseValue: 50,
+        slotKey: null,
+        sceneX: 10,
+        sceneY: 10,
+        sceneW: 10,
+        zIndex: 1,
+        synergyTags: [],
+        antiSynergyTags: [],
+        trapScore: 0,
+        botLines: {
+          onWin: { tr: [], en: [] },
+          onOverpay: { tr: [], en: [] },
+          onPass: { tr: [], en: [] },
+        },
+        r2Key: "x.webp",
+      },
+      paidPrice: 5,
+      roundIndex: i,
+    })),
+    replacedItems: [],
+    slotsUsed: itemCount,
+    maxSlots: 5,
+  };
+}
+
+describe("resolveSceneRenderTargets", () => {
+  const players3 = [
+    stubPlayer("u-0", 2),
+    stubPlayer("u-1", 3),
+    stubPlayer("u-2", 0),
+  ];
+  const slotMapping = { p1: "u-1", p2: "u-0", p3: "u-2" };
+  const rankings = [
+    { slot_id: "p1", rank: 1 },
+    { slot_id: "p2", rank: 2 },
+    { slot_id: "p3", rank: 3 },
+  ];
+
+  it("renders both players on 2-player duels and winner-only on 3+ matches under duel_both_else_winner", () => {
+    const duel = resolveSceneRenderTargets({
+      players: players3.slice(0, 2),
+      rankings: rankings.slice(0, 2),
+      slotMapping,
+      policy: "duel_both_else_winner",
+    });
+    expect(duel.map((p) => p.id)).toEqual(["u-1", "u-0"]);
+
+    const trio = resolveSceneRenderTargets({
+      players: players3,
+      rankings,
+      slotMapping,
+      policy: "duel_both_else_winner",
+    });
+    expect(trio.map((p) => p.id)).toEqual(["u-1"]);
+  });
+
+  it("respects off, top_k, all, maxRenders caps and skips zero-item players", () => {
+    expect(
+      resolveSceneRenderTargets({
+        players: players3,
+        rankings,
+        slotMapping,
+        policy: "off",
+      }),
+    ).toEqual([]);
+
+    expect(
+      resolveSceneRenderTargets({
+        players: players3,
+        rankings,
+        slotMapping,
+        policy: "all",
+      }).map((p) => p.id),
+    ).toEqual(["u-1", "u-0"]);
+
+    expect(
+      resolveSceneRenderTargets({
+        players: players3,
+        rankings,
+        slotMapping,
+        policy: "top_k",
+        topK: 3,
+        maxRenders: 1,
+      }).map((p) => p.id),
+    ).toEqual(["u-1"]);
   });
 });

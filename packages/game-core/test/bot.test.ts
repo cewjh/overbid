@@ -190,7 +190,7 @@ describe("Utility AI Bot Engine", () => {
       state,
       layoutMode: "scene_slots",
     });
-    expect(replaceVal.fairPrice).toBeLessThan(plainVal.fairPrice);
+    expect(replaceVal.fairPrice).toBe(plainVal.fairPrice);
   });
 
   it("differentiates shark, accountant, and bluffer decisions and always returns legal actions in <1ms", () => {

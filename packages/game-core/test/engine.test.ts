@@ -264,7 +264,7 @@ describe("auction engine state machine", () => {
     expect(p0?.cash).toBe(17);
   });
 
-  it("replaces duplicate slotKey in scene_slots while deducting both prices, and appends in ordered_slots", () => {
+  it("always appends won items into open slots without replacing same-slotKey items", () => {
     const { seats, players } = makePlayers(2, 30, 3);
     const base = createInitialMatchState({
       roomCode: "SLT1",
@@ -295,19 +295,20 @@ describe("auction engine state machine", () => {
     expect(p0After0).toBeDefined();
     expect(nextItem).toBeDefined();
     if (!p0After0 || !nextItem) return;
-    expect(willItemReplaceSlot(p0After0, nextItem, "scene_slots")).toBe(true);
+    expect(willItemReplaceSlot(p0After0, nextItem, "scene_slots")).toBe(false);
     expect(willItemReplaceSlot(p0After0, nextItem, "ordered_slots")).toBe(
       false,
     );
 
-    // Round 1: p-1 opened, p-0 bids 5, p-1 passes -> p-0 wins second item with same slotKey
+    // Round 1: p-1 opened, p-0 bids 5, p-1 passes -> p-0 wins second item with same slotKey cleanly
     const b1 = applyBid(r0.state, "p-0", 1, 5, "scene_slots", 3000);
     const r1 = applyPass(b1.state, "p-1", 1, "scene_slots", 4000);
     const p0After1 = r1.state.players.find((p) => p.id === "p-0");
     expect(p0After1?.totalSpent).toBe(6);
     expect(p0After1?.cash).toBe(24);
-    expect(p0After1?.ownedItems).toHaveLength(1);
-    expect(p0After1?.replacedItems).toHaveLength(1);
+    expect(p0After1?.slotsUsed).toBe(2);
+    expect(p0After1?.ownedItems).toHaveLength(2);
+    expect(p0After1?.replacedItems).toHaveLength(0);
   });
 
   it("transitions to JUDGING when deck is exhausted", () => {

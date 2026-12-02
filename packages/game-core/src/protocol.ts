@@ -13,6 +13,24 @@ export const TurnDurationOptionSchema = z.union([z.literal(8), z.literal(10)]);
 export const BotPersonalitySchema = z.enum(["shark", "accountant", "bluffer"]);
 export const SeatKindSchema = z.enum(["human", "bot", "closed"]);
 export const LayoutModeSchema = z.enum(["scene_slots", "ordered_slots"]);
+export const SceneRenderPolicyModeSchema = z.enum([
+  "off",
+  "duel_both_else_winner",
+  "winner_only",
+  "top_k",
+  "all",
+]);
+export const AiSceneSettingsSchema = z.object({
+  enabled: z.boolean().default(false),
+  policy: SceneRenderPolicyModeSchema.default("duel_both_else_winner"),
+  topK: z.number().int().min(1).max(6).optional(),
+});
+export const RenderedSceneRecordSchema = z.object({
+  playerId: z.string().min(1),
+  status: z.enum(["pending", "ready", "failed"]),
+  r2Key: z.string().optional(),
+  modelUsed: z.string().optional(),
+});
 export const MatchPhaseSchema = z.enum([
   "LOBBY",
   "ROUND_ACTIVE",
@@ -93,6 +111,7 @@ export const RoomSettingsSchema = z.object({
   maxSlots: z.number().int().min(3).max(6),
   turnDurationSec: TurnDurationOptionSchema,
   lang: LocaleSchema,
+  aiScene: AiSceneSettingsSchema.optional(),
 });
 
 export const RoundStateSchema = z.object({
@@ -170,6 +189,7 @@ export const C2SMessageSchema = z.discriminatedUnion("type", [
     maxSlots: z.number().int().min(3).max(6),
     turnDurationSec: TurnDurationOptionSchema,
     lang: LocaleSchema,
+    aiScene: AiSceneSettingsSchema.optional(),
   }),
   z.object({
     type: z.literal("configure_seat"),
@@ -233,6 +253,7 @@ export const RoomStateViewSchema = z.object({
   verdict: JudgeVerdictSchema.nullable().optional(),
   slotMapping: z.record(z.string(), z.string()).optional(),
   matchPermalinkId: z.string().nullable().optional(),
+  renderedScenes: z.record(z.string(), RenderedSceneRecordSchema).optional(),
 });
 
 export type RoomStateView = z.infer<typeof RoomStateViewSchema>;
@@ -305,6 +326,13 @@ export const S2CMessageSchema = z.discriminatedUnion("type", [
     slotMapping: z.record(z.string(), z.string()),
     matchPermalinkId: z.string().min(1),
     judgeModel: z.string().min(1),
+  }),
+  z.object({
+    type: z.literal("scene_render_update"),
+    playerId: z.string().min(1),
+    status: z.enum(["pending", "ready", "failed"]),
+    r2Key: z.string().optional(),
+    modelUsed: z.string().optional(),
   }),
   z.object({
     type: z.literal("error"),

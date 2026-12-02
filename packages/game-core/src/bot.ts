@@ -3,7 +3,6 @@ import {
   getMinStepForBudget,
   getQuickIncrements,
   isPlayerEligible,
-  willItemReplaceSlot,
 } from "./engine.js";
 import type {
   BotPersonality,
@@ -39,7 +38,7 @@ export function evaluateItemForBot(params: {
   layoutMode: LayoutMode;
   roundIndex?: number;
 }): BotValuation {
-  const { item, player, state, layoutMode } = params;
+  const { item, player, state } = params;
   const personality: BotPersonality = player.personality ?? "accountant";
   const budgetPerSlot =
     state.settings.budget / Math.max(1, state.settings.maxSlots);
@@ -64,16 +63,9 @@ export function evaluateItemForBot(params: {
     1 - (item.trapScore / 100) * trapSensitivity,
   );
 
-  const replaceMultiplier = willItemReplaceSlot(player, item, layoutMode)
-    ? 0.55
-    : 1;
-
   const fairPrice = Math.max(
     0,
-    baseFair *
-      Math.max(0.3, synergyMultiplier) *
-      trapMultiplier *
-      replaceMultiplier,
+    baseFair * Math.max(0.3, synergyMultiplier) * trapMultiplier,
   );
 
   let personalityMultiplier = 1.05;

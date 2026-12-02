@@ -10,6 +10,26 @@ export type BotPersonality = "shark" | "accountant" | "bluffer";
 
 export type LayoutMode = "scene_slots" | "ordered_slots";
 
+export type SceneRenderPolicyMode =
+  | "off"
+  | "duel_both_else_winner"
+  | "winner_only"
+  | "top_k"
+  | "all";
+
+export interface AiSceneSettings {
+  enabled: boolean;
+  policy: SceneRenderPolicyMode;
+  topK?: number;
+}
+
+export interface RenderedSceneRecord {
+  playerId: string;
+  status: "pending" | "ready" | "failed";
+  r2Key?: string;
+  modelUsed?: string;
+}
+
 export type SeatKind = "human" | "bot" | "closed";
 
 export const MIN_PLAYERS = 2;
@@ -120,6 +140,7 @@ export interface RoomSettings {
   maxSlots: number;
   turnDurationSec: TurnDurationOption;
   lang: Locale;
+  aiScene?: AiSceneSettings;
 }
 
 export interface MatchState {

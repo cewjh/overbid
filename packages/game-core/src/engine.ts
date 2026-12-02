@@ -109,14 +109,12 @@ export function isPlayerEligible(
 }
 
 export function willItemReplaceSlot(
-  player: PlayerState,
-  item: ItemSpec,
-  layoutMode: LayoutMode,
+  _player: PlayerState,
+  _item: ItemSpec,
+  _layoutMode: LayoutMode,
 ): boolean {
-  if (layoutMode !== "scene_slots" || item.slotKey === null) {
-    return false;
-  }
-  return player.ownedItems.some((owned) => owned.item.slotKey === item.slotKey);
+  // Slot replacement removed: won items always append into open slots up to maxSlots.
+  return false;
 }
 
 export function createInitialMatchState(params: {
@@ -186,41 +184,13 @@ function awardItemToPlayer(
   item: ItemSpec,
   price: number,
   roundIndex: number,
-  layoutMode: LayoutMode,
+  _layoutMode: LayoutMode,
 ): { replacedItemId: string | null } {
   player.cash -= price;
   player.totalSpent += price;
-
-  let replacedItemId: string | null = null;
-  if (layoutMode === "scene_slots" && item.slotKey !== null) {
-    const existingIdx = player.ownedItems.findIndex(
-      (owned) => owned.item.slotKey === item.slotKey,
-    );
-    if (existingIdx !== -1) {
-      const existing = player.ownedItems[existingIdx];
-      if (existing) {
-        replacedItemId = existing.item.id;
-        player.replacedItems.push({
-          item: existing.item,
-          paidPrice: existing.paidPrice,
-          roundIndex: existing.roundIndex,
-        });
-        player.ownedItems[existingIdx] = {
-          item,
-          paidPrice: price,
-          roundIndex,
-          replacedItemSlug: existing.item.slug,
-        };
-      }
-    } else {
-      player.ownedItems.push({ item, paidPrice: price, roundIndex });
-    }
-  } else {
-    player.ownedItems.push({ item, paidPrice: price, roundIndex });
-  }
-
+  player.ownedItems.push({ item, paidPrice: price, roundIndex });
   player.slotsUsed = player.ownedItems.length;
-  return { replacedItemId };
+  return { replacedItemId: null };
 }
 
 export function resolveAutoClaims(
