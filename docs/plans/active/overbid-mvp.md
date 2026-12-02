@@ -196,7 +196,7 @@
   - Files: `apps/web/src/client/pages/MatchPage.tsx`, `apps/web/src/client/components/AuctionArena.tsx`, `apps/web/src/client/components/PlayerStrip.tsx`, `apps/web/src/client/components/ChatTauntPanel.tsx`
   - Work: Build active item showcase, local smooth countdown bar synced to `turnEndsAtMs`, scaled quick-bid buttons + Pass + Pre-Pass toggle, top multi-player strip with tap-to-peek drawer for rivals' scenes, and free chat + Quick Taunts + per-player Mute.
   - Proof: `pnpm --filter @overbid/web build`
-- [ ] **Commit 19:** `feat(web): build layered DOM visual scene with Motion animations and slot replacement warning`
+- [x] **Commit 19:** `feat(web): build layered DOM visual scene with Motion animations and slot replacement warning`
   - Files: `apps/web/src/client/components/LayeredScene.tsx`, `apps/web/src/client/components/OrderedSlotBoard.tsx`
   - Work: Render each item's illustrated WebP prominently on the active Auction Card before animating it into the scene/roster; build fixed `aspect-ratio` `bg.webp` + `%` absolute-positioned item WebPs with `zIndex`, GPU-only (`transform`/`opacity`) Motion acquisition animations, `ordered_slots` card roster for Zombie Crew theme, and visible slot-replacement warning badge during bidding.
   - Proof: `pnpm --filter @overbid/web build`

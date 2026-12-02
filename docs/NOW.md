@@ -1,10 +1,10 @@
 # NOW — Current Workspace State
 
 - **Last updated:** 2026-12-01
-- **Current milestone:** Phase 4 in progress — Commit 18 complete (AuctionArena, PlayerStrip, ChatTauntPanel & MatchPage).
+- **Current milestone:** Phase 4 in progress — Commit 19 complete (LayeredScene & OrderedSlotBoard with GPU Motion).
 
 ## Next, in Order
-1. Complete Phase 4 (Commit 19: LayeredScene & OrderedSlotBoard; Commit 20: RoastPodium & Canvas result card).
+1. Complete Phase 4 (Commit 20: RoastPodium, HTML5 Canvas result card & Instant Rematch).
 2. Finalize Commit 15 (fresh DSLR photorealistic sheets + BiRefNet cutouts once image quota resets ~03:32).
 2. Execute Phase 2 (`apps/web/src/server` + `tools/pipeline/evals`: Commits 7–12 — D1, DO scheduler/rooms/matchmaker, Roast Judge + Langfuse OTLP, DeepEval).
 3. Execute Phase 3 (`tools/pipeline`: Commits 13–15 — offline content & asset pipeline + 3 MVP themes to R2/D1).

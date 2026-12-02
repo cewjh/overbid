@@ -1,6 +1,9 @@
+import { willItemReplaceSlot } from "@overbid/game-core";
 import { X } from "lucide-react";
 import { AuctionArena } from "../components/AuctionArena.js";
 import { ChatTauntPanel } from "../components/ChatTauntPanel.js";
+import { LayeredScene } from "../components/LayeredScene.js";
+import { OrderedSlotBoard } from "../components/OrderedSlotBoard.js";
 import { PlayerStrip } from "../components/PlayerStrip.js";
 import { translate } from "../i18n/index.js";
 import { useGameStore } from "../store/useGameStore.js";
@@ -64,10 +67,29 @@ export function MatchPage() {
                 {me ? `$${me.cash} • ${me.slotsUsed}/${me.maxSlots}` : ""}
               </span>
             </div>
-            <div className="aspect-video rounded-xl border border-white/10 bg-black/40 flex items-center justify-center text-xs text-slate-400">
-              {me?.ownedItems.length ?? 0} items collected (LayeredScene in
-              Commit 19)
-            </div>
+            {roomState.layoutMode === "ordered_slots" ? (
+              <OrderedSlotBoard
+                bgR2Key={roomState.bgR2Key}
+                ownedItems={me?.ownedItems ?? []}
+                maxSlots={me?.maxSlots ?? roomState.settings.maxSlots}
+              />
+            ) : (
+              <LayeredScene
+                bgR2Key={roomState.bgR2Key}
+                aspectRatio={roomState.aspectRatio}
+                ownedItems={me?.ownedItems ?? []}
+                highlightItem={roomState.currentRound?.item ?? null}
+                willReplace={
+                  me && roomState.currentRound
+                    ? willItemReplaceSlot(
+                        me,
+                        roomState.currentRound.item,
+                        roomState.layoutMode,
+                      )
+                    : false
+                }
+              />
+            )}
           </div>
 
           <ChatTauntPanel
@@ -94,6 +116,19 @@ export function MatchPage() {
                 <X className="h-4 w-4" />
               </button>
             </div>
+            {roomState.layoutMode === "ordered_slots" ? (
+              <OrderedSlotBoard
+                bgR2Key={roomState.bgR2Key}
+                ownedItems={peekPlayer.ownedItems}
+                maxSlots={peekPlayer.maxSlots}
+              />
+            ) : (
+              <LayeredScene
+                bgR2Key={roomState.bgR2Key}
+                aspectRatio={roomState.aspectRatio}
+                ownedItems={peekPlayer.ownedItems}
+              />
+            )}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {peekPlayer.ownedItems.map((owned) => (
                 <div
