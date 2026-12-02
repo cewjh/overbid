@@ -211,7 +211,7 @@
   - Files: `.github/workflows/deploy.yml`
   - Work: Configure `push` on `main` + `workflow_dispatch` with `concurrency: { group: deploy-production, cancel-in-progress: false }`, full Tier 1–2 test + `vite build` gate, `pnpm --filter @overbid/web exec wrangler d1 migrations apply overbid-db --remote` (`NO_D1_WARNING: true`), `cloudflare/wrangler-action@v4` deploy, and post-deploy `/api/health` check; verify required GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) and Cloudflare runtime secrets (`wrangler secret put GOOGLE_GENERATIVE_AI_API_KEY`, `LANGFUSE_SECRET_KEY`).
   - Proof: `pnpm biome check . && pnpm test && pnpm --filter @overbid/web build`
-- [ ] **Commit 22:** `test(e2e): verify visual scene alignment, full multiplayer flow and live production deploy`
+- [x] **Commit 22:** `test(e2e): verify visual scene alignment, full multiplayer flow and live production deploy`
   - Files: `apps/web/test/e2e-smoke.test.ts` (if scripted checks added), `docs/NOW.md`
   - Work: Run full `pnpm biome check .`, `pnpm test`, `uv --directory tools/pipeline run pytest`, and live DeepEval/Langfuse Golden Eval (`ENABLE_EVAL_HARNESS=true`); run local `pnpm dev` and visually verify all 3 themes' scene alignment/z-index, 2–6 player/bot bidding, Pre-Pass, early bankruptcy, streaming LLM Roast Judge, Langfuse trace delivery, and PNG result card download in browser; push `main` to verify GitHub Actions `deploy.yml` auto-deploy + remote D1 migrations/seed + live `/api/health` smoke check.
   - Proof: `pnpm biome check . && pnpm test && pnpm --filter @overbid/web build`
