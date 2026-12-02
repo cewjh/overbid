@@ -712,7 +712,16 @@ export class GameRoomDO extends Server<Env> {
       return;
     }
 
-    const baseAsset = await this.loadAssetBytes(theme.bgR2Key);
+    const bgRefR2Key = theme.bgR2Key.replace(
+      /(\/|^)bg(\.[^./]+)$/,
+      "$1bg-ref$2",
+    );
+    const [baseAsset, baseRefAsset] = await Promise.all([
+      this.loadAssetBytes(theme.bgR2Key),
+      bgRefR2Key !== theme.bgR2Key
+        ? this.loadAssetBytes(bgRefR2Key)
+        : Promise.resolve(null),
+    ]);
     const publicBase =
       this.env.PUBLIC_ASSETS_BASE_URL ??
       "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
@@ -740,6 +749,8 @@ export class GameRoomDO extends Server<Env> {
             bgR2Key: theme.bgR2Key,
             baseSceneBytes: baseAsset?.bytes,
             baseSceneMime: baseAsset?.mimeType,
+            baseSceneRefBytes: baseRefAsset?.bytes,
+            baseSceneRefMime: baseRefAsset?.mimeType,
             items: itemInputs,
             publicAssetsBaseUrl: publicBase,
           });

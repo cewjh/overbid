@@ -1,6 +1,6 @@
 import {
   base64ToBytes,
-  buildCompositionPrompt,
+  buildBaseSceneEditPrompt,
   buildTextToImageScenePrompt,
   type SceneCompositionRequest,
   type SceneCompositionResult,
@@ -105,52 +105,43 @@ export class WorkersAiFluxRenderer implements SceneRenderer {
     const startMs = Date.now();
     const errors: string[] = [];
 
-    // Attempt 1a: multi-reference image composition on flux-2-klein-4b
-    if (req.baseSceneBytes) {
+    // Attempt 1a: single base-scene edit on flux-2-klein-4b (<512px bg-ref.webp as input_image_0)
+    const baseRefBytes = req.baseSceneRefBytes ?? req.baseSceneBytes;
+    const baseRefMime = req.baseSceneRefBytes
+      ? (req.baseSceneRefMime ?? "image/webp")
+      : (req.baseSceneMime ?? "image/webp");
+    if (baseRefBytes) {
       try {
         const form = new FormData();
-        form.append("prompt", buildCompositionPrompt(req));
+        form.append("prompt", buildBaseSceneEditPrompt(req));
         form.append("width", "1024");
         form.append("height", "576");
         form.append(
           "input_image_0",
-          new Blob([new Uint8Array(req.baseSceneBytes)], {
-            type: req.baseSceneMime ?? "image/webp",
+          new Blob([new Uint8Array(baseRefBytes)], {
+            type: baseRefMime,
           }),
-          "base.webp",
+          "base-ref.webp",
         );
-
-        let refIndex = 1;
-        for (const item of req.items) {
-          if (!item.imageBytes || refIndex > 3) continue;
-          form.append(
-            `input_image_${refIndex}`,
-            new Blob([new Uint8Array(item.imageBytes)], {
-              type: item.mimeType ?? "image/webp",
-            }),
-            `${item.slug}.webp`,
-          );
-          refIndex += 1;
-        }
 
         const bytes = await this.runMultipartKlein(form);
         if (bytes) {
           return {
             imageBytes: bytes,
             contentType: detectImageMime(bytes),
-            modelUsed: this.primaryModel,
+            modelUsed: `${this.primaryModel}:bg-ref`,
             latencyMs: Date.now() - startMs,
           };
         }
-        errors.push(`${this.primaryModel} (multi-ref): empty response`);
+        errors.push(`${this.primaryModel} (bg-ref): empty response`);
       } catch (err) {
         errors.push(
-          `${this.primaryModel} (multi-ref): ${err instanceof Error ? err.message : String(err)}`,
+          `${this.primaryModel} (bg-ref): ${err instanceof Error ? err.message : String(err)}`,
         );
       }
     }
 
-    // Attempt 1b: text-to-image on flux-2-klein-4b (falls back cleanly if input refs > 512px)
+    // Attempt 1b: text-to-image on flux-2-klein-4b (falls back cleanly if base-ref edit fails)
     try {
       const form = new FormData();
       form.append("prompt", buildTextToImageScenePrompt(req));
@@ -162,7 +153,7 @@ export class WorkersAiFluxRenderer implements SceneRenderer {
         return {
           imageBytes: bytes,
           contentType: detectImageMime(bytes),
-          modelUsed: this.primaryModel,
+          modelUsed: `${this.primaryModel}:t2i`,
           latencyMs: Date.now() - startMs,
         };
       }

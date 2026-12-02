@@ -7,6 +7,8 @@ import {
 } from "../src/server/scene/policy.js";
 import {
   base64ToBytes,
+  buildBaseSceneEditPrompt,
+  buildTextToImageScenePrompt,
   bytesToBase64,
   createSceneRenderer,
   FallbackSceneRenderer,
@@ -176,23 +178,65 @@ describe("SceneRenderer Adapters", () => {
     ).toBeInstanceOf(FallbackSceneRenderer);
   });
 
-  it("renders via Workers AI flux-2-klein-4b multipart and falls back to flux-1-schnell", async () => {
+  it("renders via Workers AI flux-2-klein-4b single bg-ref multipart and falls back to t2i and flux-1-schnell", async () => {
     const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2]);
     expect(detectImageMime(pngBytes)).toBe("image/png");
 
+    let capturedBodyText = "";
+    let capturedPrompt = "";
+    let capturedInput0Bytes: Uint8Array | null = null;
     const runSuccess = vi.fn(async (model: string, input: unknown) => {
       expect(model).toBe("@cf/black-forest-labs/flux-2-klein-4b");
-      expect(input).toHaveProperty("multipart.body");
-      expect(input).toHaveProperty("multipart.contentType");
+      const mp = (
+        input as { multipart?: { body: ReadableStream; contentType: string } }
+      ).multipart;
+      expect(mp?.body).toBeDefined();
+      expect(mp?.contentType).toBeDefined();
+      if (mp) {
+        const clone = new Response(mp.body, {
+          headers: { "content-type": mp.contentType },
+        });
+        const fd = await clone.formData();
+        capturedPrompt = String(fd.get("prompt") ?? "");
+        const f0 = fd.get("input_image_0");
+        if (f0 instanceof File) {
+          capturedInput0Bytes = new Uint8Array(await f0.arrayBuffer());
+        }
+        expect(fd.get("input_image_1")).toBeNull();
+        expect(fd.get("input_image_2")).toBeNull();
+        expect(fd.get("input_image_3")).toBeNull();
+        capturedBodyText = `has0=${f0 !== null}`;
+      }
       return { image: bytesToBase64(pngBytes) };
     });
 
+    const refBytes = new Uint8Array([9, 9, 9, 9]);
     const primaryOnly = new WorkersAiFluxRenderer({ ai: { run: runSuccess } });
-    const res1 = await primaryOnly.renderComposite(SAMPLE_REQ);
+    const res1 = await primaryOnly.renderComposite({
+      ...SAMPLE_REQ,
+      baseSceneRefBytes: refBytes,
+      baseSceneRefMime: "image/webp",
+    });
     expect(res1.imageBytes).toEqual(pngBytes);
     expect(res1.contentType).toBe("image/png");
-    expect(res1.modelUsed).toBe("@cf/black-forest-labs/flux-2-klein-4b");
+    expect(res1.modelUsed).toBe("@cf/black-forest-labs/flux-2-klein-4b:bg-ref");
+    expect(capturedBodyText).toBe("has0=true");
+    expect(capturedInput0Bytes).toEqual(refBytes);
+    expect(capturedPrompt).toContain("image 0");
+    expect(capturedPrompt).toContain("Crystal Chandelier Dome");
     expect(runSuccess).toHaveBeenCalledTimes(1);
+
+    const t2iPng = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 7, 8]);
+    let t2iCall = 0;
+    const runT2iFallback = vi.fn(async () => {
+      t2iCall += 1;
+      if (t2iCall === 1) throw new Error("bg-ref failed");
+      return { image: bytesToBase64(t2iPng) };
+    });
+    const withT2i = new WorkersAiFluxRenderer({ ai: { run: runT2iFallback } });
+    const resT2i = await withT2i.renderComposite(SAMPLE_REQ);
+    expect(resT2i.modelUsed).toBe("@cf/black-forest-labs/flux-2-klein-4b:t2i");
+    expect(runT2iFallback).toHaveBeenCalledTimes(2);
 
     const jpgBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0]);
     const runFallback = vi.fn(async (model: string) => {
@@ -208,6 +252,50 @@ describe("SceneRenderer Adapters", () => {
     expect(res2.contentType).toBe("image/jpeg");
     expect(res2.modelUsed).toBe("@cf/black-forest-labs/flux-1-schnell");
     expect(runFallback).toHaveBeenCalledTimes(3);
+  });
+
+  it("builds positive-only FLUX.2 prompts for base-scene edit and pizza-craft", () => {
+    const general = buildBaseSceneEditPrompt(SAMPLE_REQ);
+    expect(general).toContain("Edit image 0");
+    expect(general).toContain(
+      "Crystal Chandelier Dome (Tiered cut-glass chandelier)",
+    );
+    expect(general).not.toMatch(/\b(Do NOT|never|sticker|cutout)\b/i);
+
+    const pizzaPrompt = buildBaseSceneEditPrompt({
+      ...SAMPLE_REQ,
+      themeSlug: "pizza-craft",
+      themeTitleEn: "Pizza Craft: Stone Oven Atelier",
+      items: [
+        {
+          slug: "san-marzano-tomato-sauce",
+          nameEn: "San Marzano Tomato Sauce",
+          descriptionEn: "Velvety sweet crushed San Marzano tomato sauce",
+          r2Key: "themes/pizza-craft/items/san-marzano-tomato-sauce.webp",
+        },
+        {
+          slug: "burrata-orb",
+          nameEn: "Creamy Burrata",
+          descriptionEn: "Fresh creamy burrata torn over hot crust",
+          r2Key: "themes/pizza-craft/items/burrata-orb.webp",
+        },
+      ],
+    });
+    expect(pizzaPrompt).toContain("Edit image 0");
+    expect(pizzaPrompt).toContain(
+      "freshly baked, blistered wood-fired artisan pizza",
+    );
+    expect(pizzaPrompt).toContain("San Marzano Tomato Sauce");
+    expect(pizzaPrompt).toContain("spread evenly over the dough");
+    expect(pizzaPrompt).not.toMatch(/\b(Do NOT|never|sticker|cutout)\b/i);
+
+    const t2iPizza = buildTextToImageScenePrompt({
+      ...SAMPLE_REQ,
+      themeSlug: "pizza-craft",
+      themeTitleEn: "Pizza Craft",
+    });
+    expect(t2iPizza).toContain("wood-fired pizza");
+    expect(t2iPizza).not.toMatch(/\bDo NOT\b/i);
   });
 
   it("executes 3-tier fallback chain 1. workers-ai -> 2. gemini -> 3. fal in order", async () => {
