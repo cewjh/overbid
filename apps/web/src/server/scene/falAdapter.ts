@@ -40,6 +40,7 @@ export class FalFluxKontextRenderer implements SceneRenderer {
       ...req.items.map((item) => `${base}/${item.r2Key}`),
     ];
 
+    const prompt = buildCompositionPrompt(req);
     const endpoint = `https://fal.run/${this.model}`;
     const response = await this.fetchFn(endpoint, {
       method: "POST",
@@ -48,7 +49,7 @@ export class FalFluxKontextRenderer implements SceneRenderer {
         Authorization: `Key ${this.apiKey}`,
       },
       body: JSON.stringify({
-        prompt: buildCompositionPrompt(req),
+        prompt,
         image_urls: imageUrls,
         output_format: "webp",
       }),
@@ -90,6 +91,7 @@ export class FalFluxKontextRenderer implements SceneRenderer {
       contentType,
       modelUsed: this.model,
       latencyMs: Date.now() - startMs,
+      promptUsed: prompt,
     };
   }
 }

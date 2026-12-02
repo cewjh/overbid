@@ -31,6 +31,7 @@ export interface SceneCompositionResult {
   contentType: "image/webp" | "image/png" | "image/jpeg";
   modelUsed: string;
   latencyMs: number;
+  promptUsed?: string;
 }
 
 export interface SceneRenderer {

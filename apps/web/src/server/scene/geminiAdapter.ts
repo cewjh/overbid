@@ -49,10 +49,11 @@ export class GeminiFlashImageRenderer implements SceneRenderer {
       throw new Error("GeminiFlashImageRenderer requires baseSceneBytes");
     }
 
+    const prompt = buildCompositionPrompt(req);
     const parts: Array<
       { text: string } | { inline_data: { mime_type: string; data: string } }
     > = [
-      { text: buildCompositionPrompt(req) },
+      { text: prompt },
       {
         inline_data: {
           mime_type: req.baseSceneMime ?? "image/webp",
@@ -111,6 +112,7 @@ export class GeminiFlashImageRenderer implements SceneRenderer {
       contentType,
       modelUsed: this.model,
       latencyMs: Date.now() - startMs,
+      promptUsed: prompt,
     };
   }
 }

@@ -133,6 +133,7 @@ export class WorkersAiFluxRenderer implements SceneRenderer {
             contentType: detectImageMime(bytes),
             modelUsed: `${this.primaryModel}:bg-ref`,
             latencyMs: Date.now() - startMs,
+            promptUsed: editPrompt,
           };
         }
         errors.push(`${this.primaryModel} (bg-ref): empty response`);
@@ -143,10 +144,12 @@ export class WorkersAiFluxRenderer implements SceneRenderer {
       }
     }
 
+    const t2iPrompt = buildTextToImageScenePrompt(req);
+
     // Attempt 1b: text-to-image on flux-2-klein-4b (falls back cleanly if base-ref edit fails)
     try {
       const form = new FormData();
-      form.append("prompt", buildTextToImageScenePrompt(req));
+      form.append("prompt", t2iPrompt);
       form.append("width", "1024");
       form.append("height", "576");
 
@@ -157,6 +160,7 @@ export class WorkersAiFluxRenderer implements SceneRenderer {
           contentType: detectImageMime(bytes),
           modelUsed: `${this.primaryModel}:t2i`,
           latencyMs: Date.now() - startMs,
+          promptUsed: t2iPrompt,
         };
       }
       errors.push(`${this.primaryModel} (t2i): empty response`);
@@ -169,7 +173,7 @@ export class WorkersAiFluxRenderer implements SceneRenderer {
     // Attempt 1c: ultra-fast text-to-image fallback on flux-1-schnell
     try {
       const raw = await this.ai.run(this.fallbackModel, {
-        prompt: buildTextToImageScenePrompt(req),
+        prompt: t2iPrompt,
         steps: 4,
       });
       const bytes = await extractAiImageBytes(raw);
@@ -179,6 +183,7 @@ export class WorkersAiFluxRenderer implements SceneRenderer {
           contentType: detectImageMime(bytes),
           modelUsed: this.fallbackModel,
           latencyMs: Date.now() - startMs,
+          promptUsed: t2iPrompt,
         };
       }
       errors.push(`${this.fallbackModel}: empty response`);

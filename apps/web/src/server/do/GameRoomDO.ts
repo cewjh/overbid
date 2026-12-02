@@ -34,14 +34,21 @@ import {
   insertMatchResult,
   updateMatchSnapshot,
 } from "../db/queries.js";
-import { sendJudgeTraceToLangfuse } from "../judge/langfuse.js";
+import {
+  sendJudgeTraceToLangfuse,
+  sendSceneRenderTraceToLangfuse,
+} from "../judge/langfuse.js";
 import { streamRoastVerdict } from "../judge/roastJudge.js";
 import {
   defaultEntitlementResolver,
   type SceneRenderEnv,
 } from "../scene/policy.js";
-import { directBaseSceneEditPrompt } from "../scene/promptDirector.js";
 import {
+  type DirectedScenePromptResult,
+  directBaseSceneEditPrompt,
+} from "../scene/promptDirector.js";
+import {
+  buildBaseSceneEditPrompt,
   createSceneRenderer,
   type SceneCompositionRequest,
 } from "../scene/renderer.js";
@@ -637,6 +644,7 @@ export class GameRoomDO extends Server<Env> {
     if (renderTargets.length > 0) {
       this.ctx.waitUntil(
         this.executePendingSceneRenders({
+          roomCode: persisted.match.roomCode,
           matchPermalinkId,
           theme: persisted.theme,
           targets: renderTargets,
@@ -681,6 +689,7 @@ export class GameRoomDO extends Server<Env> {
   }
 
   private async executePendingSceneRenders(params: {
+    roomCode: string;
     matchPermalinkId: string;
     theme: ThemeManifest;
     targets: PlayerState[];
@@ -688,7 +697,8 @@ export class GameRoomDO extends Server<Env> {
       renderedScenes: Record<string, RenderedSceneRecord>,
     ) => string;
   }): Promise<void> {
-    const { matchPermalinkId, theme, targets, buildSnapshotPayload } = params;
+    const { roomCode, matchPermalinkId, theme, targets, buildSnapshotPayload } =
+      params;
     const sceneEnv = this.env as unknown as SceneRenderEnv;
     const renderer = createSceneRenderer(sceneEnv);
     const finalizedScenes: Record<string, RenderedSceneRecord> = {};
@@ -732,6 +742,14 @@ export class GameRoomDO extends Server<Env> {
 
     await Promise.allSettled(
       targets.map(async (player) => {
+        let itemNames: string[] = player.ownedItems
+          .slice(0, 6)
+          .map((owned) => owned.item.name.en);
+        let directed: DirectedScenePromptResult | null = null;
+        let directorLatencyMs = 0;
+        let renderStartedAt = Date.now();
+        let fallbackPrompt = "";
+
         try {
           const itemInputs = await Promise.all(
             player.ownedItems.slice(0, 6).map(async (owned) => {
@@ -746,6 +764,7 @@ export class GameRoomDO extends Server<Env> {
               };
             }),
           );
+          itemNames = itemInputs.map((i) => i.nameEn);
 
           const compositionReq: SceneCompositionRequest = {
             themeSlug: theme.slug,
@@ -759,12 +778,16 @@ export class GameRoomDO extends Server<Env> {
             items: itemInputs,
             publicAssetsBaseUrl: publicBase,
           };
+          fallbackPrompt = buildBaseSceneEditPrompt(compositionReq);
 
-          const directed = await directBaseSceneEditPrompt({
+          const directorStartedAt = Date.now();
+          directed = await directBaseSceneEditPrompt({
             env: this.env,
             req: compositionReq,
           }).catch(() => null);
+          directorLatencyMs = Date.now() - directorStartedAt;
 
+          renderStartedAt = Date.now();
           const res = await renderer.renderComposite({
             ...compositionReq,
             directedEditPrompt: directed?.prompt,
@@ -804,8 +827,42 @@ export class GameRoomDO extends Server<Env> {
             r2Key: outKey,
             modelUsed: res.modelUsed,
           });
-        } catch {
+
+          await sendSceneRenderTraceToLangfuse(this.env, {
+            roomCode,
+            matchId: matchPermalinkId,
+            themeSlug: theme.slug,
+            themeTitleEn: theme.title.en,
+            playerId: player.id,
+            itemNames,
+            directorModel: directed?.directorModel ?? "deterministic-fallback",
+            directorLatencyMs,
+            directedPrompt: directed?.prompt,
+            renderModel: res.modelUsed,
+            renderLatencyMs: res.latencyMs,
+            renderPrompt: res.promptUsed ?? directed?.prompt ?? fallbackPrompt,
+            imageR2Key: outKey,
+            imageUrl: `${publicBase.replace(/\/+$/, "")}/${outKey}`,
+            contentType: res.contentType,
+            imageByteLength: res.imageBytes.byteLength,
+          });
+        } catch (err) {
           markFailed(player.id);
+          await sendSceneRenderTraceToLangfuse(this.env, {
+            roomCode,
+            matchId: matchPermalinkId,
+            themeSlug: theme.slug,
+            themeTitleEn: theme.title.en,
+            playerId: player.id,
+            itemNames,
+            directorModel: directed?.directorModel ?? "deterministic-fallback",
+            directorLatencyMs,
+            directedPrompt: directed?.prompt,
+            renderModel: "failed",
+            renderLatencyMs: Date.now() - renderStartedAt,
+            renderPrompt: directed?.prompt ?? fallbackPrompt,
+            errorMessage: err instanceof Error ? err.message : String(err),
+          });
         }
       }),
     );

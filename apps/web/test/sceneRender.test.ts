@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { sendSceneRenderTraceToLangfuse } from "../src/server/judge/langfuse.js";
 import {
   FALLBACK_WORKERS_AI_MODEL,
   PRIMARY_GEMINI_MODEL,
@@ -242,6 +243,7 @@ describe("SceneRenderer Adapters", () => {
     expect(resDirected.modelUsed).toBe(
       "@cf/black-forest-labs/flux-2-klein-4b:bg-ref",
     );
+    expect(resDirected.promptUsed).toBe(customDirected);
     expect(capturedPrompt).toBe(customDirected);
 
     const t2iPng = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 7, 8]);
@@ -473,5 +475,144 @@ describe("SceneRenderer Adapters", () => {
     expect(res.imageBytes).toEqual(expected);
     expect(res.contentType).toBe("image/webp");
     expect(mockFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("exports scene prompt director and image render spans to Langfuse under roomCode session and fails open", async () => {
+    const missingKeys = await sendSceneRenderTraceToLangfuse(
+      {},
+      {
+        roomCode: "ROOM1",
+        matchId: "match-1",
+        themeSlug: "zombie-crew",
+        themeTitleEn: "Zombie Crew",
+        playerId: "p-1",
+        itemNames: ["Backpack Napalm Flamethrower"],
+        directorModel: FALLBACK_WORKERS_AI_MODEL,
+        directorLatencyMs: 250,
+        directedPrompt: "Place a backpack napalm flamethrower in image 0.",
+        renderModel: "@cf/black-forest-labs/flux-2-klein-4b:bg-ref",
+        renderLatencyMs: 1400,
+        renderPrompt: "Place a backpack napalm flamethrower in image 0.",
+        imageR2Key: "matches/match-1/scene-p-1.png",
+        imageUrl: "https://assets.example/matches/match-1/scene-p-1.png",
+        contentType: "image/png",
+        imageByteLength: 12345,
+      },
+    );
+    expect(missingKeys).toBe(false);
+
+    let postedUrl = "";
+    let postedHeaders: Record<string, string> = {};
+    let postedBody: Record<string, unknown> = {};
+    const okFetch = vi.fn(
+      async (url: string | URL | Request, init?: RequestInit) => {
+        postedUrl = String(url);
+        postedHeaders = (init?.headers ?? {}) as Record<string, string>;
+        postedBody = JSON.parse(String(init?.body ?? "{}")) as Record<
+          string,
+          unknown
+        >;
+        return new Response("", { status: 200 });
+      },
+    );
+
+    const ok = await sendSceneRenderTraceToLangfuse(
+      {
+        LANGFUSE_BASE_URL: "https://cloud.langfuse.com/",
+        LANGFUSE_PUBLIC_KEY: "pk-test",
+        LANGFUSE_SECRET_KEY: "sk-test",
+      },
+      {
+        roomCode: "ROOM1",
+        matchId: "match-1",
+        themeSlug: "zombie-crew",
+        themeTitleEn: "Zombie Crew",
+        playerId: "p-1",
+        itemNames: ["Backpack Napalm Flamethrower", "Michelin Campfire Chef"],
+        directorModel: FALLBACK_WORKERS_AI_MODEL,
+        directorLatencyMs: 250,
+        directedPrompt:
+          "In image 0, add a chef cooking over a campfire on the left and a flamethrower resting on the right.",
+        renderModel: "@cf/black-forest-labs/flux-2-klein-4b:bg-ref",
+        renderLatencyMs: 1400,
+        renderPrompt:
+          "In image 0, add a chef cooking over a campfire on the left and a flamethrower resting on the right.",
+        imageR2Key: "matches/match-1/scene-p-1.png",
+        imageUrl: "https://assets.example/matches/match-1/scene-p-1.png",
+        contentType: "image/png",
+        imageByteLength: 12345,
+      },
+      okFetch as typeof fetch,
+    );
+
+    expect(ok).toBe(true);
+    expect(postedUrl).toBe(
+      "https://cloud.langfuse.com/api/public/otel/v1/traces",
+    );
+    expect(postedHeaders["x-langfuse-ingestion-version"]).toBe("4");
+
+    const spans = (
+      postedBody as {
+        resourceSpans: Array<{
+          scopeSpans: Array<{
+            spans: Array<{
+              traceId: string;
+              name: string;
+              attributes: Array<{ key: string; value: Record<string, string> }>;
+            }>;
+          }>;
+        }>;
+      }
+    ).resourceSpans[0]?.scopeSpans[0]?.spans;
+    expect(spans).toHaveLength(2);
+    expect(spans?.[0]?.traceId).toBe(spans?.[1]?.traceId);
+    expect(spans?.[0]?.name).toBe("overbid.scene.prompt_director");
+    expect(spans?.[1]?.name).toBe("overbid.scene.image_render");
+
+    const attrMap = (spanIndex: number) =>
+      Object.fromEntries(
+        (spans?.[spanIndex]?.attributes ?? []).map((a) => [
+          a.key,
+          a.value.stringValue ?? a.value.intValue,
+        ]),
+      );
+
+    expect(attrMap(0)["langfuse.session.id"]).toBe("ROOM1");
+    expect(attrMap(0)["gen_ai.request.model"]).toBe(FALLBACK_WORKERS_AI_MODEL);
+    expect(attrMap(0)["langfuse.observation.output"]).toContain("campfire");
+
+    expect(attrMap(1)["langfuse.session.id"]).toBe("ROOM1");
+    expect(attrMap(1)["gen_ai.request.model"]).toBe(
+      "@cf/black-forest-labs/flux-2-klein-4b:bg-ref",
+    );
+    expect(attrMap(1)["langfuse.observation.output"]).toBe(
+      "https://assets.example/matches/match-1/scene-p-1.png",
+    );
+
+    const failFetch = vi.fn(async () => {
+      throw new Error("network down");
+    });
+    const failRes = await sendSceneRenderTraceToLangfuse(
+      {
+        LANGFUSE_PUBLIC_KEY: "pk-test",
+        LANGFUSE_SECRET_KEY: "sk-test",
+      },
+      {
+        roomCode: "ROOM1",
+        matchId: "match-1",
+        themeSlug: "zombie-crew",
+        themeTitleEn: "Zombie Crew",
+        playerId: "p-1",
+        itemNames: [],
+        directorModel: "deterministic-fallback",
+        directorLatencyMs: 0,
+        renderModel: "failed",
+        renderLatencyMs: 100,
+        renderPrompt: "fallback prompt",
+        errorMessage: "AI failed",
+      },
+      failFetch as typeof fetch,
+    );
+    expect(failRes).toBe(false);
   });
 });
