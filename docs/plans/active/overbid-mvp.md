@@ -177,7 +177,7 @@
   - Files: `tools/pipeline/src/overbid_pipeline/process_assets.py`, `tools/pipeline/src/overbid_pipeline/publish.py`, `tools/pipeline/src/overbid_pipeline/cli.py`, `tools/pipeline/tests/test_pipeline.py`
   - Work: Implement automated background removal (`rembg`), alpha crop + WebP optimization (`Pillow`), R2 upload helper, and idempotent D1 seed SQL generator.
   - Proof: `uv --directory tools/pipeline run pytest`
-- [ ] **Commit 15:** `feat(content): generate and validate 3 MVP themes (Room, Pirate Ship, Zombie Crew) with assets`
+- [x] **Commit 15:** `feat(content): generate and validate 3 MVP themes (Room, Pirate Ship, Zombie Crew) with assets`
   - Files: `tools/pipeline/output/themes.json`, `apps/web/drizzle/seed_mvp_themes.sql` (and WebP assets uploaded to R2 bucket `overbid-assets`)
   - Work: Generate 3 themes (`dream-room` [`scene_slots`], `pirate-ship` [`scene_slots`], `zombie-crew` [`ordered_slots`, illustrated survivor character portraits]), 30–35 items each with TR/EN copy and `slot_key` / `%` coordinates / `z_index`; generate master-style base scenes + item/character illustrations via `image-generator`; run `rembg` + `<60 KB` WebP optimization; upload to R2; apply D1 seed locally and remotely; visually verify scene coordinates and layering in the browser.
   - Proof: `uv --directory tools/pipeline run overbid-pipeline validate tools/pipeline/output/themes.json`

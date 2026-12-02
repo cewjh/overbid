@@ -167,7 +167,7 @@ def test_live_roast_judge_deepeval_geval():
     from google.genai import types
 
     client = genai.Client(api_key=api_key)
-    eval_model = GeminiModel(model="gemini-2.5-flash-lite", api_key=api_key, temperature=0.0)
+    eval_model = GeminiModel(model="gemini-3.5-flash-lite", api_key=api_key, temperature=0.0)
 
     faithfulness = GEval(
         name="RoastFaithfulness",
@@ -195,7 +195,7 @@ def test_live_roast_judge_deepeval_geval():
     for fixture in fixtures:
         sys_prompt, user_prompt, mapping = build_anonymized_prompt(fixture, shuffle_seed=123)
         resp = client.models.generate_content(
-            model="gemini-2.5-flash-lite",
+            model="gemini-3.5-flash-lite",
             contents=user_prompt,
             config=types.GenerateContentConfig(
                 system_instruction=sys_prompt,

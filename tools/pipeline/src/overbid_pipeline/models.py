@@ -9,23 +9,15 @@ class LocalizedText(BaseModel):
     en: str = Field(min_length=1)
 
 
-class BotLines(BaseModel):
-    onWin: dict[Literal["tr", "en"], list[str]]
-    onOverpay: dict[Literal["tr", "en"], list[str]]
-    onPass: dict[Literal["tr", "en"], list[str]]
+class LocalizedLines(BaseModel):
+    tr: list[str] = Field(min_length=1)
+    en: list[str] = Field(min_length=1)
 
-    @model_validator(mode="after")
-    def validate_locales(self) -> "BotLines":
-        for group_name, group in (
-            ("onWin", self.onWin),
-            ("onOverpay", self.onOverpay),
-            ("onPass", self.onPass),
-        ):
-            for lang in ("tr", "en"):
-                lines = group.get(lang, [])
-                if not lines:
-                    raise ValueError(f"{group_name}.{lang} must contain at least one line")
-        return self
+
+class BotLines(BaseModel):
+    onWin: LocalizedLines
+    onOverpay: LocalizedLines
+    onPass: LocalizedLines
 
 
 class ItemSpec(BaseModel):
@@ -37,7 +29,7 @@ class ItemSpec(BaseModel):
     slot_key: str | None = None
     scene_x: float = Field(ge=0.0, le=100.0)
     scene_y: float = Field(ge=0.0, le=100.0)
-    scene_w: float = Field(gt=0.0, le=100.0)
+    scene_w: float = Field(ge=1.0, le=100.0)
     z_index: int = Field(ge=1, le=100)
     synergy_tags: list[str] = Field(default_factory=list)
     anti_synergy_tags: list[str] = Field(default_factory=list)

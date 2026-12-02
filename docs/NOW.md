@@ -1,14 +1,12 @@
 # NOW — Current Workspace State
 
-- **Last updated:** 2026-12-01
-- **Current milestone:** Phase 4 complete (Commits 16–20) — finalizing Commit 15 photorealistic assets & Phase 5 deploy.
+- **Last updated:** 2026-12-02
+- **Current milestone:** Phase 3 & 4 complete (Commit 15 DSLR photorealistic assets + R2/D1 seeded) — starting Phase 5 deploy & verification.
 
 ## Next, in Order
-1. Finalize Commit 15 (fresh DSLR photorealistic 4x4 sheets + BiRefNet cutouts, R2 upload, D1 seed).
-2. Execute Phase 5 (Commits 21–22 + Final: `deploy.yml`, CF/GitHub secrets, browser E2E, live DeepEval/Langfuse, prod deploy, archive plan).
-2. Execute Phase 2 (`apps/web/src/server` + `tools/pipeline/evals`: Commits 7–12 — D1, DO scheduler/rooms/matchmaker, Roast Judge + Langfuse OTLP, DeepEval).
-3. Execute Phase 3 (`tools/pipeline`: Commits 13–15 — offline content & asset pipeline + 3 MVP themes to R2/D1).
-4. Execute Phase 4–5 (React 19 SPA, layered DOM scene, Canvas result card, E2E verification, production deploy).
+1. Commit 21: add `.github/workflows/deploy.yml`, deploy Worker + runtime secrets (`wrangler secret put`), configure GitHub secrets.
+2. Commit 22: Tier 3 browser E2E (`browser` subagent), live DeepEval/Langfuse check, live `/api/health` smoke test.
+3. Final Commit: archive `overbid-mvp.md`, finalize `docs/NOW.md`, push `main`.
 
 ## Locked Decisions
 - **Repo:** `cewjh/overbid` (Public, strict `.gitignore` + secret scan).

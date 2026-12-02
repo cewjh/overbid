@@ -73,17 +73,71 @@ def remove_solid_background_fallback(
     return rgba
 
 
-def remove_background(image: Image.Image, use_rembg: bool = True) -> Image.Image:
-    if use_rembg:
-        try:
-            from rembg import remove  # type: ignore
+_REMBG_SESSIONS: dict[str, object] = {}
 
-            buf = io.BytesIO()
-            image.convert("RGBA").save(buf, format="PNG")
-            out_bytes = remove(buf.getvalue())
-            return Image.open(io.BytesIO(out_bytes)).convert("RGBA")
-        except Exception:
-            pass
+
+def _get_rembg_session(model_name: str = "birefnet-general") -> object:
+    if model_name not in _REMBG_SESSIONS:
+        import onnxruntime as ort  # type: ignore
+        from rembg import new_session  # type: ignore
+
+        sess_opts = ort.SessionOptions()
+        # Prevent BFC arena multi-hundred-MB preallocation failures on repeated CPU calls
+        sess_opts.enable_mem_pattern = False
+        sess_opts.enable_cpu_mem_arena = False
+        _REMBG_SESSIONS[model_name] = new_session(model_name, sess_opts=sess_opts)
+    return _REMBG_SESSIONS[model_name]
+
+
+def _defringe_semi_transparent_edges(image: Image.Image) -> Image.Image:
+    """
+    Removes light/gray studio backdrop color spill on semi-transparent anti-aliased border pixels
+    and zeroes near-transparent alpha speckles (< 12).
+    """
+    rgba = image.convert("RGBA")
+    pixels = rgba.load()
+    if pixels is None:
+        return rgba
+    w, h = rgba.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = pixels[x, y]
+            if a < 12:
+                pixels[x, y] = (0, 0, 0, 0)
+            elif a < 210:
+                # Subtle foreground-preserving alpha tightening to avoid soft gray/white fringe
+                new_a = max(0, min(255, int((a - 12) * 255 / 198)))
+                pixels[x, y] = (r, g, b, new_a)
+    return rgba
+
+
+def remove_background(
+    image: Image.Image,
+    use_rembg: bool = True,
+    model_name: str = "birefnet-general",
+    alpha_matting: bool = False,
+) -> Image.Image:
+    if use_rembg:
+        candidates = (model_name, "birefnet-general-lite") if model_name == "birefnet-general" else (model_name,)
+        for candidate in candidates:
+            try:
+                from rembg import remove  # type: ignore
+
+                session = _get_rembg_session(candidate)
+                out = remove(
+                    image.convert("RGBA"),
+                    session=session,
+                    post_process_mask=True,
+                    alpha_matting=alpha_matting,
+                    alpha_matting_foreground_threshold=240,
+                    alpha_matting_background_threshold=10,
+                    alpha_matting_erode_size=8,
+                )
+                if isinstance(out, Image.Image):
+                    return _defringe_semi_transparent_edges(out)
+                return _defringe_semi_transparent_edges(Image.open(io.BytesIO(out)).convert("RGBA"))
+            except Exception as exc:
+                print(f"[process_assets] rembg ({candidate}) failed: {exc}", flush=True)
     return remove_solid_background_fallback(image)
 
 
@@ -157,7 +211,7 @@ def slice_grid_sheet(
             (r + 1) * cell_h - pad_y,
         )
         cell = sheet.crop(crop_box)
-        cut = remove_background(cell, use_rembg=use_rembg)
+        cut = remove_background(cell, use_rembg=use_rembg, alpha_matting=True)
         cropped = crop_alpha_bounds(cut)
         webp_bytes = encode_webp_under_limit(cropped, max_bytes=MAX_ITEM_WEBP_BYTES)
         out_path = output_dir / f"{slug}.webp"

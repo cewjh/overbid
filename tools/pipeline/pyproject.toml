@@ -20,7 +20,9 @@ evals = [
   "langfuse>=5.0",
 ]
 assets = [
-  "rembg>=2.0",
+  "rembg[cpu]>=2.0",
+  "onnxruntime>=1.20",
+  "pymatting>=1.1",
 ]
 
 [project.scripts]

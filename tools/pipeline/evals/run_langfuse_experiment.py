@@ -68,7 +68,7 @@ def sync_dataset_and_run(run_live: bool = False) -> None:
     from google.genai import types
 
     client = genai.Client(api_key=api_key)
-    eval_model = GeminiModel(model="gemini-2.5-flash-lite", api_key=api_key, temperature=0.0)
+    eval_model = GeminiModel(model="gemini-3.5-flash-lite", api_key=api_key, temperature=0.0)
     faithfulness = GEval(
         name="RoastFaithfulness",
         criteria="Verify the roasts, best_buy, and worst_overpay cite actual items and prices from input JSON and winner_id matches rank 1.",
@@ -96,7 +96,7 @@ def sync_dataset_and_run(run_live: bool = False) -> None:
     def task(*, item, **_kwargs):
         inp = item.input
         resp = client.models.generate_content(
-            model="gemini-2.5-flash-lite",
+            model="gemini-3.5-flash-lite",
             contents=inp["user_prompt"],
             config=types.GenerateContentConfig(
                 system_instruction=inp["system_prompt"],
