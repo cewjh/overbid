@@ -39,6 +39,14 @@ const FALLBACK_THEMES = [
     title: { tr: "Zombi Sığınağı Ekibi", en: "Zombie Bunker Crew" },
     bgR2Key: "themes/zombie-crew/bg.webp",
   },
+  {
+    slug: "pizza-craft",
+    title: {
+      tr: "Usta İşi Pizza: Taş Fırın Atölyesi",
+      en: "Pizza Craft: Stone Oven Atelier",
+    },
+    bgR2Key: "themes/pizza-craft/bg.webp",
+  },
 ];
 
 export function LobbyPage({ roomCode }: { roomCode: string }) {
@@ -183,7 +191,7 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
             <h2 className="font-display text-xl font-semibold text-ink mb-3">
               {translate(locale, "lobby.theme")}
             </h2>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {displayThemes.map((theme) => {
                 const selected = roomState.settings.themeSlug === theme.slug;
                 return (

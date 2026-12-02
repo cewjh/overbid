@@ -24,6 +24,14 @@ const FALLBACK_THEMES = [
     title: { tr: "Zombi Sığınağı Ekibi", en: "Zombie Bunker Crew" },
     bgR2Key: "themes/zombie-crew/bg.webp",
   },
+  {
+    slug: "pizza-craft",
+    title: {
+      tr: "Usta İşi Pizza: Taş Fırın Atölyesi",
+      en: "Pizza Craft: Stone Oven Atelier",
+    },
+    bgR2Key: "themes/pizza-craft/bg.webp",
+  },
 ];
 
 export function HomePage() {
@@ -267,7 +275,7 @@ export function HomePage() {
             <span className="block text-sm font-semibold text-ink mb-2.5">
               {translate(locale, "lobby.theme")}
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {displayThemes.map((theme) => {
                 const active = selectedTheme === theme.slug;
                 return (
