@@ -184,7 +184,7 @@
 
 ### Phase 4 — Frontend SPA (`apps/web/src/client`)
 
-- [ ] **Commit 16:** `feat(web): scaffold React 19 Vite Tailwind v4 SPA with i18n (TR/EN), Zustand, Howler and PlatformAdapter`
+- [x] **Commit 16:** `feat(web): scaffold React 19 Vite Tailwind v4 SPA with i18n (TR/EN), Zustand, Howler and PlatformAdapter`
   - Files: `apps/web/vite.config.ts`, `apps/web/index.html`, `apps/web/src/client/main.tsx`, `apps/web/src/client/App.tsx`, `apps/web/src/client/index.css`, `apps/web/src/client/platform/*`, `apps/web/src/client/i18n/*`, `apps/web/src/client/audio/soundManager.ts`, `apps/web/src/client/store/useGameStore.ts`
   - Work: Wire `@cloudflare/vite-plugin`, Tailwind v4 `@theme` design tokens, `wouter` routes (`/`, `/room/:code`, `/match/:id`), TR/EN switcher, Howler.js SFX unlock, and `WebPlatformAdapter`.
   - Proof: `pnpm --filter @overbid/web build; pnpm --filter @overbid/web exec tsc --noEmit`

@@ -1,0 +1,284 @@
+import type {
+  C2SMessage,
+  JudgeVerdict,
+  JudgeVerdictPartial,
+  Locale,
+  RoomStateView,
+  S2CMessage,
+  ThemeManifest,
+} from "@overbid/game-core";
+import PartySocket from "partysocket";
+import { create } from "zustand";
+import { soundManager } from "../audio/soundManager.js";
+import { webPlatformAdapter } from "../platform/webAdapter.js";
+
+const PLAYER_ID_KEY = "overbid.player.id";
+const PLAYER_TOKEN_KEY = "overbid.player.token";
+const PLAYER_NICK_KEY = "overbid.player.nickname";
+const LOCALE_KEY = "overbid.locale";
+
+function getOrCreateStorageId(key: string): string {
+  const existing = webPlatformAdapter.storage.getItem(key);
+  if (existing) return existing;
+  const created =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `id-${Math.random().toString(36).slice(2, 12)}`;
+  webPlatformAdapter.storage.setItem(key, created);
+  return created;
+}
+
+function getInitialLocale(): Locale {
+  const saved = webPlatformAdapter.storage.getItem(LOCALE_KEY);
+  if (saved === "tr" || saved === "en") return saved;
+  if (typeof navigator !== "undefined" && navigator.language.startsWith("tr")) {
+    return "tr";
+  }
+  return "en";
+}
+
+export interface ChatEntry {
+  id: string;
+  playerId: string;
+  nickname: string;
+  text: string;
+  ts: number;
+}
+
+export interface TauntEntry {
+  id: string;
+  playerId: string;
+  tauntId: string;
+  ts: number;
+}
+
+interface GameStoreState {
+  playerId: string;
+  token: string;
+  nickname: string;
+  locale: Locale;
+  mutedSound: boolean;
+  themes: ThemeManifest[];
+  themesLoaded: boolean;
+  roomCode: string | null;
+  wsConnected: boolean;
+  roomState: RoomStateView | null;
+  chatMessages: ChatEntry[];
+  tauntEvents: TauntEntry[];
+  streamingVerdict: JudgeVerdictPartial | null;
+  finalVerdict: JudgeVerdict | null;
+  slotMapping: Record<string, string>;
+  judgeResetNotice: string | null;
+  judgeModel: string | null;
+  matchPermalinkId: string | null;
+  peekPlayerId: string | null;
+  lastError: string | null;
+  socket: PartySocket | null;
+
+  setNickname: (nickname: string) => void;
+  setLocale: (locale: Locale) => void;
+  toggleMuteSound: () => void;
+  setPeekPlayerId: (playerId: string | null) => void;
+  clearError: () => void;
+  fetchThemes: () => Promise<void>;
+  connectToRoom: (roomCode: string) => void;
+  disconnectRoom: () => void;
+  sendMessage: (msg: C2SMessage) => void;
+}
+
+export const useGameStore = create<GameStoreState>((set, get) => ({
+  playerId: getOrCreateStorageId(PLAYER_ID_KEY),
+  token: getOrCreateStorageId(PLAYER_TOKEN_KEY),
+  nickname: webPlatformAdapter.storage.getItem(PLAYER_NICK_KEY) ?? "",
+  locale: getInitialLocale(),
+  mutedSound: soundManager.isMuted(),
+  themes: [],
+  themesLoaded: false,
+  roomCode: null,
+  wsConnected: false,
+  roomState: null,
+  chatMessages: [],
+  tauntEvents: [],
+  streamingVerdict: null,
+  finalVerdict: null,
+  slotMapping: {},
+  judgeResetNotice: null,
+  judgeModel: null,
+  matchPermalinkId: null,
+  peekPlayerId: null,
+  lastError: null,
+  socket: null,
+
+  setNickname(nickname) {
+    webPlatformAdapter.storage.setItem(PLAYER_NICK_KEY, nickname);
+    set({ nickname });
+  },
+
+  setLocale(locale) {
+    webPlatformAdapter.storage.setItem(LOCALE_KEY, locale);
+    set({ locale });
+  },
+
+  toggleMuteSound() {
+    const next = !get().mutedSound;
+    soundManager.setMuted(next);
+    set({ mutedSound: next });
+  },
+
+  setPeekPlayerId(peekPlayerId) {
+    set({ peekPlayerId });
+  },
+
+  clearError() {
+    set({ lastError: null });
+  },
+
+  async fetchThemes() {
+    if (get().themesLoaded) return;
+    try {
+      const res = await fetch("/api/themes");
+      if (!res.ok) return;
+      const data = (await res.json()) as { themes?: ThemeManifest[] };
+      if (Array.isArray(data.themes)) {
+        set({ themes: data.themes, themesLoaded: true });
+      }
+    } catch {
+      // Retryable on next page mount
+    }
+  },
+
+  connectToRoom(rawRoomCode) {
+    const roomCode = rawRoomCode.trim().toUpperCase();
+    const existing = get().socket;
+    if (existing && get().roomCode === roomCode) {
+      return;
+    }
+    if (existing) {
+      existing.close();
+    }
+
+    const host =
+      typeof window !== "undefined" ? window.location.host : "localhost:5173";
+    const socket = new PartySocket({
+      host,
+      party: "game-room",
+      room: roomCode,
+    });
+
+    socket.addEventListener("open", () => {
+      const state = get();
+      const nick =
+        state.nickname.trim() ||
+        `Player-${state.playerId.slice(0, 4).toUpperCase()}`;
+      set({ wsConnected: true, lastError: null });
+      const joinMsg: C2SMessage = {
+        type: "join",
+        playerId: state.playerId,
+        token: state.token,
+        nickname: nick,
+        locale: state.locale,
+      };
+      socket.send(JSON.stringify(joinMsg));
+    });
+
+    socket.addEventListener("close", () => {
+      set({ wsConnected: false });
+    });
+
+    socket.addEventListener("message", (event) => {
+      if (typeof event.data !== "string") return;
+      let msg: S2CMessage;
+      try {
+        msg = JSON.parse(event.data) as S2CMessage;
+      } catch {
+        return;
+      }
+
+      if (msg.type === "room_state") {
+        set((prev) => ({
+          roomState: msg.state,
+          finalVerdict:
+            msg.state.verdict ??
+            (msg.state.phase === "LOBBY" ? null : prev.finalVerdict),
+          slotMapping:
+            msg.state.slotMapping ??
+            (msg.state.phase === "LOBBY" ? {} : prev.slotMapping),
+          matchPermalinkId:
+            msg.state.matchPermalinkId ??
+            (msg.state.phase === "LOBBY" ? null : prev.matchPermalinkId),
+          streamingVerdict:
+            msg.state.phase === "LOBBY" ? null : prev.streamingVerdict,
+          judgeResetNotice:
+            msg.state.phase === "LOBBY" ? null : prev.judgeResetNotice,
+        }));
+      } else if (msg.type === "bid_placed") {
+        soundManager.playBid();
+      } else if (msg.type === "player_passed") {
+        soundManager.playPass();
+      } else if (msg.type === "round_won") {
+        soundManager.playGavel();
+      } else if (msg.type === "chat_message") {
+        set((prev) => ({
+          chatMessages: [...prev.chatMessages.slice(-49), msg],
+        }));
+      } else if (msg.type === "taunt_event") {
+        set((prev) => ({
+          tauntEvents: [...prev.tauntEvents.slice(-19), msg],
+        }));
+      } else if (msg.type === "judge_chunk") {
+        set({
+          streamingVerdict: msg.partial,
+          slotMapping: msg.slotMapping,
+        });
+      } else if (msg.type === "judge_reset") {
+        set({
+          streamingVerdict: null,
+          judgeResetNotice: msg.reason,
+        });
+      } else if (msg.type === "judge_final") {
+        soundManager.playVerdict();
+        set({
+          finalVerdict: msg.verdict,
+          slotMapping: msg.slotMapping,
+          matchPermalinkId: msg.matchPermalinkId,
+          judgeModel: msg.judgeModel,
+        });
+      } else if (msg.type === "error") {
+        set({ lastError: msg.message });
+      }
+    });
+
+    set({
+      socket,
+      roomCode,
+      roomState: null,
+      chatMessages: [],
+      tauntEvents: [],
+      streamingVerdict: null,
+      finalVerdict: null,
+      judgeResetNotice: null,
+      matchPermalinkId: null,
+      lastError: null,
+    });
+  },
+
+  disconnectRoom() {
+    const socket = get().socket;
+    if (socket) {
+      socket.close();
+    }
+    set({
+      socket: null,
+      roomCode: null,
+      wsConnected: false,
+      roomState: null,
+    });
+  },
+
+  sendMessage(msg) {
+    soundManager.unlock();
+    const socket = get().socket;
+    if (!socket) return;
+    socket.send(JSON.stringify(msg));
+  },
+}));
