@@ -7,6 +7,10 @@ description: Photorealistic DSLR theme scene and studio item cutout pipeline (Go
 
 Follow all 6 stages strictly whenever creating a new `overbid` auction theme or mode. Never upload un-audited assets to R2.
 
+> **Environment & Toolchain Note (Windows):**
+> - Local secrets live at `tools/pipeline/.env` (Python pipeline) and `apps/web/.dev.vars` (Wrangler/Worker) — no root `.dev.vars` is used.
+> - If `uv` is not on default `PATH`, invoke `& "$env:USERPROFILE\.local\bin\uv.exe" --directory tools/pipeline run ...` or call `tools/pipeline/.venv/Scripts/overbid-pipeline.exe` / `tools/pipeline/.venv/Scripts/python.exe` directly.
+
 ## Stage 1 — Bilingual Theme Manifest & Item Quality Gate
 1. Author `30–35` distinct items per theme in `tools/pipeline/output/themes.json` (plus `bg_r2_key: themes/<slug>/bg.webp` and item `r2_key: themes/<slug>/items/<item-slug>.webp`).
 2. **Exciting Roster Rule:** Include bold hero centerpieces (`base_value` `70–95`), memorable mid-tier props (`35–69`), and hilarious party-worthy traps (`trap_score >= 65`). Reject boring small filler (loose boots, generic crackers/clocks, plastic gag toys) and forbid duplicate item slugs/names across existing themes.
@@ -41,5 +45,9 @@ Follow all 6 stages strictly whenever creating a new `overbid` auction theme or 
    - `curl -sI -H "Origin: https://example.com" https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev/themes/<slug>/bg.webp`
 3. Export & apply idempotent SQL seed (`apps/web/drizzle/seed_mvp_themes.sql`):
    - `uv --directory tools/pipeline run overbid-pipeline export-seed --in-json output/themes.json --out-sql ../../apps/web/drizzle/seed_mvp_themes.sql`
-   - Apply `wrangler d1 migrations apply overbid-db --local` + `--remote` (`NO_D1_WARNING=true`) and verify `themes` / `items` row counts.
-4. Keep `tools/pipeline/raw_assets/` gitignored and never commit `.dev.vars`, `.env`, or raw sheets.
+   - Apply via `wrangler d1 execute` (not `migrations apply`, since `seed_mvp_themes.sql` is an idempotent seed file):
+     - `NO_D1_WARNING=true pnpm --filter @overbid/web exec wrangler d1 execute overbid-db --file=drizzle/seed_mvp_themes.sql --local`
+     - `NO_D1_WARNING=true pnpm --filter @overbid/web exec wrangler d1 execute overbid-db --file=drizzle/seed_mvp_themes.sql --remote`
+   - Verify remote row counts: `pnpm --filter @overbid/web exec wrangler d1 execute overbid-db --command="SELECT slug, (SELECT COUNT(*) FROM items WHERE theme_id = themes.id) AS item_count FROM themes;" --remote`
+4. **UI Theme Grid & Fallback Check:** `/api/themes` loads themes dynamically from D1, while `apps/web/src/client/pages/HomePage.tsx` and `apps/web/src/client/pages/LobbyPage.tsx` keep a static `FALLBACK_THEMES` list for initial/offline render. When adding a 4th+ theme, add it to `FALLBACK_THEMES` and check responsive theme-card grid wrapping in both pages.
+5. Keep `tools/pipeline/raw_assets/` gitignored and never commit `.dev.vars`, `.env`, or raw sheets.
