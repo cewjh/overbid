@@ -4,16 +4,13 @@ import { Route, Switch } from "wouter";
 import { translate } from "./i18n/index.js";
 import { HomePage } from "./pages/HomePage.js";
 import { LobbyPage } from "./pages/LobbyPage.js";
+import { MatchPage } from "./pages/MatchPage.js";
 import { useGameStore } from "./store/useGameStore.js";
 
 function RoomRouter({ roomCode }: { roomCode: string }) {
   const roomState = useGameStore((s) => s.roomState);
   if (roomState && roomState.phase !== "LOBBY") {
-    return (
-      <div className="mx-auto max-w-4xl px-4 py-12 text-center text-slate-300">
-        Match phase: {roomState.phase} (Match Arena arriving in Commit 18)
-      </div>
-    );
+    return <MatchPage />;
   }
   return <LobbyPage roomCode={roomCode} />;
 }

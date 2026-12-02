@@ -192,7 +192,7 @@
   - Files: `apps/web/src/client/pages/HomePage.tsx`, `apps/web/src/client/pages/LobbyPage.tsx`, `apps/web/src/client/components/SeatConfigurator.tsx`
   - Work: Build nickname input, Quick Match queue screen with live wait indicator, Private room creation/invite link copy, and Host lobby controls (theme picker, budget `$20/$30/$40/$50/$100`, slots `3–6`, turn clock `8s/10s`, 2–6 seats human/bot/closed + personality).
   - Proof: `pnpm --filter @overbid/web build`
-- [ ] **Commit 18:** `feat(web): build auction arena, pre-pass controls, chat/taunts and multi-player strip`
+- [x] **Commit 18:** `feat(web): build auction arena, pre-pass controls, chat/taunts and multi-player strip`
   - Files: `apps/web/src/client/pages/MatchPage.tsx`, `apps/web/src/client/components/AuctionArena.tsx`, `apps/web/src/client/components/PlayerStrip.tsx`, `apps/web/src/client/components/ChatTauntPanel.tsx`
   - Work: Build active item showcase, local smooth countdown bar synced to `turnEndsAtMs`, scaled quick-bid buttons + Pass + Pre-Pass toggle, top multi-player strip with tap-to-peek drawer for rivals' scenes, and free chat + Quick Taunts + per-player Mute.
   - Proof: `pnpm --filter @overbid/web build`
