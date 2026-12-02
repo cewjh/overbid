@@ -1,5 +1,5 @@
 import { BUDGET_OPTIONS, type BudgetOption } from "@overbid/game-core";
-import { ArrowRight, Gavel, Loader2, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Gavel, Loader2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { soundManager } from "../audio/soundManager.js";
@@ -7,6 +7,24 @@ import { translate } from "../i18n/index.js";
 import { useGameStore } from "../store/useGameStore.js";
 
 const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
+
+const FALLBACK_THEMES = [
+  {
+    slug: "dream-room",
+    title: { tr: "İkonik Lüks Çatı Katı", en: "Iconic Luxury Dream Loft" },
+    bgR2Key: "themes/dream-room/bg.webp",
+  },
+  {
+    slug: "pirate-ship",
+    title: { tr: "Korsan Kalyonu Güvertesi", en: "Pirate Galleon Deck" },
+    bgR2Key: "themes/pirate-ship/bg.webp",
+  },
+  {
+    slug: "zombie-crew",
+    title: { tr: "Zombi Sığınağı Ekibi", en: "Zombie Bunker Crew" },
+    bgR2Key: "themes/zombie-crew/bg.webp",
+  },
+];
 
 export function HomePage() {
   const [, setLocation] = useLocation();
@@ -43,7 +61,7 @@ export function HomePage() {
           setLocation(`/room/${data.roomCode}`);
         }
       } catch {
-        // Keep polling
+        // Keep polling while ticket stays active
       }
     }, 1500);
 
@@ -77,12 +95,20 @@ export function HomePage() {
         }),
       });
       if (!res.ok) {
-        throw new Error("Could not create room");
+        throw new Error(
+          locale === "tr" ? "Oda oluşturulamadı." : "Could not create room.",
+        );
       }
       const data = (await res.json()) as { roomCode: string };
       setLocation(`/room/${data.roomCode}`);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Error creating room");
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : locale === "tr"
+            ? "Oda kurulurken hata oluştu."
+            : "Error creating room.",
+      );
       setBusy(null);
     }
   }
@@ -102,7 +128,13 @@ export function HomePage() {
           region: "global",
         }),
       });
-      if (!res.ok) throw new Error("Matchmaking unavailable");
+      if (!res.ok) {
+        throw new Error(
+          locale === "tr"
+            ? "Eşleştirme servisi şu an yanıt vermiyor."
+            : "Matchmaking service is unavailable.",
+        );
+      }
       const data = (await res.json()) as {
         status: string;
         ticketId: string;
@@ -115,7 +147,13 @@ export function HomePage() {
         setTicketId(data.ticketId);
       }
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Quick match failed");
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : locale === "tr"
+            ? "Hızlı eşleşme başlatılamadı."
+            : "Quick match failed.",
+      );
       setBusy(null);
     }
   }
@@ -129,85 +167,130 @@ export function HomePage() {
     setLocation(`/room/${cleaned}`);
   }
 
+  const displayThemes = themes.length > 0 ? themes : FALLBACK_THEMES;
+
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:py-12">
-      <div className="text-center max-w-2xl mx-auto">
-        <div className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs font-semibold text-gold mb-4">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>2–6 Players • Live AI Roast Judge</span>
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:py-14">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="lg:col-span-5 space-y-6 lg:pt-4">
+          <div className="space-y-4">
+            <p className="text-sm font-medium text-brass">
+              {locale === "tr"
+                ? "2–6 Kişilik Canlı Açık Artırma Partisi"
+                : "2–6 Player Live Auction Party"}
+            </p>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-ink leading-[1.12] text-balance">
+              {locale === "tr" ? (
+                <>
+                  Saçma eşyalara{" "}
+                  <span className="italic font-semibold text-accent">
+                    servet öde,
+                  </span>{" "}
+                  AI Jüri'ye yakalan.
+                </>
+              ) : (
+                <>
+                  Outbid rivals on{" "}
+                  <span className="italic font-semibold text-accent">
+                    absurd treasures,
+                  </span>{" "}
+                  get roasted live.
+                </>
+              )}
+            </h1>
+            <p className="text-base text-muted leading-relaxed max-w-md">
+              {translate(locale, "app.tagline")}
+            </p>
+          </div>
+
+          <div className="border-t border-hairline pt-6">
+            <h2 className="font-display text-lg font-semibold text-ink">
+              {translate(locale, "home.join_room")}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {locale === "tr"
+                ? "Davet aldığın 4–6 haneli oda kodunu gir."
+                : "Enter the 4–6 character room code from your host."}
+            </p>
+
+            <form onSubmit={handleJoinByCode} className="mt-3 flex gap-2">
+              <label htmlFor="home-join-code" className="sr-only">
+                {translate(locale, "home.join_code_placeholder")}
+              </label>
+              <input
+                id="home-join-code"
+                type="text"
+                maxLength={8}
+                autoComplete="off"
+                spellCheck={false}
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                placeholder={locale === "tr" ? "Örn. SQCHF4…" : "e.g. SQCHF4…"}
+                className="flex-1 min-h-[44px] rounded-[10px] border border-hairline bg-surface px-3.5 py-2.5 font-mono text-sm font-bold uppercase tracking-widest text-ink placeholder:text-muted/70 focus:border-accent"
+              />
+              <button
+                type="submit"
+                disabled={joinCode.trim().length < 4}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border border-strong bg-subtle px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+              >
+                <span>{translate(locale, "home.join_room")}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </form>
+          </div>
         </div>
-        <h1 className="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white">
-          Bid Bold. <span className="text-gold">Regret Publicly.</span>
-        </h1>
-        <p className="mt-3 text-sm sm:text-base text-slate-300">
-          {translate(locale, "app.tagline")}
-        </p>
-      </div>
 
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-7 rounded-2xl border border-white/10 bg-surface/90 p-5 sm:p-6 shadow-2xl">
-          <label
-            htmlFor="home-nickname-input"
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-400"
-          >
-            {translate(locale, "home.nickname_label")}
-          </label>
-          <input
-            id="home-nickname-input"
-            type="text"
-            maxLength={24}
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-            placeholder={translate(locale, "home.nickname_placeholder")}
-            className="mt-2 w-full rounded-xl border border-white/15 bg-surface-elevated px-4 py-3 text-base font-semibold text-white placeholder:text-slate-500 focus:border-gold focus:outline-none"
-          />
+        <section className="lg:col-span-7 rounded-[16px] border border-hairline bg-surface p-5 sm:p-7 space-y-6">
+          <div>
+            <label
+              htmlFor="home-nickname-input"
+              className="block text-sm font-semibold text-ink"
+            >
+              {translate(locale, "home.nickname_label")}
+            </label>
+            <input
+              id="home-nickname-input"
+              type="text"
+              maxLength={24}
+              autoComplete="nickname"
+              spellCheck={false}
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              placeholder={
+                locale === "tr" ? "Örn. KaptanKaos…" : "e.g. VelvetShark…"
+              }
+              className="mt-2 w-full min-h-[46px] rounded-[10px] border border-hairline bg-canvas px-4 py-2.5 text-base font-medium text-ink placeholder:text-muted/70 focus:border-accent"
+            />
+          </div>
 
-          <div className="mt-5">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+          <div>
+            <span className="block text-sm font-semibold text-ink mb-2.5">
               {translate(locale, "lobby.theme")}
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {(themes.length > 0
-                ? themes
-                : [
-                    {
-                      slug: "dream-room",
-                      title: { tr: "Hayal Odası", en: "Dream Room" },
-                      bgR2Key: "themes/dream-room/bg.webp",
-                    },
-                    {
-                      slug: "pirate-ship",
-                      title: { tr: "Korsan Gemisi", en: "Pirate Ship" },
-                      bgR2Key: "themes/pirate-ship/bg.webp",
-                    },
-                    {
-                      slug: "zombie-crew",
-                      title: { tr: "Zombi Ekibi", en: "Zombie Crew" },
-                      bgR2Key: "themes/zombie-crew/bg.webp",
-                    },
-                  ]
-              ).map((theme) => {
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {displayThemes.map((theme) => {
                 const active = selectedTheme === theme.slug;
                 return (
                   <button
                     key={theme.slug}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setSelectedTheme(theme.slug)}
-                    className={`group relative overflow-hidden rounded-xl border text-left transition cursor-pointer ${
+                    className={`group overflow-hidden rounded-[12px] border text-left transition-colors cursor-pointer ${
                       active
-                        ? "border-gold ring-2 ring-gold/40"
-                        : "border-white/10 hover:border-white/25"
+                        ? "border-accent ring-1 ring-accent bg-subtle"
+                        : "border-hairline bg-canvas hover:border-strong"
                     }`}
                   >
-                    <div className="aspect-video w-full bg-surface-elevated overflow-hidden">
+                    <div className="aspect-video w-full bg-niche overflow-hidden">
                       <img
                         src={`${ASSETS_BASE}/${theme.bgR2Key}`}
                         alt={theme.title[locale]}
-                        className="h-full w-full object-cover group-hover:scale-105 transition duration-300"
+                        className="h-full w-full object-cover"
                       />
                     </div>
-                    <div className="p-2.5 bg-surface-elevated/95">
-                      <div className="text-xs font-bold text-white truncate">
+                    <div className="px-3 py-2.5">
+                      <div className="text-xs font-semibold text-ink truncate">
                         {theme.title[locale]}
                       </div>
                     </div>
@@ -217,49 +300,59 @@ export function HomePage() {
             </div>
           </div>
 
-          <div className="mt-5">
-            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+          <div>
+            <span className="block text-sm font-semibold text-ink mb-2.5">
               {translate(locale, "lobby.budget")}
             </span>
             <div className="flex flex-wrap gap-2">
-              {BUDGET_OPTIONS.map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setSelectedBudget(opt)}
-                  className={`rounded-xl px-3.5 py-2 text-sm font-mono font-bold tabular-nums transition cursor-pointer ${
-                    selectedBudget === opt
-                      ? "bg-gold text-canvas shadow-lg shadow-gold/20"
-                      : "bg-surface-elevated text-slate-300 border border-white/10 hover:border-white/25"
-                  }`}
-                >
-                  ${opt}
-                </button>
-              ))}
+              {BUDGET_OPTIONS.map((opt) => {
+                const active = selectedBudget === opt;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setSelectedBudget(opt)}
+                    className={`min-h-[42px] rounded-[10px] border px-4 py-2 text-sm font-semibold tabular-nums transition-colors cursor-pointer ${
+                      active
+                        ? "border-accent bg-accent text-accent-fg"
+                        : "border-hairline bg-canvas text-ink hover:border-strong"
+                    }`}
+                  >
+                    ${opt}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {errorMsg && (
-            <p className="mt-4 rounded-lg border border-coral/40 bg-coral/10 px-3 py-2 text-xs text-coral">
+            <p
+              role="alert"
+              className="rounded-[10px] border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm font-medium text-danger"
+            >
               {errorMsg}
             </p>
           )}
 
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <button
               type="button"
               disabled={busy !== null}
               onClick={handleQuickMatch}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-5 py-3.5 text-sm font-extrabold text-canvas shadow-lg shadow-gold/25 hover:bg-gold-glow transition cursor-pointer disabled:opacity-60"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] bg-accent px-5 py-3 text-sm font-semibold text-accent-fg hover:opacity-92 transition-opacity cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
             >
               {busy === "quick" ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2
+                    className="h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                   <span>{translate(locale, "home.searching")}</span>
                 </>
               ) : (
                 <>
-                  <Users className="h-4 w-4" />
+                  <Users className="h-4 w-4" aria-hidden="true" />
                   <span>{translate(locale, "home.quick_match")}</span>
                 </>
               )}
@@ -269,46 +362,17 @@ export function HomePage() {
               type="button"
               disabled={busy !== null}
               onClick={handleCreatePrivate}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-gold/40 bg-gold/10 px-5 py-3.5 text-sm font-bold text-gold hover:bg-gold/20 transition cursor-pointer disabled:opacity-60"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] border border-strong bg-subtle px-5 py-3 text-sm font-semibold text-ink hover:bg-canvas transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
             >
               {busy === "create" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
-                <Gavel className="h-4 w-4" />
+                <Gavel className="h-4 w-4" aria-hidden="true" />
               )}
               <span>{translate(locale, "home.create_room")}</span>
             </button>
           </div>
         </section>
-
-        <aside className="lg:col-span-5 rounded-2xl border border-white/10 bg-surface/90 p-5 sm:p-6">
-          <h2 className="font-display text-lg font-bold text-white">
-            {translate(locale, "home.join_room")}
-          </h2>
-          <p className="mt-1 text-xs text-slate-400">
-            {locale === "tr"
-              ? "Arkadaşından aldığın 4–6 haneli oda kodunu gir."
-              : "Enter the 4–6 character room code shared by your host."}
-          </p>
-
-          <form onSubmit={handleJoinByCode} className="mt-4 flex gap-2">
-            <input
-              type="text"
-              maxLength={8}
-              value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-              placeholder={translate(locale, "home.join_code_placeholder")}
-              className="flex-1 rounded-xl border border-white/15 bg-surface-elevated px-3.5 py-2.5 font-mono text-base font-bold uppercase tracking-widest text-white placeholder:text-slate-500 focus:border-gold focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold text-white hover:bg-white/20 transition cursor-pointer"
-            >
-              <span>{translate(locale, "home.join_room")}</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-        </aside>
       </div>
     </div>
   );

@@ -7,12 +7,40 @@ import {
   TURN_DURATION_OPTIONS,
   type TurnDurationOption,
 } from "@overbid/game-core";
-import { Check, Copy, Loader2, Play } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Copy,
+  Loader2,
+  Play,
+  SlidersHorizontal,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { SeatConfigurator } from "../components/SeatConfigurator.js";
 import { translate } from "../i18n/index.js";
 import { webPlatformAdapter } from "../platform/webAdapter.js";
 import { useGameStore } from "../store/useGameStore.js";
+
+const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
+
+const FALLBACK_THEMES = [
+  {
+    slug: "dream-room",
+    title: { tr: "İkonik Lüks Çatı Katı", en: "Iconic Luxury Dream Loft" },
+    bgR2Key: "themes/dream-room/bg.webp",
+  },
+  {
+    slug: "pirate-ship",
+    title: { tr: "Korsan Kalyonu Güvertesi", en: "Pirate Galleon Deck" },
+    bgR2Key: "themes/pirate-ship/bg.webp",
+  },
+  {
+    slug: "zombie-crew",
+    title: { tr: "Zombi Sığınağı Ekibi", en: "Zombie Bunker Crew" },
+    bgR2Key: "themes/zombie-crew/bg.webp",
+  },
+];
 
 export function LobbyPage({ roomCode }: { roomCode: string }) {
   const locale = useGameStore((s) => s.locale);
@@ -23,6 +51,7 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
   const lastError = useGameStore((s) => s.lastError);
 
   const [copied, setCopied] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
     connectToRoom(roomCode);
@@ -30,12 +59,15 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
 
   if (!roomState) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <Loader2 className="mx-auto h-8 w-8 animate-spin text-gold" />
-        <p className="mt-3 text-sm text-slate-300">
+      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
+        <Loader2
+          className="mx-auto h-7 w-7 animate-spin text-accent"
+          aria-hidden="true"
+        />
+        <p className="mt-3 text-sm text-muted">
           {locale === "tr"
-            ? `${roomCode} odasına bağlanılıyor...`
-            : `Connecting to room ${roomCode}...`}
+            ? `${roomCode} odasına bağlanılıyor…`
+            : `Connecting to room ${roomCode}…`}
         </p>
       </div>
     );
@@ -46,6 +78,11 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
   const activeSeatCount = roomState.seats.filter(
     (s) => s.kind !== "closed",
   ).length;
+  const aiScene = normalizeAiSceneSettings(roomState.settings.aiScene);
+  const displayThemes = themes.length > 0 ? themes : FALLBACK_THEMES;
+  const activeTheme = displayThemes.find(
+    (t) => t.slug === roomState.settings.themeSlug,
+  );
 
   async function handleCopyInvite() {
     const url = `${webPlatformAdapter.getOrigin()}/room/${roomState?.roomCode ?? roomCode}`;
@@ -74,38 +111,43 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
       turnDurationSec:
         patch.turnDurationSec ?? roomState.settings.turnDurationSec,
       lang: locale,
-      aiScene:
-        patch.aiScene ?? normalizeAiSceneSettings(roomState.settings.aiScene),
+      aiScene: patch.aiScene ?? aiScene,
     });
   }
 
-  const aiScene = normalizeAiSceneSettings(roomState.settings.aiScene);
-
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-surface p-5">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-10 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[16px] border border-hairline bg-surface p-5">
+        <div className="space-y-1">
+          <span className="block text-xs font-medium text-muted">
             {translate(locale, "lobby.room_code")}
           </span>
-          <div className="font-mono text-3xl font-extrabold tracking-widest text-gold">
-            {roomState.roomCode}
+          <div className="flex flex-wrap items-baseline gap-3">
+            <h1 className="font-mono text-3xl font-bold tracking-widest text-ink">
+              {roomState.roomCode}
+            </h1>
+            <span className="text-sm text-muted tabular-nums">
+              {activeTheme?.title[locale] ?? roomState.settings.themeSlug} · $
+              {roomState.settings.budget} · {roomState.settings.maxSlots}{" "}
+              {locale === "tr" ? "slot" : "slots"} ·{" "}
+              {roomState.settings.turnDurationSec}s
+            </span>
           </div>
         </div>
 
         <button
           type="button"
           onClick={handleCopyInvite}
-          className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-surface-elevated px-4 py-2.5 text-xs font-bold text-slate-100 hover:border-gold/50 transition cursor-pointer"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-[10px] border border-strong bg-subtle px-4 py-2 text-sm font-semibold text-ink hover:bg-canvas transition-colors cursor-pointer"
         >
           {copied ? (
             <>
-              <Check className="h-4 w-4 text-emerald" />
+              <Check className="h-4 w-4 text-positive" aria-hidden="true" />
               <span>{translate(locale, "lobby.copied")}</span>
             </>
           ) : (
             <>
-              <Copy className="h-4 w-4 text-gold" />
+              <Copy className="h-4 w-4 text-muted" aria-hidden="true" />
               <span>{translate(locale, "lobby.copy_invite")}</span>
             </>
           )}
@@ -113,13 +155,16 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
       </div>
 
       {lastError && (
-        <div className="rounded-xl border border-coral/40 bg-coral/10 px-4 py-2.5 text-sm text-coral">
+        <div
+          role="alert"
+          className="rounded-[12px] border border-danger/30 bg-danger/10 px-4 py-3 text-sm font-medium text-danger"
+        >
           {lastError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-2xl border border-white/10 bg-surface p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <section className="lg:col-span-7 rounded-[16px] border border-hairline bg-surface p-5 sm:p-6">
           <SeatConfigurator
             seats={roomState.seats}
             players={roomState.players}
@@ -133,209 +178,285 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
               })
             }
           />
-        </div>
+        </section>
 
-        <div className="lg:col-span-5 rounded-2xl border border-white/10 bg-surface p-5 space-y-5">
+        <aside className="lg:col-span-5 rounded-[16px] border border-hairline bg-surface p-5 sm:p-6 space-y-5">
           <div>
-            <label
-              htmlFor="lobby-theme-select"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2"
-            >
+            <h2 className="font-display text-xl font-semibold text-ink mb-3">
               {translate(locale, "lobby.theme")}
-            </label>
-            <select
-              id="lobby-theme-select"
-              disabled={!isHost}
-              value={roomState.settings.themeSlug}
-              onChange={(e) => updateSettings({ themeSlug: e.target.value })}
-              className="w-full rounded-xl border border-white/15 bg-surface-elevated px-3.5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
-            >
-              {(themes.length > 0
-                ? themes
-                : [
-                    {
-                      slug: "dream-room",
-                      title: { tr: "Hayal Odası", en: "Dream Room" },
-                    },
-                    {
-                      slug: "pirate-ship",
-                      title: { tr: "Korsan Gemisi", en: "Pirate Ship" },
-                    },
-                    {
-                      slug: "zombie-crew",
-                      title: { tr: "Zombi Ekibi", en: "Zombie Crew" },
-                    },
-                  ]
-              ).map((t) => (
-                <option key={t.slug} value={t.slug}>
-                  {t.title[locale]}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-              {translate(locale, "lobby.budget")}
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {BUDGET_OPTIONS.map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  disabled={!isHost}
-                  onClick={() => updateSettings({ budget: opt })}
-                  className={`rounded-lg px-3 py-1.5 font-mono text-xs font-bold tabular-nums transition cursor-pointer disabled:opacity-60 ${
-                    roomState.settings.budget === opt
-                      ? "bg-gold text-canvas"
-                      : "bg-surface-elevated text-slate-300 border border-white/10"
-                  }`}
-                >
-                  ${opt}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                {translate(locale, "lobby.slots")}
-              </span>
-              <div className="flex gap-1.5">
-                {[3, 4, 5, 6].map((cnt) => (
+            </h2>
+            <div className="grid grid-cols-3 gap-2">
+              {displayThemes.map((theme) => {
+                const selected = roomState.settings.themeSlug === theme.slug;
+                return (
                   <button
-                    key={cnt}
+                    key={theme.slug}
                     type="button"
                     disabled={!isHost}
-                    onClick={() => updateSettings({ maxSlots: cnt })}
-                    className={`flex-1 rounded-lg py-1.5 font-mono text-xs font-bold transition cursor-pointer disabled:opacity-60 ${
-                      roomState.settings.maxSlots === cnt
-                        ? "bg-gold text-canvas"
-                        : "bg-surface-elevated text-slate-300 border border-white/10"
+                    aria-pressed={selected}
+                    onClick={() => updateSettings({ themeSlug: theme.slug })}
+                    className={`overflow-hidden rounded-[10px] border text-left transition-colors cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed ${
+                      selected
+                        ? "border-accent ring-1 ring-accent bg-subtle"
+                        : "border-hairline bg-canvas hover:border-strong"
                     }`}
                   >
-                    {cnt}
+                    <div className="aspect-video w-full bg-niche overflow-hidden">
+                      <img
+                        src={`${ASSETS_BASE}/${theme.bgR2Key}`}
+                        alt={theme.title[locale]}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="px-2 py-1.5">
+                      <div className="text-[11px] font-semibold text-ink truncate">
+                        {theme.title[locale]}
+                      </div>
+                    </div>
                   </button>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <span className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-                {translate(locale, "lobby.turn_clock")}
-              </span>
-              <div className="flex gap-1.5">
-                {TURN_DURATION_OPTIONS.map((sec) => (
-                  <button
-                    key={sec}
-                    type="button"
-                    disabled={!isHost}
-                    onClick={() => updateSettings({ turnDurationSec: sec })}
-                    className={`flex-1 rounded-lg py-1.5 font-mono text-xs font-bold transition cursor-pointer disabled:opacity-60 ${
-                      roomState.settings.turnDurationSec === sec
-                        ? "bg-gold text-canvas"
-                        : "bg-surface-elevated text-slate-300 border border-white/10"
-                    }`}
-                  >
-                    {sec}s
-                  </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-surface-elevated/70 p-3.5 space-y-2.5">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-bold text-white">
-                  {locale === "tr"
-                    ? "AI Final Sahne Render"
-                    : "AI Final Scene Render"}
-                </div>
-                <div className="text-[11px] text-slate-400">
-                  {locale === "tr"
-                    ? "Maç sonunda eşyaları odaya fotogerçekçi yerleştirir"
-                    : "Composites won items into final scene at match end"}
-                </div>
-              </div>
+          {isHost ? (
+            <div className="rounded-[12px] border border-hairline bg-canvas">
               <button
                 type="button"
-                role="switch"
-                aria-checked={aiScene.enabled}
-                disabled={!isHost}
-                onClick={() =>
-                  updateSettings({
-                    aiScene: { ...aiScene, enabled: !aiScene.enabled },
-                  })
-                }
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer disabled:opacity-60 ${
-                  aiScene.enabled
-                    ? "bg-emerald text-slate-950"
-                    : "bg-surface border border-white/15 text-slate-300"
-                }`}
+                aria-expanded={settingsOpen}
+                onClick={() => setSettingsOpen((prev) => !prev)}
+                className="flex w-full min-h-[46px] items-center justify-between px-4 py-3 text-left text-sm font-semibold text-ink hover:bg-subtle/60 transition-colors cursor-pointer rounded-[12px]"
               >
+                <span className="inline-flex items-center gap-2">
+                  <SlidersHorizontal
+                    className="h-4 w-4 text-muted"
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {locale === "tr" ? "Oda Ayarları" : "Match Settings"}
+                  </span>
+                </span>
+                <span className="inline-flex items-center gap-2 text-xs text-muted tabular-nums">
+                  <span>
+                    ${roomState.settings.budget} · {roomState.settings.maxSlots}{" "}
+                    {locale === "tr" ? "slot" : "slots"} ·{" "}
+                    {roomState.settings.turnDurationSec}s
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${settingsOpen ? "rotate-180" : ""}`}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+
+              {settingsOpen && (
+                <div className="border-t border-hairline px-4 py-4 space-y-4">
+                  <div>
+                    <span className="block text-xs font-medium text-muted mb-2">
+                      {translate(locale, "lobby.budget")}
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {BUDGET_OPTIONS.map((opt) => {
+                        const active = roomState.settings.budget === opt;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => updateSettings({ budget: opt })}
+                            className={`min-h-[36px] rounded-[8px] border px-3 py-1 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                              active
+                                ? "border-accent bg-accent text-accent-fg"
+                                : "border-hairline bg-surface text-ink hover:border-strong"
+                            }`}
+                          >
+                            ${opt}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <span className="block text-xs font-medium text-muted mb-2">
+                        {translate(locale, "lobby.slots")}
+                      </span>
+                      <div className="flex gap-1.5">
+                        {[3, 4, 5, 6].map((cnt) => {
+                          const active = roomState.settings.maxSlots === cnt;
+                          return (
+                            <button
+                              key={cnt}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => updateSettings({ maxSlots: cnt })}
+                              className={`flex-1 min-h-[36px] rounded-[8px] border text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                                active
+                                  ? "border-accent bg-accent text-accent-fg"
+                                  : "border-hairline bg-surface text-ink hover:border-strong"
+                              }`}
+                            >
+                              {cnt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="block text-xs font-medium text-muted mb-2">
+                        {translate(locale, "lobby.turn_clock")}
+                      </span>
+                      <div className="flex gap-1.5">
+                        {TURN_DURATION_OPTIONS.map((sec) => {
+                          const active =
+                            roomState.settings.turnDurationSec === sec;
+                          return (
+                            <button
+                              key={sec}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() =>
+                                updateSettings({ turnDurationSec: sec })
+                              }
+                              className={`flex-1 min-h-[36px] rounded-[8px] border text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
+                                active
+                                  ? "border-accent bg-accent text-accent-fg"
+                                  : "border-hairline bg-surface text-ink hover:border-strong"
+                              }`}
+                            >
+                              {sec}s
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-hairline pt-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+                          <Sparkles
+                            className="h-3.5 w-3.5 text-brass"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            {locale === "tr"
+                              ? "AI Final Sahne Render"
+                              : "AI Final Scene Render"}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-muted">
+                          {locale === "tr"
+                            ? "Maç sonunda kazanılan eşyaları odaya yerleştirir."
+                            : "Composites won items into the final room photo."}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={aiScene.enabled}
+                        onClick={() =>
+                          updateSettings({
+                            aiScene: { ...aiScene, enabled: !aiScene.enabled },
+                          })
+                        }
+                        className={`min-h-[36px] rounded-[8px] border px-3 py-1 text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+                          aiScene.enabled
+                            ? "border-accent bg-accent text-accent-fg"
+                            : "border-hairline bg-surface text-muted hover:text-ink"
+                        }`}
+                      >
+                        {aiScene.enabled
+                          ? locale === "tr"
+                            ? "Açık"
+                            : "On"
+                          : locale === "tr"
+                            ? "Kapalı"
+                            : "Off"}
+                      </button>
+                    </div>
+
+                    {aiScene.enabled && (
+                      <div>
+                        <label htmlFor="lobby-ai-policy" className="sr-only">
+                          {locale === "tr"
+                            ? "AI Render Kapsamı"
+                            : "AI Render Scope"}
+                        </label>
+                        <select
+                          id="lobby-ai-policy"
+                          value={aiScene.policy}
+                          onChange={(e) =>
+                            updateSettings({
+                              aiScene: {
+                                ...aiScene,
+                                policy: e.target.value as SceneRenderPolicyMode,
+                              },
+                            })
+                          }
+                          className="w-full min-h-[38px] rounded-[8px] border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink"
+                        >
+                          <option value="duel_both_else_winner">
+                            {locale === "tr"
+                              ? "2 kişide ikisi, 3+ kişide sadece kazanan"
+                              : "Both players in 2P duel, winner only in 3+"}
+                          </option>
+                          <option value="winner_only">
+                            {locale === "tr" ? "Sadece Kazanan" : "Winner only"}
+                          </option>
+                          <option value="top_k">
+                            {locale === "tr" ? "İlk K Oyuncu" : "Top K players"}
+                          </option>
+                          <option value="all">
+                            {locale === "tr" ? "Tüm Oyuncular" : "All players"}
+                          </option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="rounded-[12px] border border-hairline bg-canvas px-4 py-3 text-sm text-muted space-y-1">
+              <div className="font-medium text-ink">
+                {locale === "tr" ? "Oda Kuralları" : "Match Rules"}
+              </div>
+              <div className="text-xs tabular-nums">
+                ${roomState.settings.budget} · {roomState.settings.maxSlots}{" "}
+                {locale === "tr" ? "slot" : "slots"} ·{" "}
+                {roomState.settings.turnDurationSec}s ·{" "}
                 {aiScene.enabled
                   ? locale === "tr"
-                    ? "Açık"
-                    : "ON"
+                    ? "AI Final Sahne Açık"
+                    : "AI Final Scene On"
                   : locale === "tr"
-                    ? "Kapalı"
-                    : "OFF"}
-              </button>
+                    ? "Koleksiyon Vitrini"
+                    : "Collection Showcase"}
+              </div>
             </div>
-
-            {aiScene.enabled && (
-              <select
-                aria-label={
-                  locale === "tr" ? "AI Render Kapsamı" : "AI Render Scope"
-                }
-                disabled={!isHost}
-                value={aiScene.policy}
-                onChange={(e) =>
-                  updateSettings({
-                    aiScene: {
-                      ...aiScene,
-                      policy: e.target.value as SceneRenderPolicyMode,
-                    },
-                  })
-                }
-                className="w-full rounded-lg border border-white/15 bg-surface px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
-              >
-                <option value="duel_both_else_winner">
-                  {locale === "tr"
-                    ? "2 kişide ikisi, 3+ kişide sadece kazanan"
-                    : "Both players in 2P duel, winner only in 3+"}
-                </option>
-                <option value="winner_only">
-                  {locale === "tr" ? "Sadece Kazanan" : "Winner only"}
-                </option>
-                <option value="top_k">
-                  {locale === "tr" ? "İlk K Oyuncu" : "Top K players"}
-                </option>
-                <option value="all">
-                  {locale === "tr" ? "Tüm Oyuncular" : "All players"}
-                </option>
-              </select>
-            )}
-          </div>
+          )}
 
           {isHost ? (
             <button
               type="button"
               disabled={activeSeatCount < 2}
               onClick={() => sendMessage({ type: "start_match" })}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald px-5 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald/20 hover:brightness-110 transition cursor-pointer disabled:opacity-50"
+              className="w-full inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[10px] bg-accent px-5 py-3 text-sm font-semibold text-accent-fg hover:opacity-92 transition-opacity cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
             >
-              <Play className="h-4 w-4 fill-current" />
+              <Play className="h-4 w-4 fill-current" aria-hidden="true" />
               <span>{translate(locale, "lobby.start_match")}</span>
             </button>
           ) : (
-            <div className="rounded-xl border border-white/10 bg-surface-elevated px-4 py-3 text-center text-xs text-slate-300">
+            <div className="rounded-[10px] border border-hairline bg-subtle px-4 py-3 text-center text-sm text-muted">
               {translate(locale, "lobby.waiting_host")}
             </div>
           )}
-        </div>
+        </aside>
       </div>
     </div>
   );
