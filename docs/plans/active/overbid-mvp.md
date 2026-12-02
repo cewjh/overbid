@@ -188,7 +188,7 @@
   - Files: `apps/web/vite.config.ts`, `apps/web/index.html`, `apps/web/src/client/main.tsx`, `apps/web/src/client/App.tsx`, `apps/web/src/client/index.css`, `apps/web/src/client/platform/*`, `apps/web/src/client/i18n/*`, `apps/web/src/client/audio/soundManager.ts`, `apps/web/src/client/store/useGameStore.ts`
   - Work: Wire `@cloudflare/vite-plugin`, Tailwind v4 `@theme` design tokens, `wouter` routes (`/`, `/room/:code`, `/match/:id`), TR/EN switcher, Howler.js SFX unlock, and `WebPlatformAdapter`.
   - Proof: `pnpm --filter @overbid/web build; pnpm --filter @overbid/web exec tsc --noEmit`
-- [ ] **Commit 17:** `feat(web): build home, zero-friction guest lobby, seat configuration and quick match UI`
+- [x] **Commit 17:** `feat(web): build home, zero-friction guest lobby, seat configuration and quick match UI`
   - Files: `apps/web/src/client/pages/HomePage.tsx`, `apps/web/src/client/pages/LobbyPage.tsx`, `apps/web/src/client/components/SeatConfigurator.tsx`
   - Work: Build nickname input, Quick Match queue screen with live wait indicator, Private room creation/invite link copy, and Host lobby controls (theme picker, budget `$20/$30/$40/$50/$100`, slots `3–6`, turn clock `8s/10s`, 2–6 seats human/bot/closed + personality).
   - Proof: `pnpm --filter @overbid/web build`

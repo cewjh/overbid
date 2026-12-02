@@ -2,17 +2,20 @@ import { Globe, Volume2, VolumeX } from "lucide-react";
 import { useEffect } from "react";
 import { Route, Switch } from "wouter";
 import { translate } from "./i18n/index.js";
+import { HomePage } from "./pages/HomePage.js";
+import { LobbyPage } from "./pages/LobbyPage.js";
 import { useGameStore } from "./store/useGameStore.js";
 
-function PlaceholderView({ label }: { label: string }) {
-  return (
-    <div className="mx-auto max-w-4xl px-4 py-12 text-center">
-      <h1 className="font-display text-4xl font-extrabold tracking-tight text-gold">
-        overbid
-      </h1>
-      <p className="mt-3 text-slate-300">{label}</p>
-    </div>
-  );
+function RoomRouter({ roomCode }: { roomCode: string }) {
+  const roomState = useGameStore((s) => s.roomState);
+  if (roomState && roomState.phase !== "LOBBY") {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-12 text-center text-slate-300">
+        Match phase: {roomState.phase} (Match Arena arriving in Commit 18)
+      </div>
+    );
+  }
+  return <LobbyPage roomCode={roomCode} />;
 }
 
 export function App() {
@@ -67,16 +70,18 @@ export function App() {
 
       <main className="flex-1">
         <Switch>
-          <Route path="/">
-            {() => <PlaceholderView label={translate(locale, "app.tagline")} />}
-          </Route>
+          <Route path="/">{() => <HomePage />}</Route>
           <Route path="/room/:code">
-            {(params) => <PlaceholderView label={`Room ${params.code}`} />}
+            {(params) => <RoomRouter roomCode={params.code} />}
           </Route>
           <Route path="/match/:id">
-            {(params) => <PlaceholderView label={`Match ${params.id}`} />}
+            {(params) => (
+              <div className="mx-auto max-w-4xl px-4 py-12 text-center text-slate-300">
+                Match Permalink: {params.id}
+              </div>
+            )}
           </Route>
-          <Route>{() => <PlaceholderView label="404" />}</Route>
+          <Route>{() => <HomePage />}</Route>
         </Switch>
       </main>
     </div>
