@@ -1,24 +1,21 @@
 # NOW — Current Workspace State
 
 - **Last updated:** 2026-12-02
-- **Current milestone:** MVP v1 Shipped Live — `https://overbid.cewjh-i.workers.dev` (3 themes, 94 DSLR assets on R2, remote D1 + DO + Roast Judge + Langfuse OTLP verified).
+- **Current milestone:** Overbid v2 Shipped Live — `https://overbid.cewjh-i.workers.dev` (Collection Showcase + Toggleable AI Final Scene + DSLR Asset Skill + Light Gallery / Dark Salon Dual-Theme Redesign).
+
+## Shipped in v2 (Tasks 1–3)
+1. **Collection Showcase & AI Final Scene (`task-1`):** Removed `slot_key` item overwrite mechanic; added unified `CollectionShowcase` grid and host-toggleable, policy/entitlement-driven `AiSceneSettings` (`duel_both_else_winner` default: renders both players in 2P, winner in 3+) backed by `GameRoomDO` `ctx.waitUntil`, R2 (`matches/{matchId}/scene-{playerId}.{ext}`), D1 snapshot, and `scene_render_update` WS push.
+2. **Theme Asset Production Skill (`task-2`):** Packaged verified 4×4 DSLR photography sheet generation, memory-safe BiRefNet alpha cutout + dark-bg quality audit, R2 CORS upload, and idempotent D1 seeding into `.agents/skills/theme-asset-production/SKILL.md`.
+3. **Editorial Auction House UI/UX (`task-3`):** Ground-up redesign with dual selectable UI themes — **`gallery` (Light Editorial Auction Catalog, default)** and **`salon` (Dark Night Auction Salon)** — `Playfair Display` + `Plus Jakarta Sans` + `JetBrains Mono`, progressive-disclosure Lobby drawer, keyboard shortcuts (`1`/`2`/`3`/`P`) + collapsible chat in Match, theme-aware `<canvas>` PNG export, and accessibility hardening.
 
 ## Next, in Order
 1. Add GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) in repo settings to activate automated GitHub Actions deploys (`.github/workflows/deploy.yml`).
-2. Review photorealistic dark-bg asset previews; if approved, package the DSLR + BiRefNet pipeline into `.agents/skills/theme-asset-production/SKILL.md` for future themes.
-3. Optional: inspect UI interactively on `https://overbid.cewjh-i.workers.dev` (Chrome DevTools subagent was skipped as `DevToolsActivePort` was not enabled).
+2. Optional for live AI Final Scene image renders in production: ensure paid Gemini image billing (`GEMINI_API_KEY`) or set `FAL_KEY` + `SCENE_RENDER_PROVIDER = "fal"` via `wrangler secret put` (free tier returns fail-open preview gracefully falling back to Collection Showcase).
 
 ## Locked Decisions
-- **Repo:** `cewjh/overbid` (Public, strict `.gitignore` + secret scan).
+- **Repo:** `cewjh/overbid` (`main`, strict `.gitignore` + secret scan).
 - **Stack:** Monorepo `pnpm workspaces`; Live runtime TS (`React 19 + Vite + Tailwind v4 + Motion + Zustand + Howler.js` + `@cloudflare/vite-plugin` + `Hono` + `PartyServer` DO/SQLite + `Drizzle/D1` + `R2` + `Vercel AI SDK + Zod + CF AI Gateway + Langfuse OTLP`); Offline pipeline & evals Python 3.13 + `uv` + `Pydantic v2` + `google-genai` + `rembg` + `Pillow` + `DeepEval` + `Langfuse`.
-- **Core Rules:** 2–6 players (human/bot/closed seats), configurable budget (`$20/$30/$40/$50/$100`), turn-based auction with rotating mandatory opening bid (`minStep`, no item burning), Pass-Out + Pre-Pass, 8–10s shot clock, early bankruptcy allowed (no reserve lock), seeded Fisher-Yates item order, TR+EN i18n with English LLM system prompt + dynamic `output_language`.
-
-## Open Questions
-- None
 
 ## Standing Context (Read Only When Needed)
-- Archived Plan: [`docs/plans/archive/overbid-mvp.md`](./plans/archive/overbid-mvp.md)
-- Architecture: [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md)
-- Invariants: [`docs/INVARIANTS.md`](./INVARIANTS.md)
-- Backlog: [`docs/backlog.md`](./backlog.md)
-- Platform Notes: [`docs/platform-notes.md`](./platform-notes.md)
+- Archived Plans: [`docs/plans/archive/overbid-mvp.md`](./plans/archive/overbid-mvp.md), [`docs/plans/archive/task-1-showcase-and-ai-scene.md`](./plans/archive/task-1-showcase-and-ai-scene.md), [`docs/plans/archive/task-2-theme-asset-skill.md`](./plans/archive/task-2-theme-asset-skill.md), [`docs/plans/archive/task-3-ui-ux-redesign.md`](./plans/archive/task-3-ui-ux-redesign.md)
+- Architecture & Invariants: [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) | [`docs/INVARIANTS.md`](./INVARIANTS.md)
