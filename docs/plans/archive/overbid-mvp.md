@@ -215,7 +215,7 @@
   - Files: `apps/web/test/e2e-smoke.test.ts` (if scripted checks added), `docs/NOW.md`
   - Work: Run full `pnpm biome check .`, `pnpm test`, `uv --directory tools/pipeline run pytest`, and live DeepEval/Langfuse Golden Eval (`ENABLE_EVAL_HARNESS=true`); run local `pnpm dev` and visually verify all 3 themes' scene alignment/z-index, 2–6 player/bot bidding, Pre-Pass, early bankruptcy, streaming LLM Roast Judge, Langfuse trace delivery, and PNG result card download in browser; push `main` to verify GitHub Actions `deploy.yml` auto-deploy + remote D1 migrations/seed + live `/api/health` smoke check.
   - Proof: `pnpm biome check . && pnpm test && pnpm --filter @overbid/web build`
-- [ ] **Final Commit:** `docs(plans): archive overbid-mvp plan and update docs/NOW.md`
+- [x] **Final Commit:** `docs(plans): archive overbid-mvp plan and update docs/NOW.md`
   - Files: `docs/plans/archive/overbid-mvp.md`, `docs/NOW.md`
   - Work: Move `docs/plans/active/overbid-mvp.md` to `docs/plans/archive/overbid-mvp.md` with all `[x]` checked, update `docs/NOW.md` milestone to shipped MVP v1, and verify CI green.
   - Proof: `pnpm biome check . && pnpm test`

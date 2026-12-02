@@ -1,10 +1,12 @@
 # NOW — Current Workspace State
 
 - **Last updated:** 2026-12-02
-- **Current milestone:** Commit 22 verified & deployed (`https://overbid.cewjh-i.workers.dev`) — archiving plan.
+- **Current milestone:** MVP v1 Shipped Live — `https://overbid.cewjh-i.workers.dev` (3 themes, 94 DSLR assets on R2, remote D1 + DO + Roast Judge + Langfuse OTLP verified).
 
 ## Next, in Order
-1. Final Commit: move `overbid-mvp.md` to `docs/plans/archive/overbid-mvp.md`, finalize `docs/NOW.md`, push `main`.
+1. Add GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) in repo settings to activate automated GitHub Actions deploys (`.github/workflows/deploy.yml`).
+2. Review photorealistic dark-bg asset previews; if approved, package the DSLR + BiRefNet pipeline into `.agents/skills/theme-asset-production/SKILL.md` for future themes.
+3. Optional: inspect UI interactively on `https://overbid.cewjh-i.workers.dev` (Chrome DevTools subagent was skipped as `DevToolsActivePort` was not enabled).
 
 ## Locked Decisions
 - **Repo:** `cewjh/overbid` (Public, strict `.gitignore` + secret scan).
@@ -15,7 +17,7 @@
 - None
 
 ## Standing Context (Read Only When Needed)
-- Active Plan: [`docs/plans/active/overbid-mvp.md`](./plans/active/overbid-mvp.md)
+- Archived Plan: [`docs/plans/archive/overbid-mvp.md`](./plans/archive/overbid-mvp.md)
 - Architecture: [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md)
 - Invariants: [`docs/INVARIANTS.md`](./INVARIANTS.md)
 - Backlog: [`docs/backlog.md`](./backlog.md)
