@@ -5,6 +5,7 @@ import { translate } from "./i18n/index.js";
 import { HomePage } from "./pages/HomePage.js";
 import { LobbyPage } from "./pages/LobbyPage.js";
 import { MatchPage } from "./pages/MatchPage.js";
+import { ResultPermalinkPage } from "./pages/ResultPermalinkPage.js";
 import { useGameStore } from "./store/useGameStore.js";
 
 function RoomRouter({ roomCode }: { roomCode: string }) {
@@ -72,11 +73,7 @@ export function App() {
             {(params) => <RoomRouter roomCode={params.code} />}
           </Route>
           <Route path="/match/:id">
-            {(params) => (
-              <div className="mx-auto max-w-4xl px-4 py-12 text-center text-slate-300">
-                Match Permalink: {params.id}
-              </div>
-            )}
+            {(params) => <ResultPermalinkPage matchId={params.id} />}
           </Route>
           <Route>{() => <HomePage />}</Route>
         </Switch>

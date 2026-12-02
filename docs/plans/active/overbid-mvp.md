@@ -200,7 +200,7 @@
   - Files: `apps/web/src/client/components/LayeredScene.tsx`, `apps/web/src/client/components/OrderedSlotBoard.tsx`
   - Work: Render each item's illustrated WebP prominently on the active Auction Card before animating it into the scene/roster; build fixed `aspect-ratio` `bg.webp` + `%` absolute-positioned item WebPs with `zIndex`, GPU-only (`transform`/`opacity`) Motion acquisition animations, `ordered_slots` card roster for Zombie Crew theme, and visible slot-replacement warning badge during bidding.
   - Proof: `pnpm --filter @overbid/web build`
-- [ ] **Commit 20:** `feat(web): build streaming LLM roast podium, HTML5 Canvas result card export and instant rematch`
+- [x] **Commit 20:** `feat(web): build streaming LLM roast podium, HTML5 Canvas result card export and instant rematch`
   - Files: `apps/web/src/client/components/RoastPodium.tsx`, `apps/web/src/client/pages/ResultPermalinkPage.tsx`, `apps/web/src/client/canvas/resultCard.ts`
   - Work: Stream `judge_chunk` roasts replacing `{{p1}}..{{pN}}` placeholders cleanly, handle `judge_reset` seamlessly, render top-player side-by-side HTML5 Canvas result card (`crossOrigin="anonymous"` R2 assets -> PNG download / Web Share), and wire Instant Rematch.
   - Proof: `pnpm --filter @overbid/web build; pnpm test`

@@ -5,12 +5,17 @@ import { ChatTauntPanel } from "../components/ChatTauntPanel.js";
 import { LayeredScene } from "../components/LayeredScene.js";
 import { OrderedSlotBoard } from "../components/OrderedSlotBoard.js";
 import { PlayerStrip } from "../components/PlayerStrip.js";
-import { translate } from "../i18n/index.js";
+import { RoastPodium } from "../components/RoastPodium.js";
 import { useGameStore } from "../store/useGameStore.js";
 
 export function MatchPage() {
   const locale = useGameStore((s) => s.locale);
   const roomState = useGameStore((s) => s.roomState);
+  const streamingVerdict = useGameStore((s) => s.streamingVerdict);
+  const finalVerdict = useGameStore((s) => s.finalVerdict);
+  const slotMapping = useGameStore((s) => s.slotMapping);
+  const judgeResetNotice = useGameStore((s) => s.judgeResetNotice);
+  const matchPermalinkId = useGameStore((s) => s.matchPermalinkId);
   const peekPlayerId = useGameStore((s) => s.peekPlayerId);
   const setPeekPlayerId = useGameStore((s) => s.setPeekPlayerId);
   const lastError = useGameStore((s) => s.lastError);
@@ -24,9 +29,15 @@ export function MatchPage() {
 
   if (roomState.phase === "JUDGING" || roomState.phase === "FINISHED") {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 text-center text-slate-200">
-        {translate(locale, "judge.loading")} (RoastPodium arriving in Commit 20)
-      </div>
+      <RoastPodium
+        roomState={roomState}
+        streamingVerdict={streamingVerdict}
+        finalVerdict={finalVerdict}
+        slotMapping={slotMapping}
+        judgeResetNotice={judgeResetNotice}
+        matchPermalinkId={matchPermalinkId}
+        isHost={me?.isHost ?? false}
+      />
     );
   }
 
