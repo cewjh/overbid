@@ -457,6 +457,16 @@ export class GameRoomDO extends Server<Env> {
           price: ev.price,
           replacedItemId: ev.replacedItemId,
         });
+      } else if (ev.type === "auto_claims_resolved") {
+        this.broadcastMessage({
+          type: "auto_claims_resolved",
+          winnerId: ev.winnerId,
+          reason: ev.reason,
+          startingCash: ev.startingCash,
+          startingSlotsUsed: ev.startingSlotsUsed,
+          maxSlots: ev.maxSlots,
+          claims: ev.claims,
+        });
       }
     }
 

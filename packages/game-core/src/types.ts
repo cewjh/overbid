@@ -10,6 +10,17 @@ export type BotPersonality = "shark" | "accountant" | "bluffer";
 
 export type LayoutMode = "scene_slots" | "ordered_slots";
 
+export type AutoClaimReason =
+  | "others_slots_full"
+  | "others_out_of_cash"
+  | "others_ineligible";
+
+export interface AutoClaimEntry {
+  roundIndex: number;
+  item: ItemSpec;
+  price: number;
+}
+
 export type SceneRenderPolicyMode =
   | "off"
   | "duel_both_else_winner"

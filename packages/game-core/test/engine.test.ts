@@ -342,4 +342,98 @@ describe("auction engine state machine", () => {
       ),
     ).toBe(true);
   });
+
+  it("emits auto_claims_resolved with exact reason, starting stats, and claims without round_won spam", () => {
+    // Case 1: others_out_of_cash
+    const cashSetup = makePlayers(2, 20, 3);
+    const cashBase = createInitialMatchState({
+      roomCode: "ACL1",
+      settings: {
+        themeSlug: "dream-room",
+        budget: 20,
+        maxSlots: 3,
+        turnDurationSec: 10,
+        lang: "en",
+      },
+      seats: cashSetup.seats,
+      players: cashSetup.players,
+    });
+    const cashStarted = startMatch(
+      cashBase,
+      makeItems(10),
+      "scene_slots",
+      "seed-acl-cash",
+      1000,
+    );
+    const allIn = applyBid(
+      cashStarted.state,
+      "p-1",
+      0,
+      20,
+      "scene_slots",
+      2000,
+    );
+    const cashWon = applyPass(allIn.state, "p-0", 0, "scene_slots", 3000);
+
+    const cashAuto = cashWon.events.find(
+      (e) => e.type === "auto_claims_resolved",
+    );
+    expect(cashAuto).toBeDefined();
+    if (cashAuto?.type === "auto_claims_resolved") {
+      expect(cashAuto.winnerId).toBe("p-0");
+      expect(cashAuto.reason).toBe("others_out_of_cash");
+      expect(cashAuto.startingCash).toBe(20);
+      expect(cashAuto.startingSlotsUsed).toBe(0);
+      expect(cashAuto.maxSlots).toBe(3);
+      expect(cashAuto.claims).toHaveLength(3);
+      expect(cashAuto.claims.every((c) => c.price === 1)).toBe(true);
+    }
+    expect(cashWon.events.filter((e) => e.type === "round_won")).toHaveLength(
+      1,
+    );
+
+    // Case 2: others_slots_full (2 slots max: p-0 wins twice -> full -> p-1 claims 2)
+    const slotSetup = makePlayers(2, 30, 2);
+    const slotBase = createInitialMatchState({
+      roomCode: "ACL2",
+      settings: {
+        themeSlug: "dream-room",
+        budget: 30,
+        maxSlots: 2,
+        turnDurationSec: 10,
+        lang: "en",
+      },
+      seats: slotSetup.seats,
+      players: slotSetup.players,
+    });
+    const s0 = startMatch(
+      slotBase,
+      makeItems(10),
+      "scene_slots",
+      "seed-acl-slots",
+      1000,
+    );
+    // Round 0: p-0 opens $1, p-1 passes -> p-0 (1/2)
+    const afterR0 = applyPass(s0.state, "p-1", 0, "scene_slots", 2000);
+    // Round 1: p-1 opened $1, p-0 bids $2, p-1 passes -> p-0 fills 2/2 -> p-1 auto-claims 2 slots
+    const b1 = applyBid(afterR0.state, "p-0", 1, 2, "scene_slots", 3000);
+    const afterR1 = applyPass(b1.state, "p-1", 1, "scene_slots", 4000);
+
+    expect(afterR1.state.phase).toBe("JUDGING");
+    const slotAuto = afterR1.events.find(
+      (e) => e.type === "auto_claims_resolved",
+    );
+    expect(slotAuto).toBeDefined();
+    if (slotAuto?.type === "auto_claims_resolved") {
+      expect(slotAuto.winnerId).toBe("p-1");
+      expect(slotAuto.reason).toBe("others_slots_full");
+      expect(slotAuto.startingCash).toBe(30);
+      expect(slotAuto.startingSlotsUsed).toBe(0);
+      expect(slotAuto.maxSlots).toBe(2);
+      expect(slotAuto.claims).toHaveLength(2);
+    }
+    expect(afterR1.events.filter((e) => e.type === "round_won")).toHaveLength(
+      1,
+    );
+  });
 });

@@ -87,6 +87,11 @@ class SoundManager {
     this.playTone(660, 0.25, "triangle", 0.09, 0.14);
   }
 
+  playAutoClaimTick(stepIndex: number): void {
+    const freq = 420 + Math.min(Math.max(stepIndex, 0), 5) * 55;
+    this.playTone(freq, 0.1, "triangle", 0.075);
+  }
+
   playVerdict(): void {
     this.playTone(392, 0.14, "triangle", 0.08, 0);
     this.playTone(494, 0.14, "triangle", 0.08, 0.1);

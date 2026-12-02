@@ -258,6 +258,17 @@ export const RoomStateViewSchema = z.object({
 
 export type RoomStateView = z.infer<typeof RoomStateViewSchema>;
 
+export const AutoClaimReasonSchema = z.enum([
+  "others_slots_full",
+  "others_out_of_cash",
+  "others_ineligible",
+]);
+export const AutoClaimEntrySchema = z.object({
+  roundIndex: z.number().int().nonnegative(),
+  item: ItemSpecSchema,
+  price: z.number().int().positive(),
+});
+
 // Server -> Client WebSocket Messages
 export const S2CMessageSchema = z.discriminatedUnion("type", [
   z.object({
@@ -295,6 +306,15 @@ export const S2CMessageSchema = z.discriminatedUnion("type", [
     winnerId: z.string().min(1),
     price: z.number().int().positive(),
     replacedItemId: z.string().nullable(),
+  }),
+  z.object({
+    type: z.literal("auto_claims_resolved"),
+    winnerId: z.string().min(1),
+    reason: AutoClaimReasonSchema,
+    startingCash: z.number().int().nonnegative(),
+    startingSlotsUsed: z.number().int().nonnegative(),
+    maxSlots: z.number().int().min(1),
+    claims: z.array(AutoClaimEntrySchema),
   }),
   z.object({
     type: z.literal("chat_message"),

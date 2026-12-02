@@ -291,4 +291,43 @@ describe("resolveSceneRenderTargets", () => {
       }).map((p) => p.id),
     ).toEqual(["u-2", "u-0"]);
   });
+
+  it("parses auto_claims_resolved S2C message payload", () => {
+    const parsed = S2CMessageSchema.parse({
+      type: "auto_claims_resolved",
+      winnerId: "u-0",
+      reason: "others_slots_full",
+      startingCash: 25,
+      startingSlotsUsed: 1,
+      maxSlots: 4,
+      claims: [
+        {
+          roundIndex: 4,
+          price: 1,
+          item: {
+            id: "it-1",
+            slug: "lamp",
+            name: { tr: "Lamba", en: "Lamp" },
+            desc: { tr: "Açıklama", en: "Description" },
+            baseValue: 20,
+            slotKey: null,
+            sceneX: 50,
+            sceneY: 50,
+            sceneW: 20,
+            zIndex: 1,
+            synergyTags: ["warm"],
+            antiSynergyTags: [],
+            trapScore: 10,
+            botLines: {
+              onWin: { tr: ["ok"], en: ["ok"] },
+              onOverpay: { tr: ["oh"], en: ["oh"] },
+              onPass: { tr: ["pass"], en: ["pass"] },
+            },
+            r2Key: "themes/dream-room/items/lamp.webp",
+          },
+        },
+      ],
+    });
+    expect(parsed.type).toBe("auto_claims_resolved");
+  });
 });

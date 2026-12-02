@@ -1,4 +1,6 @@
 import type {
+  AutoClaimEntry,
+  AutoClaimReason,
   C2SMessage,
   JudgeVerdict,
   JudgeVerdictPartial,
@@ -19,6 +21,21 @@ const LOCALE_KEY = "overbid.locale";
 const UI_THEME_KEY = "overbid.ui.theme";
 
 export type UiTheme = "gallery" | "salon";
+
+export type ClosingSequenceState =
+  | {
+      kind: "auto_claims";
+      winnerId: string;
+      winnerNickname: string;
+      reason: AutoClaimReason;
+      startingCash: number;
+      startingSlotsUsed: number;
+      maxSlots: number;
+      claims: AutoClaimEntry[];
+    }
+  | {
+      kind: "auction_complete";
+    };
 
 function getInitialUiTheme(): UiTheme {
   const saved = webPlatformAdapter.storage.getItem(UI_THEME_KEY);
@@ -78,6 +95,7 @@ interface GameStoreState {
   roomState: RoomStateView | null;
   chatMessages: ChatEntry[];
   tauntEvents: TauntEntry[];
+  closingSequence: ClosingSequenceState | null;
   streamingVerdict: JudgeVerdictPartial | null;
   finalVerdict: JudgeVerdict | null;
   slotMapping: Record<string, string>;
@@ -93,6 +111,7 @@ interface GameStoreState {
   setUiTheme: (theme: UiTheme) => void;
   toggleMuteSound: () => void;
   setPeekPlayerId: (playerId: string | null) => void;
+  dismissClosingSequence: () => void;
   clearError: () => void;
   fetchThemes: () => Promise<void>;
   connectToRoom: (roomCode: string) => void;
@@ -114,6 +133,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   roomState: null,
   chatMessages: [],
   tauntEvents: [],
+  closingSequence: null,
   streamingVerdict: null,
   finalVerdict: null,
   slotMapping: {},
@@ -150,6 +170,10 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   setPeekPlayerId(peekPlayerId) {
     set({ peekPlayerId });
+  },
+
+  dismissClosingSequence() {
+    set({ closingSequence: null });
   },
 
   clearError() {
@@ -218,28 +242,74 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       }
 
       if (msg.type === "room_state") {
-        set((prev) => ({
-          roomState: msg.state,
-          finalVerdict:
-            msg.state.verdict ??
-            (msg.state.phase === "LOBBY" ? null : prev.finalVerdict),
-          slotMapping:
-            msg.state.slotMapping ??
-            (msg.state.phase === "LOBBY" ? {} : prev.slotMapping),
-          matchPermalinkId:
-            msg.state.matchPermalinkId ??
-            (msg.state.phase === "LOBBY" ? null : prev.matchPermalinkId),
-          streamingVerdict:
-            msg.state.phase === "LOBBY" ? null : prev.streamingVerdict,
-          judgeResetNotice:
-            msg.state.phase === "LOBBY" ? null : prev.judgeResetNotice,
-        }));
+        set((prev) => {
+          let nextClosing = prev.closingSequence;
+          if (msg.state.phase === "LOBBY") {
+            nextClosing = null;
+          } else if (
+            prev.roomState &&
+            (prev.roomState.phase === "ROUND_ACTIVE" ||
+              prev.roomState.phase === "ROUND_RESOLVING") &&
+            (msg.state.phase === "JUDGING" || msg.state.phase === "FINISHED") &&
+            !prev.closingSequence
+          ) {
+            nextClosing = { kind: "auction_complete" };
+          } else if (
+            prev.closingSequence?.kind === "auto_claims" &&
+            prev.closingSequence.winnerNickname ===
+              prev.closingSequence.winnerId
+          ) {
+            const autoSeq = prev.closingSequence;
+            const matched = msg.state.players.find(
+              (p) => p.id === autoSeq.winnerId,
+            );
+            if (matched) {
+              nextClosing = {
+                ...autoSeq,
+                winnerNickname: matched.nickname,
+              };
+            }
+          }
+
+          return {
+            roomState: msg.state,
+            closingSequence: nextClosing,
+            finalVerdict:
+              msg.state.verdict ??
+              (msg.state.phase === "LOBBY" ? null : prev.finalVerdict),
+            slotMapping:
+              msg.state.slotMapping ??
+              (msg.state.phase === "LOBBY" ? {} : prev.slotMapping),
+            matchPermalinkId:
+              msg.state.matchPermalinkId ??
+              (msg.state.phase === "LOBBY" ? null : prev.matchPermalinkId),
+            streamingVerdict:
+              msg.state.phase === "LOBBY" ? null : prev.streamingVerdict,
+            judgeResetNotice:
+              msg.state.phase === "LOBBY" ? null : prev.judgeResetNotice,
+          };
+        });
       } else if (msg.type === "bid_placed") {
         soundManager.playBid();
       } else if (msg.type === "player_passed") {
         soundManager.playPass();
       } else if (msg.type === "round_won") {
         soundManager.playGavel();
+      } else if (msg.type === "auto_claims_resolved") {
+        const currentPlayers = get().roomState?.players ?? [];
+        const winner = currentPlayers.find((p) => p.id === msg.winnerId);
+        set({
+          closingSequence: {
+            kind: "auto_claims",
+            winnerId: msg.winnerId,
+            winnerNickname: winner?.nickname ?? msg.winnerId,
+            reason: msg.reason,
+            startingCash: msg.startingCash,
+            startingSlotsUsed: msg.startingSlotsUsed,
+            maxSlots: msg.maxSlots,
+            claims: msg.claims,
+          },
+        });
       } else if (msg.type === "chat_message") {
         set((prev) => ({
           chatMessages: [...prev.chatMessages.slice(-49), msg],
@@ -295,6 +365,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       roomState: null,
       chatMessages: [],
       tauntEvents: [],
+      closingSequence: null,
       streamingVerdict: null,
       finalVerdict: null,
       judgeResetNotice: null,
@@ -313,6 +384,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       roomCode: null,
       wsConnected: false,
       roomState: null,
+      closingSequence: null,
     });
   },
 

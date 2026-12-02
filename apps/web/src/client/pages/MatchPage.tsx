@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useEffect } from "react";
 import { AuctionArena } from "../components/AuctionArena.js";
 import { ChatTauntPanel } from "../components/ChatTauntPanel.js";
+import { ClosingSequenceOverlay } from "../components/ClosingSequenceOverlay.js";
 import { CollectionShowcase } from "../components/CollectionShowcase.js";
 import { PlayerStrip } from "../components/PlayerStrip.js";
 import { RoastPodium } from "../components/RoastPodium.js";
@@ -10,6 +11,8 @@ import { useGameStore } from "../store/useGameStore.js";
 export function MatchPage() {
   const locale = useGameStore((s) => s.locale);
   const roomState = useGameStore((s) => s.roomState);
+  const closingSequence = useGameStore((s) => s.closingSequence);
+  const dismissClosingSequence = useGameStore((s) => s.dismissClosingSequence);
   const streamingVerdict = useGameStore((s) => s.streamingVerdict);
   const finalVerdict = useGameStore((s) => s.finalVerdict);
   const slotMapping = useGameStore((s) => s.slotMapping);
@@ -38,6 +41,14 @@ export function MatchPage() {
     : null;
 
   if (roomState.phase === "JUDGING" || roomState.phase === "FINISHED") {
+    if (closingSequence) {
+      return (
+        <ClosingSequenceOverlay
+          sequence={closingSequence}
+          onComplete={dismissClosingSequence}
+        />
+      );
+    }
     return (
       <RoastPodium
         roomState={roomState}

@@ -1,4 +1,6 @@
 import type {
+  AutoClaimEntry,
+  AutoClaimReason,
   BudgetOption,
   ItemSpec,
   LayoutMode,
@@ -41,6 +43,15 @@ export type EngineEvent =
       winnerId: string;
       price: number;
       replacedItemId: string | null;
+    }
+  | {
+      type: "auto_claims_resolved";
+      winnerId: string;
+      reason: AutoClaimReason;
+      startingCash: number;
+      startingSlotsUsed: number;
+      maxSlots: number;
+      claims: AutoClaimEntry[];
     }
   | {
       type: "match_judging";
@@ -201,6 +212,25 @@ export function resolveAutoClaims(
   const events: EngineEvent[] = [];
   const minStep = getMinStepForBudget(state.settings.budget);
 
+  const initialEligible = state.players.filter((p) =>
+    isPlayerEligible(p, minStep),
+  );
+  const initialSole = initialEligible.length === 1 ? initialEligible[0] : null;
+  const startingCash = initialSole?.cash ?? 0;
+  const startingSlotsUsed = initialSole?.slotsUsed ?? 0;
+  const maxSlots = initialSole?.maxSlots ?? state.settings.maxSlots;
+
+  let reason: AutoClaimReason = "others_ineligible";
+  if (initialSole) {
+    const others = state.players.filter((p) => p.id !== initialSole.id);
+    if (others.length > 0 && others.every((p) => p.slotsUsed >= p.maxSlots)) {
+      reason = "others_slots_full";
+    } else if (others.length > 0 && others.every((p) => p.cash < minStep)) {
+      reason = "others_out_of_cash";
+    }
+  }
+
+  const claims: AutoClaimEntry[] = [];
   while (state.deckCursor < state.deck.length) {
     const eligible = state.players.filter((p) => isPlayerEligible(p, minStep));
     if (eligible.length !== 1) {
@@ -212,20 +242,24 @@ export function resolveAutoClaims(
 
     const roundIndex = state.deckCursor;
     state.deckCursor += 1;
-    const { replacedItemId } = awardItemToPlayer(
-      sole,
-      item,
-      minStep,
-      roundIndex,
-      layoutMode,
-    );
+    awardItemToPlayer(sole, item, minStep, roundIndex, layoutMode);
     state.lastWinnerId = sole.id;
-    events.push({
-      type: "round_won",
+    claims.push({
       roundIndex,
-      winnerId: sole.id,
+      item,
       price: minStep,
-      replacedItemId,
+    });
+  }
+
+  if (initialSole && claims.length > 0) {
+    events.push({
+      type: "auto_claims_resolved",
+      winnerId: initialSole.id,
+      reason,
+      startingCash,
+      startingSlotsUsed,
+      maxSlots,
+      claims,
     });
   }
 
