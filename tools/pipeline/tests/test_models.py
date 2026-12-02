@@ -29,14 +29,17 @@ def make_item(idx: int, base_value: int, trap_score: int = 10, slot_key: str | N
     }
 
 
-def make_valid_theme(layout_mode: str = "scene_slots") -> dict:
+def make_valid_theme(layout_mode: str = "scene_slots", item_count: int = 32) -> dict:
     items = []
-    # 6 cheap/trap, 16 mid, 10 star = 32 items
-    for i in range(6):
+    # At least 6 cheap/trap, at least 12 mid, at least 8 star
+    cheap_count = 6
+    star_count = 10
+    mid_count = item_count - cheap_count - star_count
+    for i in range(cheap_count):
         items.append(make_item(i, 18, trap_score=80, slot_key=None if layout_mode == "ordered_slots" else f"slot_{i % 5}"))
-    for i in range(6, 22):
+    for i in range(cheap_count, cheap_count + mid_count):
         items.append(make_item(i, 50, trap_score=10, slot_key=None if layout_mode == "ordered_slots" else f"slot_{i % 5}"))
-    for i in range(22, 32):
+    for i in range(cheap_count + mid_count, item_count):
         items.append(make_item(i, 85, trap_score=0, slot_key=None if layout_mode == "ordered_slots" else f"slot_{i % 5}"))
 
     return {
@@ -56,6 +59,13 @@ def test_theme_spec_accepts_valid_tier_quotas():
     assert len(theme.items) == 32
     ordered = ThemeSpec.model_validate(make_valid_theme("ordered_slots"))
     assert ordered.layout_mode == "ordered_slots"
+
+
+def test_theme_spec_item_count_cap_48():
+    theme_48 = ThemeSpec.model_validate(make_valid_theme("scene_slots", item_count=48))
+    assert len(theme_48.items) == 48
+    with pytest.raises(ValidationError):
+        ThemeSpec.model_validate(make_valid_theme("scene_slots", item_count=49))
 
 
 def test_theme_spec_rejects_bad_quotas_and_overflow_coordinates():

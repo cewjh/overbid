@@ -32,7 +32,7 @@ def build_theme_generation_prompt(
         f"Layout mode: {layout_mode}\n"
         f"Aspect ratio: 16:9\n"
         f"bg_r2_key: themes/{slug}/bg.webp\n"
-        f"Generate EXACTLY {item_count} items (between 30 and 35) in one comparative batch so prices and base_value (1-100) are well calibrated across tiers:\n"
+        f"Generate EXACTLY {item_count} items (between 30 and 48) in one comparative batch so prices and base_value (1-100) are well calibrated across tiers:\n"
         f"- At least 6 cheap or comedic trap items (base_value <= 30 or trap_score >= 65) — invent funny, memorable, theme-authentic cursed/dysfunctional/questionable bargains that fit ONLY this theme (never reuse generic examples across themes).\n"
         f"- At least 14 mid-tier items (base_value 31..69) — visually striking, exciting, photo-worthy mid-tier centerpieces specific to this theme.\n"
         f"- At least 10 star items (base_value >= 70) — iconic, covetable luxury/hero centerpieces players will fiercely outbid each other for.\n"

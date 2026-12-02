@@ -59,7 +59,7 @@ class ThemeSpec(BaseModel):
     layout_mode: Literal["scene_slots", "ordered_slots"]
     aspect_ratio: str = Field(default="16:9", pattern=r"^\d+:\d+$")
     bg_r2_key: str = Field(min_length=1)
-    items: list[ItemSpec] = Field(min_length=30, max_length=35)
+    items: list[ItemSpec] = Field(min_length=30, max_length=48)
 
     @model_validator(mode="after")
     def validate_item_quotas_and_uniqueness(self) -> "ThemeSpec":

@@ -3438,6 +3438,1751 @@
           "r2_key": "themes/zombie-crew/items/bunker-cat-laser.webp"
         }
       ]
+    },
+    {
+      "id": "theme-pizza-craft",
+      "slug": "pizza-craft",
+      "title": {
+        "tr": "Usta İşi Pizza: Taş Fırın Atölyesi",
+        "en": "Pizza Craft: Stone Oven Atelier"
+      },
+      "desc": {
+        "tr": "Taş fırın hamurunun üstüne klasik pizzacı malzemelerini, gurme peynirleri, lüks trüfleri ve parti kaosu çıkaran absürt tuzakları dizin.",
+        "en": "Build your ultimate stone-oven pie from classic pizzeria staples, artisan cheeses, luxury truffles, and chaotic party-ruining traps."
+      },
+      "layout_mode": "scene_slots",
+      "aspect_ratio": "16:9",
+      "bg_r2_key": "themes/pizza-craft/bg.webp",
+      "items": [
+        {
+          "id": "pizza-craft-san-marzano-tomato-sauce",
+          "slug": "san-marzano-tomato-sauce",
+          "name": {
+            "tr": "San Marzano Domates Sosu",
+            "en": "San Marzano Tomato Sauce"
+          },
+          "desc": {
+            "tr": "İtalya'nın volkanik topraklarından gelen tatlı ve kadifemsi ezilmiş San Marzano domates sosu.",
+            "en": "Velvety sweet crushed San Marzano tomato sauce straight from volcanic Italian soil."
+          },
+          "base_value": 62,
+          "slot_key": "sauce_base",
+          "scene_x": 14.0,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 2,
+          "synergy_tags": ["classic", "italian", "tomato"],
+          "anti_synergy_tags": ["sweet", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Klasikten şaşmayan kazanır!"],
+              "en": ["You can never go wrong with the classic!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir kepçe domatese servet döktüm ama değer."],
+              "en": ["Paid a fortune for a ladle of tomato, worth it."]
+            },
+            "onPass": {
+              "tr": ["Sadece domates, ben daha iddialı bir baz arıyorum."],
+              "en": ["Just tomato—I'm hunting for a bolder base."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/san-marzano-tomato-sauce.webp"
+        },
+        {
+          "id": "pizza-craft-smoky-bbq-sauce",
+          "slug": "smoky-bbq-sauce",
+          "name": {
+            "tr": "İsli BBQ Sos",
+            "en": "Smoky BBQ Sauce"
+          },
+          "desc": {
+            "tr": "Meşe odununda tütsülenmiş yoğun pekmezli ve karamelize barbekü sosu.",
+            "en": "Deep molasses-rich barbecue sauce smoked slowly over oak embers."
+          },
+          "base_value": 52,
+          "slot_key": "sauce_base",
+          "scene_x": 25.5,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 3,
+          "synergy_tags": ["smoky", "meat", "chicken"],
+          "anti_synergy_tags": ["seafood", "italian"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Pizzaya mangal ruhunu getirdim!"],
+              "en": ["Brought backyard grill energy to the pie!"]
+            },
+            "onOverpay": {
+              "tr": ["İtalyan şefler bayılacak... ya da ağlayacak."],
+              "en": ["Italian chefs will love this... or weep."]
+            },
+            "onPass": {
+              "tr": ["Tavuk yoksa BBQ sos tek başına kalır."],
+              "en": ["Without chicken, BBQ sauce is a lonely base."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/smoky-bbq-sauce.webp"
+        },
+        {
+          "id": "pizza-craft-garlic-ranch-sauce",
+          "slug": "garlic-ranch-sauce",
+          "name": {
+            "tr": "Sarımsaklı Ranch Sos",
+            "en": "Garlic Ranch Sauce"
+          },
+          "desc": {
+            "tr": "Frenk soğanı ve dereotuyla çırpılmış yoğun sarımsaklı kremsi ranch sosu.",
+            "en": "Thick creamy garlic ranch swirled with fresh chives and garden dill."
+          },
+          "base_value": 46,
+          "slot_key": "sauce_base",
+          "scene_x": 37.0,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 4,
+          "synergy_tags": ["creamy", "chicken", "comfort"],
+          "anti_synergy_tags": ["seafood", "luxury"],
+          "trap_score": 10,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Gece yarısı pizzası için gizli silah!"],
+              "en": ["The ultimate midnight-slice secret weapon!"]
+            },
+            "onOverpay": {
+              "tr": ["Ranch sos için bu kadar çıkılır mıydı ya?"],
+              "en": ["Did I really bid that high for ranch dressing?"]
+            },
+            "onPass": {
+              "tr": ["Gurme masasında ranch biraz riskli."],
+              "en": ["Ranch feels risky at a gourmet table."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/garlic-ranch-sauce.webp"
+        },
+        {
+          "id": "pizza-craft-genovese-basil-pesto",
+          "slug": "genovese-basil-pesto",
+          "name": {
+            "tr": "Cenova Fesleğen Pestosu",
+            "en": "Genovese Basil Pesto"
+          },
+          "desc": {
+            "tr": "Taş havanda ezilmiş taze fesleğen, çam fıstığı ve sızma zeytinyağlı zümrüt yeşili pesto.",
+            "en": "Emerald-green basil pesto crushed in stone mortar with pine nuts and extra-virgin olive oil."
+          },
+          "base_value": 66,
+          "slot_key": "sauce_base",
+          "scene_x": 48.5,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 5,
+          "synergy_tags": ["fresh", "italian", "herbal"],
+          "anti_synergy_tags": ["sweet", "smoky"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Taze fesleğen kokusu odayı sardı!"],
+              "en": ["Fresh basil aroma just took over the room!"]
+            },
+            "onOverpay": {
+              "tr": ["Çam fıstığı fiyatları malum, normal."],
+              "en": ["Have you seen pine nut prices lately? Fair."]
+            },
+            "onPass": {
+              "tr": ["Kırmızı sos varken yeşile geçmeyeyim."],
+              "en": ["I'll stick to red sauce instead of green."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/genovese-basil-pesto.webp"
+        },
+        {
+          "id": "pizza-craft-black-truffle-cream",
+          "slug": "black-truffle-cream",
+          "name": {
+            "tr": "Siyah Trüflü Krema",
+            "en": "Black Truffle Cream"
+          },
+          "desc": {
+            "tr": "İnce rendelenmiş siyah trüf mantarıyla zenginleştirilmiş ipeksi krema sosu.",
+            "en": "Silky ivory cream sauce generously speckled with shaved black truffle."
+          },
+          "base_value": 80,
+          "slot_key": "sauce_base",
+          "scene_x": 60.0,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 6,
+          "synergy_tags": ["truffle", "luxury", "creamy"],
+          "anti_synergy_tags": ["chaos", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Beyaz sosun zirvesi artık benim!"],
+              "en": ["The pinnacle of white pizza bases is mine!"]
+            },
+            "onOverpay": {
+              "tr": ["Krema değil sıvı altın satın aldım resmen."],
+              "en": ["Basically bought liquid gold instead of cream."]
+            },
+            "onPass": {
+              "tr": ["Bütçem trüflü sosu kaldırmaz, pas."],
+              "en": ["My wallet can't handle truffle cream, pass."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/black-truffle-cream.webp"
+        },
+        {
+          "id": "pizza-craft-calabrian-hot-honey",
+          "slug": "calabrian-hot-honey",
+          "name": {
+            "tr": "Calabria Acı Balı",
+            "en": "Calabrian Hot Honey"
+          },
+          "desc": {
+            "tr": "Acı Calabria biberleriyle demlenmiş yakıcı ve tatlı kehribar rengi gurme bal.",
+            "en": "Amber gourmet honey infused with fiery red Calabrian chilies and chili flakes."
+          },
+          "base_value": 74,
+          "slot_key": "sauce_base",
+          "scene_x": 71.5,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 7,
+          "synergy_tags": ["spicy", "artisan", "meat"],
+          "anti_synergy_tags": ["seafood", "chaos"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Tatlı ve acının mükemmel dengesi bende!"],
+              "en": ["Perfect sweet-heat balance secured!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir kavanoz bal için tüm kasayı boşalttım."],
+              "en": ["Emptied the vault for a jar of spicy honey."]
+            },
+            "onPass": {
+              "tr": ["Pizzada bal fikri beni biraz korkutuyor."],
+              "en": ["Honey on pizza still makes me nervous."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/calabrian-hot-honey.webp"
+        },
+        {
+          "id": "pizza-craft-shredded-mozzarella",
+          "slug": "shredded-mozzarella",
+          "name": {
+            "tr": "Rendelenmiş Mozzarella",
+            "en": "Shredded Mozzarella"
+          },
+          "desc": {
+            "tr": "Fırında kusursuz uzayan, altın kabarcıklar çıkaran taze rendelenmiş mozzarella.",
+            "en": "Freshly grated low-moisture mozzarella built for golden bubbles and epic cheese pulls."
+          },
+          "base_value": 55,
+          "slot_key": "cheese_layer",
+          "scene_x": 14.0,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 9,
+          "synergy_tags": ["classic", "cheese", "comfort"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Peynir uzamadan pizza sayılmaz!"],
+              "en": ["It's not pizza without a proper cheese pull!"]
+            },
+            "onOverpay": {
+              "tr": ["Temel peynire bile bu kadar yarışılır mı?"],
+              "en": ["Even basic mozzarella starts a bidding war here!"]
+            },
+            "onPass": {
+              "tr": ["Daha gösterişli bir peynir bekliyorum."],
+              "en": ["Holding out for a flashier cheese."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/shredded-mozzarella.webp"
+        },
+        {
+          "id": "pizza-craft-aged-cheddar-slices",
+          "slug": "aged-cheddar-slices",
+          "name": {
+            "tr": "Olgun Cheddar Peyniri",
+            "en": "Aged Cheddar Cheese"
+          },
+          "desc": {
+            "tr": "Keskin aromalı, yoğun turuncu-altın renginde olgunlaştırılmış cheddar dilimleri.",
+            "en": "Sharp, bold orange-gold aged cheddar slices and cubes for heavy comfort flavor."
+          },
+          "base_value": 52,
+          "slot_key": "cheese_layer",
+          "scene_x": 25.5,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 10,
+          "synergy_tags": ["cheese", "comfort", "meat"],
+          "anti_synergy_tags": ["seafood", "italian"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["İngiliz çedarı pizzaya ağırlık katacak!"],
+              "en": ["Sharp cheddar is bringing serious heft!"]
+            },
+            "onOverpay": {
+              "tr": ["Pizzadan çok cheeseburger havası oldu ama olsun."],
+              "en": ["Might taste half cheeseburger, still worth it."]
+            },
+            "onPass": {
+              "tr": ["İtalyan pizzada cheddar mı? Almayayım."],
+              "en": ["Cheddar on artisan pizza? Hard pass."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/aged-cheddar-slices.webp"
+        },
+        {
+          "id": "pizza-craft-kars-aged-kashar",
+          "slug": "kars-aged-kashar",
+          "name": {
+            "tr": "Kars Eski Kaşarı",
+            "en": "Kars Aged Kashar"
+          },
+          "desc": {
+            "tr": "Yüksek yaylalarda yıllandırılmış, keskin ve aromatik doğal kabuklu Kars eski kaşarı.",
+            "en": "Highland-aged golden Kars kashar wedge with rich umami depth and rustic rind."
+          },
+          "base_value": 64,
+          "slot_key": "cheese_layer",
+          "scene_x": 37.0,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 11,
+          "synergy_tags": ["artisan", "cheese", "turkish"],
+          "anti_synergy_tags": ["sweet", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Yerli gurme gücü fırına iniyor!"],
+              "en": ["Local Anatolian cheese craft hits the oven!"]
+            },
+            "onOverpay": {
+              "tr": ["Kars'tan kargo ücreti dahilmiş gibi ödedim."],
+              "en": ["Paid like air-freight from Kars was included."]
+            },
+            "onPass": {
+              "tr": ["Başka peynirlerde gözüm var."],
+              "en": ["Got my eyes on another cheese."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/kars-aged-kashar.webp"
+        },
+        {
+          "id": "pizza-craft-buffalo-mozzarella",
+          "slug": "buffalo-mozzarella",
+          "name": {
+            "tr": "Manda Mozzarellası",
+            "en": "Buffalo Mozzarella"
+          },
+          "desc": {
+            "tr": "Kampanya bölgesinin sütünden gelen dolgun, sulu ve sütlü taze manda mozzarellası.",
+            "en": "Plump, milky Campanian buffalo mozzarella spheres glistening with fresh whey."
+          },
+          "base_value": 82,
+          "slot_key": "cheese_layer",
+          "scene_x": 48.5,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 12,
+          "synergy_tags": ["classic", "italian", "fresh", "cheese"],
+          "anti_synergy_tags": ["chaos", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Gerçek Napoli usulünün kalbini kaptım!"],
+              "en": ["Locked in the heart of authentic Neapolitan pie!"]
+            },
+            "onOverpay": {
+              "tr": ["Manda sütü lüksü bütçeyi biraz sarstı."],
+              "en": ["Buffalo dairy luxury shook my budget a bit."]
+            },
+            "onPass": {
+              "tr": ["Çok pahalıya gidiyor, çekiliyorum."],
+              "en": ["Getting too steep, I'm out."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/buffalo-mozzarella.webp"
+        },
+        {
+          "id": "pizza-craft-creamy-burrata-ball",
+          "slug": "creamy-burrata-ball",
+          "name": {
+            "tr": "Taze Burrata Topu",
+            "en": "Creamy Burrata Ball"
+          },
+          "desc": {
+            "tr": "İçi kremsi stracciatella dolu, kesildiğinde tabağa taşan taptaze burrata topu.",
+            "en": "Artisanal burrata pouch bursting with lush stracciatella cream and olive oil sheen."
+          },
+          "base_value": 86,
+          "slot_key": "cheese_layer",
+          "scene_x": 60.0,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 13,
+          "synergy_tags": ["luxury", "italian", "fresh", "cheese"],
+          "anti_synergy_tags": ["chaos", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Burrata masaya indi, tartışma bitti!"],
+              "en": ["Burrata just landed—game over for rivals!"]
+            },
+            "onOverpay": {
+              "tr": ["Tek bir peynir topuna kredi çekecektim."],
+              "en": ["Almost took out a loan for one ball of cheese."]
+            },
+            "onPass": {
+              "tr": ["Bu fiyata tüm mandırayı alırım sandım."],
+              "en": ["At that price I expected the whole dairy."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/creamy-burrata-ball.webp"
+        },
+        {
+          "id": "pizza-craft-gorgonzola-dolce",
+          "slug": "gorgonzola-dolce",
+          "name": {
+            "tr": "Gorgonzola Dolce",
+            "en": "Gorgonzola Dolce"
+          },
+          "desc": {
+            "tr": "Mavi-yeşil damarlı, tatlımsı ve keskin karakterli kremsi İtalyan küflü peyniri.",
+            "en": "Velvety pale Gorgonzola Dolce marbled with sharp blue-green artisan veins."
+          },
+          "base_value": 70,
+          "slot_key": "cheese_layer",
+          "scene_x": 71.5,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 14,
+          "synergy_tags": ["artisan", "cheese", "italian"],
+          "anti_synergy_tags": ["seafood", "sweet"],
+          "trap_score": 12,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Cesur damaklar için mavi damar şovu!"],
+              "en": ["Blue-veined perfection for fearless palates!"]
+            },
+            "onOverpay": {
+              "tr": ["Kokusu jüriyi bayıltmazsa iyi."],
+              "en": ["Just hope the aroma doesn't knock out the judge."]
+            },
+            "onPass": {
+              "tr": ["Küflü peynir riskine girmeyeceğim."],
+              "en": ["Not gambling on blue cheese today."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/gorgonzola-dolce.webp"
+        },
+        {
+          "id": "pizza-craft-parmigiano-reggiano-wedge",
+          "slug": "parmigiano-reggiano-wedge",
+          "name": {
+            "tr": "24 Aylık Parmigiano Parçası",
+            "en": "24-Month Parmigiano Wedge"
+          },
+          "desc": {
+            "tr": "24 ay olgunlaştırılmış, kristal dokulu ve damgalı kabuklu gerçek Parmigiano-Reggiano.",
+            "en": "Craggy 24-month aged Parmigiano-Reggiano wedge packed with savory umami crystals."
+          },
+          "base_value": 76,
+          "slot_key": "cheese_layer",
+          "scene_x": 14.0,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 15,
+          "synergy_tags": ["classic", "italian", "luxury", "cheese"],
+          "anti_synergy_tags": ["chaos", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Peynirlerin kralı koleksiyonuma katıldı!"],
+              "en": ["The king of cheeses joins my collection!"]
+            },
+            "onOverpay": {
+              "tr": ["24 ay beklemişler, faturayı bana kestiler."],
+              "en": ["They aged it 24 months and billed me for rent."]
+            },
+            "onPass": {
+              "tr": ["Rendelenmişi varken kalıba bütçe yakmam."],
+              "en": ["Won't burn budget on a whole wedge right now."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/parmigiano-reggiano-wedge.webp"
+        },
+        {
+          "id": "pizza-craft-smoked-scamorza",
+          "slug": "smoked-scamorza",
+          "name": {
+            "tr": "Füme Scamorza",
+            "en": "Smoked Scamorza"
+          },
+          "desc": {
+            "tr": "İple asılarak tütsülenmiş, karamel kabuklu ve yoğun is aromalı armut şekilli peynir.",
+            "en": "Twine-tied pear-shaped smoked scamorza with caramel skin and rich woodsmoke aroma."
+          },
+          "base_value": 66,
+          "slot_key": "cheese_layer",
+          "scene_x": 25.5,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 16,
+          "synergy_tags": ["smoky", "cheese", "italian"],
+          "anti_synergy_tags": ["sweet", "seafood"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Füme peynirle fırın kokusu katlanacak!"],
+              "en": ["Smoked scamorza doubles the wood-fired soul!"]
+            },
+            "onOverpay": {
+              "tr": ["İpiyle birlikte pahalıya patladı."],
+              "en": ["Even the twine cost me extra."]
+            },
+            "onPass": {
+              "tr": ["Tütsü aroması benim temama uymuyor."],
+              "en": ["Smoke doesn't match my build."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/smoked-scamorza.webp"
+        },
+        {
+          "id": "pizza-craft-herb-goat-cheese",
+          "slug": "herb-goat-cheese",
+          "name": {
+            "tr": "Otlu Keçi Peyniri",
+            "en": "Herb-Crusted Goat Cheese"
+          },
+          "desc": {
+            "tr": "Kekik, biberiye ve kırık karabibere bulanmış kremsi taze keçi peyniri rulosu.",
+            "en": "Creamy white goat cheese log crusted in crushed thyme, rosemary, and cracked pepper."
+          },
+          "base_value": 62,
+          "slot_key": "cheese_layer",
+          "scene_x": 37.0,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 17,
+          "synergy_tags": ["fresh", "cheese", "herbal"],
+          "anti_synergy_tags": ["chaos", "comfort"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Akdeniz otlarıyla gurme dokunuş tamam!"],
+              "en": ["Mediterranean herb-crusted elegance secured!"]
+            },
+            "onOverpay": {
+              "tr": ["Otlar peynirden pahalı çıktı sanki."],
+              "en": ["Feels like the herbs cost more than the cheese."]
+            },
+            "onPass": {
+              "tr": ["Keçi peyniri biraz keskin kaçar."],
+              "en": ["Goat cheese might be a bit too tangy."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/herb-goat-cheese.webp"
+        },
+        {
+          "id": "pizza-craft-spicy-pepperoni-stack",
+          "slug": "spicy-pepperoni-stack",
+          "name": {
+            "tr": "Acı Pepperoni Dilimleri",
+            "en": "Spicy Pepperoni Stack"
+          },
+          "desc": {
+            "tr": "Fırında kenarları kıvrılıp çıtırlaşan kırmızı biberli klasik pepperoni dilimleri.",
+            "en": "Crisp curled spicy pepperoni rounds glistening with smoky paprika oil."
+          },
+          "base_value": 68,
+          "slot_key": "topping_center",
+          "scene_x": 48.5,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 18,
+          "synergy_tags": ["classic", "spicy", "meat"],
+          "anti_synergy_tags": ["seafood", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Klasik pepperoni olmadan vitrin eksik kalırdı!"],
+              "en": ["No showcase is complete without pepperoni!"]
+            },
+            "onOverpay": {
+              "tr": ["Sucuk varken pepperoniyi biraz pahalıya aldım."],
+              "en": ["Paid a premium for classic pepperoni."]
+            },
+            "onPass": {
+              "tr": ["Et tarafında başka planlarım var."],
+              "en": ["I have other meat plans."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/spicy-pepperoni-stack.webp"
+        },
+        {
+          "id": "pizza-craft-beef-salami-slices",
+          "slug": "beef-salami-slices",
+          "name": {
+            "tr": "Dana Salam Dilimleri",
+            "en": "Beef Salami Slices"
+          },
+          "desc": {
+            "tr": "İnce mermer yağ dokulu, geleneksel usulde kurutulmuş dilim dana salam.",
+            "en": "Neatly fanned cured beef salami slices with fine marbled texture."
+          },
+          "base_value": 44,
+          "slot_key": "topping_center",
+          "scene_x": 60.0,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 19,
+          "synergy_tags": ["comfort", "meat", "turkish"],
+          "anti_synergy_tags": ["luxury", "seafood"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Bütçe dostu klasik şarküteri hamlesi!"],
+              "en": ["Budget-friendly classic deli move!"]
+            },
+            "onOverpay": {
+              "tr": ["Salama da açık artırma heyecanı yaşattık."],
+              "en": ["Turned deli salami into a bidding war."]
+            },
+            "onPass": {
+              "tr": ["Gurme jürisi salamı küçümseyebilir."],
+              "en": ["The judge might look down on plain salami."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/beef-salami-slices.webp"
+        },
+        {
+          "id": "pizza-craft-kayseri-beef-sucuk",
+          "slug": "kayseri-beef-sucuk",
+          "name": {
+            "tr": "Kayseri Dana Sucuğu",
+            "en": "Kayseri Beef Sucuk"
+          },
+          "desc": {
+            "tr": "Sarımsak ve kimyonla harmanlanmış, tavada hafif mühürlenmiş Kayseri dana sucuğu.",
+            "en": "Spiced Kayseri beef sucuk coil with thick, lightly seared diagonal slices."
+          },
+          "base_value": 65,
+          "slot_key": "topping_center",
+          "scene_x": 71.5,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 20,
+          "synergy_tags": ["spicy", "meat", "turkish"],
+          "anti_synergy_tags": ["seafood", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Fırından çıkan sucuk kokusu masayı fetheder!"],
+              "en": ["Sizzling sucuk aroma conquers the table!"]
+            },
+            "onOverpay": {
+              "tr": ["Kayseri esnafı bu fiyatı görse alkışlardı."],
+              "en": ["Kayseri butchers would applaud that price."]
+            },
+            "onPass": {
+              "tr": ["Acılı etleri rakiplere bırakıyorum."],
+              "en": ["Leaving the spiced meat to the others."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/kayseri-beef-sucuk.webp"
+        },
+        {
+          "id": "pizza-craft-cocktail-sausage-slices",
+          "slug": "cocktail-sausage-slices",
+          "name": {
+            "tr": "Sosis Dilimleri",
+            "en": "Sliced Frankfurter Sausages"
+          },
+          "desc": {
+            "tr": "Çocukluk pizzalarının nostaljik klasiği, verev kesilmiş kızarmış sosis dilimleri.",
+            "en": "Glossy diagonal-cut frankfurter coins slightly charred for nostalgic fast-food vibes."
+          },
+          "base_value": 38,
+          "slot_key": "topping_rim",
+          "scene_x": 14.0,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 29,
+          "synergy_tags": ["comfort", "meat"],
+          "anti_synergy_tags": ["luxury", "italian"],
+          "trap_score": 15,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Karışık pizzanın olmazsa olmazı geldi!"],
+              "en": ["The mixed-pizza nostalgia staple has arrived!"]
+            },
+            "onOverpay": {
+              "tr": ["Sokak sosisine gurme parası saydım resmen."],
+              "en": ["Paid fine-dining cash for street frankfurters."]
+            },
+            "onPass": {
+              "tr": ["Sosis benim lüks konseptimi bozar."],
+              "en": ["Frankfurters would wreck my luxury vibe."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/cocktail-sausage-slices.webp"
+        },
+        {
+          "id": "pizza-craft-smoked-turkey-breast",
+          "slug": "smoked-turkey-breast",
+          "name": {
+            "tr": "Hindi Füme Dilimleri",
+            "en": "Smoked Turkey Breast"
+          },
+          "desc": {
+            "tr": "Hafif odun dumanında tütsülenmiş altın rengi ince hindi füme yaprakları.",
+            "en": "Delicate folded ribbons of golden wood-smoked turkey breast."
+          },
+          "base_value": 46,
+          "slot_key": "topping_rim",
+          "scene_x": 25.5,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 30,
+          "synergy_tags": ["smoky", "comfort", "meat"],
+          "anti_synergy_tags": ["seafood", "spicy"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Daha hafif ve dengeli bir et dokunuşu!"],
+              "en": ["A lighter, balanced smoky protein touch!"]
+            },
+            "onOverpay": {
+              "tr": ["Hindi füme için fazla heyecanlandım galiba."],
+              "en": ["Got a little too hyped over turkey slices."]
+            },
+            "onPass": {
+              "tr": ["Daha yağlı ve iddialı etler lazım."],
+              "en": ["Need richer, bolder meats instead."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/smoked-turkey-breast.webp"
+        },
+        {
+          "id": "pizza-craft-kayseri-pastirma",
+          "slug": "kayseri-pastirma",
+          "name": {
+            "tr": "Çemenli Kayseri Pastırması",
+            "en": "Spiced Beef Pastirma"
+          },
+          "desc": {
+            "tr": "Baharatlı çemenle kaplı, kağıt inceliğinde kesilmiş yakut kırmızısı Kayseri pastırması.",
+            "en": "Paper-thin ruby-red cured beef pastirma edged with aromatic fenugreek çemen paste."
+          },
+          "base_value": 78,
+          "slot_key": "topping_center",
+          "scene_x": 37.0,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 21,
+          "synergy_tags": ["artisan", "spicy", "meat", "turkish"],
+          "anti_synergy_tags": ["seafood", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Pastırmalı pizza şaheseri yolda!"],
+              "en": ["A pastirma masterpiece is officially underway!"]
+            },
+            "onOverpay": {
+              "tr": ["Pastırmanın kilosu altını geçti, normaldir."],
+              "en": ["Pastirma practically trades like gold anyway."]
+            },
+            "onPass": {
+              "tr": ["Çemen kokusu diğer malzemeleri bastırabilir."],
+              "en": ["Fenugreek might overpower my delicate pie."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/kayseri-pastirma.webp"
+        },
+        {
+          "id": "pizza-craft-grilled-chicken-strips",
+          "slug": "grilled-chicken-strips",
+          "name": {
+            "tr": "Izgara Tavuk Dilimleri",
+            "en": "Grilled Chicken Strips"
+          },
+          "desc": {
+            "tr": "Döküm ızgarada mühürlenmiş sulu ve hafif baharatlı tavuk göğsü dilimleri.",
+            "en": "Juicy char-marked grilled chicken breast strips ready for BBQ or ranch bases."
+          },
+          "base_value": 54,
+          "slot_key": "topping_center",
+          "scene_x": 48.5,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 22,
+          "synergy_tags": ["chicken", "smoky", "comfort"],
+          "anti_synergy_tags": ["seafood", "italian"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["BBQ sosla efsane ikili olacak!"],
+              "en": ["Gonna pair ridiculously well with BBQ sauce!"]
+            },
+            "onOverpay": {
+              "tr": ["Tavuk göğsüne biftek muamelesi yaptık."],
+              "en": ["Treated chicken breast like prime steak."]
+            },
+            "onPass": {
+              "tr": ["Tavuklu pizza bana göre değil."],
+              "en": ["Chicken on pizza isn't my style."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/grilled-chicken-strips.webp"
+        },
+        {
+          "id": "pizza-craft-spicy-buffalo-wings",
+          "slug": "spicy-buffalo-wings",
+          "name": {
+            "tr": "Acı Tavuk Kanatları",
+            "en": "Spicy Buffalo Chicken Wings"
+          },
+          "desc": {
+            "tr": "Acı sosla parlatılmış, susamlı ve çıtır kemikli buffalo tavuk kanatları — pizzanın üstünde ne işi var?",
+            "en": "Glossy bright-red glazed crispy buffalo chicken wings—bold flavor, questionable ergonomics on pizza."
+          },
+          "base_value": 72,
+          "slot_key": "topping_center",
+          "scene_x": 60.0,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 23,
+          "synergy_tags": ["spicy", "chicken", "comfort"],
+          "anti_synergy_tags": ["italian", "seafood"],
+          "trap_score": 18,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Hem pizza hem kanat, iki ziyafet bir arada!"],
+              "en": ["Pizza AND wings—double feast unlocked!"]
+            },
+            "onOverpay": {
+              "tr": ["Pizzanın üstünde kemikli kanat biraz kaotik oldu."],
+              "en": ["Bone-in wings on pizza might get messy."]
+            },
+            "onPass": {
+              "tr": ["Kemikli malzemeyi pizzaya koymam."],
+              "en": ["No bones on my pizza crust, thanks."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/spicy-buffalo-wings.webp"
+        },
+        {
+          "id": "pizza-craft-mini-beef-meatballs",
+          "slug": "mini-beef-meatballs",
+          "name": {
+            "tr": "Izgara Köfte Topları",
+            "en": "Mini Grilled Meatballs"
+          },
+          "desc": {
+            "tr": "Maydanozlu ve karamelize edilmiş lokmalık dana köfte topları.",
+            "en": "Caramelized browned mini beef meatballs flecked with fresh parsley."
+          },
+          "base_value": 58,
+          "slot_key": "topping_center",
+          "scene_x": 71.5,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 24,
+          "synergy_tags": ["comfort", "meat", "tomato"],
+          "anti_synergy_tags": ["seafood", "sweet"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Domates sosuyla efsane uyumlu köfteler!"],
+              "en": ["Meatballs and tomato sauce—classic comfort!"]
+            },
+            "onOverpay": {
+              "tr": ["Porsiyon köfteye biraz fazla gömüldüm."],
+              "en": ["Overbid a bit on mini meatballs."]
+            },
+            "onPass": {
+              "tr": ["Daha ince kesim etler tercih ederim."],
+              "en": ["Prefer thinly sliced meats."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/mini-beef-meatballs.webp"
+        },
+        {
+          "id": "pizza-craft-crispy-beef-bacon",
+          "slug": "crispy-beef-bacon",
+          "name": {
+            "tr": "Çıtır Dana Bacon",
+            "en": "Crispy Beef Bacon"
+          },
+          "desc": {
+            "tr": "Yağı çıtırdayana kadar kızartılmış maun rengi dana bacon şeritleri.",
+            "en": "Sizzling-crisp mahogany beef bacon strips stacked in smoky layers."
+          },
+          "base_value": 64,
+          "slot_key": "topping_rim",
+          "scene_x": 14.0,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 31,
+          "synergy_tags": ["smoky", "meat", "comfort"],
+          "anti_synergy_tags": ["seafood", "fresh"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Çıtır dumanlı lezzet pizzayı uçuracak!"],
+              "en": ["Crispy smoky crunch takes this pie sky-high!"]
+            },
+            "onOverpay": {
+              "tr": ["Çıtırlık uğruna bütçeyi biraz yaktım."],
+              "en": ["Burned a little budget for extra crunch."]
+            },
+            "onPass": {
+              "tr": ["Bu elde pas geçiyorum."],
+              "en": ["Sitting this round out."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/crispy-beef-bacon.webp"
+        },
+        {
+          "id": "pizza-craft-smoked-beef-brisket",
+          "slug": "smoked-beef-brisket",
+          "name": {
+            "tr": "Füme Dana Kaburga",
+            "en": "Smoked Beef Brisket"
+          },
+          "desc": {
+            "tr": "12 saat ağır ateşte tütsülenmiş, dışı karabiber kabuklu lokum gibi dana brisket.",
+            "en": "Twelve-hour slow-smoked beef brisket with peppery bark and tender pink smoke ring."
+          },
+          "base_value": 84,
+          "slot_key": "topping_center",
+          "scene_x": 25.5,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 25,
+          "synergy_tags": ["smoky", "luxury", "meat"],
+          "anti_synergy_tags": ["seafood", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Etin zirvesi taş fırına girdi!"],
+              "en": ["The king of smoked meats enters the stone oven!"]
+            },
+            "onOverpay": {
+              "tr": ["12 saatlik emeğin parasını peşin ödedim."],
+              "en": ["Paid upfront for 12 hours of pitmaster labor."]
+            },
+            "onPass": {
+              "tr": ["Çok pahalı, diğer yıldızları bekleyeyim."],
+              "en": ["Too rich for me—saving for other stars."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/smoked-beef-brisket.webp"
+        },
+        {
+          "id": "pizza-craft-parma-prosciutto",
+          "slug": "parma-prosciutto",
+          "name": {
+            "tr": "Parma Prosciuttosu",
+            "en": "Prosciutto di Parma"
+          },
+          "desc": {
+            "tr": "Fırından çıktıktan sonra serilen ipek inceliğinde İtalyan Prosciutto di Parma rozetleri.",
+            "en": "Translucent rose-pink Prosciutto di Parma rosettes draped to finish fresh from the oven."
+          },
+          "base_value": 82,
+          "slot_key": "topping_center",
+          "scene_x": 37.0,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 26,
+          "synergy_tags": ["italian", "luxury", "artisan", "meat"],
+          "anti_synergy_tags": ["chaos", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["İtalyan şeflerin kalbini çaldım!"],
+              "en": ["Just stole every Italian judge's heart!"]
+            },
+            "onOverpay": {
+              "tr": ["İncecik dilimlere kalın bir çek yazdım."],
+              "en": ["Wrote a thick check for paper-thin slices."]
+            },
+            "onPass": {
+              "tr": ["Şarküteri bütçem tükendi."],
+              "en": ["Deli budget is tapped out."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/parma-prosciutto.webp"
+        },
+        {
+          "id": "pizza-craft-flaked-tuna-chunks",
+          "slug": "flaked-tuna-chunks",
+          "name": {
+            "tr": "Ton Balığı Parçaları",
+            "en": "Flaked Tuna Chunks"
+          },
+          "desc": {
+            "tr": "Zeytinyağlı iri ton balığı parçaları ve yanında taze limon dilimi.",
+            "en": "Olive-oil packed flaked pink tuna chunks served with a bright lemon wedge."
+          },
+          "base_value": 48,
+          "slot_key": "topping_center",
+          "scene_x": 48.5,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 27,
+          "synergy_tags": ["seafood", "fresh"],
+          "anti_synergy_tags": ["meat", "chicken", "sweet"],
+          "trap_score": 12,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Deniz mahsullü hat kuruyorum!"],
+              "en": ["Building a proper seafood lane!"]
+            },
+            "onOverpay": {
+              "tr": ["Ton balığı etlerin yanına düşmese bari."],
+              "en": ["Hope this tuna stays far away from meat."]
+            },
+            "onPass": {
+              "tr": ["Pizzada konserve balık havası istemem."],
+              "en": ["Don't want canned-fish vibes on my pie."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/flaked-tuna-chunks.webp"
+        },
+        {
+          "id": "pizza-craft-grilled-tiger-prawns",
+          "slug": "grilled-tiger-prawns",
+          "name": {
+            "tr": "Izgara Kaplan Karidesi",
+            "en": "Grilled Tiger Prawns"
+          },
+          "desc": {
+            "tr": "Sarımsaklı otlu tereyağında mühürlenmiş dolgun kaplan karidesleri.",
+            "en": "Plump char-grilled coral tiger prawns glazed in garlic herb butter."
+          },
+          "base_value": 80,
+          "slot_key": "topping_center",
+          "scene_x": 60.0,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 28,
+          "synergy_tags": ["seafood", "luxury", "fresh"],
+          "anti_synergy_tags": ["meat", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Denizlerin lüks yıldızı tabağıma kondu!"],
+              "en": ["Ocean royalty just landed on my peel!"]
+            },
+            "onOverpay": {
+              "tr": ["Karideslerin kuyruğu bile pahalıya geldi."],
+              "en": ["Even the prawn tails cost a small fortune."]
+            },
+            "onPass": {
+              "tr": ["Deniz ürünü temasına gitmiyorum."],
+              "en": ["Not going down the seafood route."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/grilled-tiger-prawns.webp"
+        },
+        {
+          "id": "pizza-craft-sliced-button-mushrooms",
+          "slug": "sliced-button-mushrooms",
+          "name": {
+            "tr": "Dilimlenmiş Kültür Mantarı",
+            "en": "Sliced Button Mushrooms"
+          },
+          "desc": {
+            "tr": "Topraksı aromalı, ince dilimlenmiş taze beyaz ve kestane kültür mantarları.",
+            "en": "Cleanly sliced fresh cremini and white button mushrooms full of earthy flavor."
+          },
+          "base_value": 50,
+          "slot_key": "topping_rim",
+          "scene_x": 71.5,
+          "scene_y": 14.0,
+          "scene_w": 18.0,
+          "z_index": 32,
+          "synergy_tags": ["classic", "truffle", "fresh"],
+          "anti_synergy_tags": ["sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Trüf sosuna harika eşlikçi buldum!"],
+              "en": ["Found the ideal wingman for truffle cream!"]
+            },
+            "onOverpay": {
+              "tr": ["Mantara bu kadar para vermek komik ama gerekli."],
+              "en": ["Funny price for mushrooms, still essential."]
+            },
+            "onPass": {
+              "tr": ["Mantar sevmeyen jüri olabilir, pas."],
+              "en": ["In case the judge hates mushrooms—pass."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/sliced-button-mushrooms.webp"
+        },
+        {
+          "id": "pizza-craft-green-bell-pepper-rings",
+          "slug": "green-bell-pepper-rings",
+          "name": {
+            "tr": "Yeşil Biber Halkaları",
+            "en": "Green Bell Pepper Rings"
+          },
+          "desc": {
+            "tr": "Fırında hafif diriliğini koruyan çıtır ve ferah yeşil dolmalık biber halkaları.",
+            "en": "Crisp bright-green bell pepper rings adding fresh snap and classic pizzeria color."
+          },
+          "base_value": 42,
+          "slot_key": "topping_rim",
+          "scene_x": 14.0,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 33,
+          "synergy_tags": ["fresh", "comfort", "turkish"],
+          "anti_synergy_tags": ["luxury", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Klasik sebze dengesi tamam!"],
+              "en": ["Classic crunchy veggie balance locked in!"]
+            },
+            "onOverpay": {
+              "tr": ["Birkaç biber halkasına açık artırma kazandım."],
+              "en": ["Won an auction for bell pepper rings."]
+            },
+            "onPass": {
+              "tr": ["Daha iddialı sebzeler arıyorum."],
+              "en": ["Looking for fancier greens."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/green-bell-pepper-rings.webp"
+        },
+        {
+          "id": "pizza-craft-golden-sweet-corn",
+          "slug": "golden-sweet-corn",
+          "name": {
+            "tr": "Tatlı Mısır Taneleri",
+            "en": "Golden Sweet Corn"
+          },
+          "desc": {
+            "tr": "Parlak altın sarısı tatlı mısır taneleri — Türkiye'de sevilir ama İtalya'da kavga çıkarır.",
+            "en": "Bright golden sweet corn kernels—beloved pizzeria staple in Turkey, controversial in Naples."
+          },
+          "base_value": 40,
+          "slot_key": "topping_rim",
+          "scene_x": 25.5,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 34,
+          "synergy_tags": ["comfort", "turkish", "chicken"],
+          "anti_synergy_tags": ["italian", "luxury"],
+          "trap_score": 10,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Mısırsız karışık pizza mı olurmuş!"],
+              "en": ["Mixed pizza needs golden corn!"]
+            },
+            "onOverpay": {
+              "tr": ["İtalyan jüri gelirse savunmasını yaparım."],
+              "en": ["I'll defend corn to any Italian food snob."]
+            },
+            "onPass": {
+              "tr": ["Mısır benim gurme çizgimi bozar."],
+              "en": ["Corn clashes with my gourmet line."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/golden-sweet-corn.webp"
+        },
+        {
+          "id": "pizza-craft-black-olives-bowl",
+          "slug": "black-olives-bowl",
+          "name": {
+            "tr": "Siyah Zeytin Dilimleri",
+            "en": "Sliced Black Olives"
+          },
+          "desc": {
+            "tr": "Tuzlu ve yoğun aromalı dilimlenmiş parlak siyah Kalamata zeytinleri.",
+            "en": "Glossy sliced dark Kalamata and black olives bringing briny Mediterranean punch."
+          },
+          "base_value": 48,
+          "slot_key": "topping_rim",
+          "scene_x": 37.0,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 34,
+          "synergy_tags": ["classic", "fresh", "italian"],
+          "anti_synergy_tags": ["sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Akdeniz tuzluluğu yerini aldı!"],
+              "en": ["Mediterranean briny punch is in place!"]
+            },
+            "onOverpay": {
+              "tr": ["Zeytin tabağına biraz fazla kaptırdım."],
+              "en": ["Got carried away over a bowl of olives."]
+            },
+            "onPass": {
+              "tr": ["Zeytinsiz de idare ederim."],
+              "en": ["I'll manage without olives."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/black-olives-bowl.webp"
+        },
+        {
+          "id": "pizza-craft-roasted-red-peppers",
+          "slug": "roasted-red-peppers",
+          "name": {
+            "tr": "Közlenmiş Kırmızı Biber",
+            "en": "Roasted Red Peppers"
+          },
+          "desc": {
+            "tr": "Ateşte közlenip soyulmuş, tatlı ve isli kırmızı kapya biber şeritleri.",
+            "en": "Fire-roasted crimson bell pepper strips with authentic smoky char blisters."
+          },
+          "base_value": 54,
+          "slot_key": "topping_rim",
+          "scene_x": 48.5,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 34,
+          "synergy_tags": ["smoky", "fresh", "artisan"],
+          "anti_synergy_tags": ["sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Köz tadı taş fırınla bütünleşecek!"],
+              "en": ["Roasted char melts right into stone-oven flavor!"]
+            },
+            "onOverpay": {
+              "tr": ["Közlenmiş bibere güzel bütçe ayırdım."],
+              "en": ["Splurged a bit on roasted peppers."]
+            },
+            "onPass": {
+              "tr": ["İhtiyacım yok, pas."],
+              "en": ["Don't need it, pass."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/roasted-red-peppers.webp"
+        },
+        {
+          "id": "pizza-craft-vine-cherry-tomatoes",
+          "slug": "vine-cherry-tomatoes",
+          "name": {
+            "tr": "Dalında Çeri Domates",
+            "en": "Vine Cherry Tomatoes"
+          },
+          "desc": {
+            "tr": "Fırında patlayıp karamelize olan dalında taze yakut kırmızısı çeri domatesler.",
+            "en": "Ruby-red cherry tomatoes still on the green vine, ready to blister and burst."
+          },
+          "base_value": 56,
+          "slot_key": "topping_rim",
+          "scene_x": 60.0,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 34,
+          "synergy_tags": ["classic", "fresh", "italian", "tomato"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Tazelik ve renk patlaması geldi!"],
+              "en": ["Freshness and ruby color burst secured!"]
+            },
+            "onOverpay": {
+              "tr": ["Dalına ayrı para ödedik herhalde."],
+              "en": ["Probably paid extra just for the green vine."]
+            },
+            "onPass": {
+              "tr": ["Domates sosum zaten yeterli."],
+              "en": ["My tomato base is already enough."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/vine-cherry-tomatoes.webp"
+        },
+        {
+          "id": "pizza-craft-pickled-jalapeno-slices",
+          "slug": "pickled-jalapeno-slices",
+          "name": {
+            "tr": "Turşu Jalapeño Dilimleri",
+            "en": "Pickled Jalapeño Slices"
+          },
+          "desc": {
+            "tr": "Ekşi ve keskin acılı zeytin yeşili turşu jalapeño biber halkaları.",
+            "en": "Tangy, fiery olive-green pickled jalapeño pepper rings packing sharp heat."
+          },
+          "base_value": 52,
+          "slot_key": "topping_rim",
+          "scene_x": 71.5,
+          "scene_y": 30.0,
+          "scene_w": 18.0,
+          "z_index": 34,
+          "synergy_tags": ["spicy", "fresh", "chicken"],
+          "anti_synergy_tags": ["sweet"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Acı eşiği yüksek olan kazansın!"],
+              "en": ["May the highest spice tolerance win!"]
+            },
+            "onOverpay": {
+              "tr": ["Ağzımız yanacak ama skor yüksek olacak."],
+              "en": ["Mouths will burn, scores will soar."]
+            },
+            "onPass": {
+              "tr": ["Acı biber riskine girmiyorum."],
+              "en": ["Skipping the spicy pepper risk."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/pickled-jalapeno-slices.webp"
+        },
+        {
+          "id": "pizza-craft-marinated-artichoke-hearts",
+          "slug": "marinated-artichoke-hearts",
+          "name": {
+            "tr": "Marine Enginar Kalbi",
+            "en": "Marinated Artichoke Hearts"
+          },
+          "desc": {
+            "tr": "Otlu zeytinyağında marine edilmiş yumuşacık İtalyan enginar kalpleri.",
+            "en": "Tender quartered artichoke hearts marinated in herb-infused extra-virgin olive oil."
+          },
+          "base_value": 66,
+          "slot_key": "topping_rim",
+          "scene_x": 14.0,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 34,
+          "synergy_tags": ["italian", "artisan", "fresh"],
+          "anti_synergy_tags": ["chaos", "comfort"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Quattro Stagioni havası yakaladım!"],
+              "en": ["Nailed that classic Quattro Stagioni elegance!"]
+            },
+            "onOverpay": {
+              "tr": ["Enginar kalbine kalbimi ve paramı bıraktım."],
+              "en": ["Left both my heart and coins for artichokes."]
+            },
+            "onPass": {
+              "tr": ["Enginar biraz niş kalıyor."],
+              "en": ["Artichokes feel a bit too niche."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/marinated-artichoke-hearts.webp"
+        },
+        {
+          "id": "pizza-craft-fresh-basil-bunch",
+          "slug": "fresh-basil-bunch",
+          "name": {
+            "tr": "Taze Fesleğen Demeti",
+            "en": "Fresh Basil Bunch"
+          },
+          "desc": {
+            "tr": "Fırından çıkan sıcak pizzanın üzerine yaprak yaprak koparılan mis kokulu İtalyan fesleğeni.",
+            "en": "Lush aromatic bouquet of sweet Italian basil leaves for the final post-oven finish."
+          },
+          "base_value": 58,
+          "slot_key": "garnish_top",
+          "scene_x": 25.5,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 35,
+          "synergy_tags": ["classic", "fresh", "italian", "herbal"],
+          "anti_synergy_tags": ["chaos", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Son dokunuşun tacı artık bende!"],
+              "en": ["The finishing crown of fresh basil is mine!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir demet yeşilliğe küçük bir servet verdim."],
+              "en": ["Paid a small fortune for a handful of leaves."]
+            },
+            "onPass": {
+              "tr": ["Süslemeye bütçe ayırmıyorum."],
+              "en": ["Not spending budget on garnish."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/fresh-basil-bunch.webp"
+        },
+        {
+          "id": "pizza-craft-perigord-black-truffle",
+          "slug": "perigord-black-truffle",
+          "name": {
+            "tr": "Siyah Périgord Trüfü",
+            "en": "Périgord Black Truffle"
+          },
+          "desc": {
+            "tr": "Kâğıt inceliğinde dilimlenen, dünyaca ünlü nadir siyah Périgord trüf mantarı.",
+            "en": "Rare diamond-textured Périgord black truffle with paper-thin marbled shavings."
+          },
+          "base_value": 92,
+          "slot_key": "garnish_top",
+          "scene_x": 37.0,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 36,
+          "synergy_tags": ["truffle", "luxury", "artisan"],
+          "anti_synergy_tags": ["chaos", "sweet"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Masadaki en lüks mücevheri kaptım!"],
+              "en": ["Snagged the rarest jewel on the auction block!"]
+            },
+            "onOverpay": {
+              "tr": ["Bütçemin yarısı bir mantara gitti ama şanımız yürüsün!"],
+              "en": ["Half my budget for one fungus—worth the flex!"]
+            },
+            "onPass": {
+              "tr": ["O fiyata bütün restoranı alırım, pas."],
+              "en": ["At that price I'd buy the whole pizzeria, pass."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/perigord-black-truffle.webp"
+        },
+        {
+          "id": "pizza-craft-osetra-caviar-tin",
+          "slug": "osetra-caviar-tin",
+          "name": {
+            "tr": "Osetra Havyar Kutusu",
+            "en": "Osetra Caviar Tin"
+          },
+          "desc": {
+            "tr": "Sedef kaşığıyla servis edilen siyah-kehribar incili lüks Osetra havyarı.",
+            "en": "Open caviar tin brimming with glossy dark Osetra pearls and a mother-of-pearl spoon."
+          },
+          "base_value": 94,
+          "slot_key": "garnish_top",
+          "scene_x": 48.5,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 37,
+          "synergy_tags": ["luxury", "seafood"],
+          "anti_synergy_tags": ["comfort", "chaos", "sweet"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Milyarder pizzası resmen kuruldu!"],
+              "en": ["Billionaire pizza status officially unlocked!"]
+            },
+            "onOverpay": {
+              "tr": ["Havyar koyunca pizzaya sigorta yaptırmak lazım."],
+              "en": ["Adding caviar requires pizza insurance."]
+            },
+            "onPass": {
+              "tr": ["Bu kadar lüks bana bile fazla."],
+              "en": ["Even I draw the line at caviar prices."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/osetra-caviar-tin.webp"
+        },
+        {
+          "id": "pizza-craft-edible-gold-leaf-sheets",
+          "slug": "edible-gold-leaf-sheets",
+          "name": {
+            "tr": "Yenilebilir 24 Ayar Altın Yaprak",
+            "en": "Edible 24K Gold Leaf"
+          },
+          "desc": {
+            "tr": "Pirinç cımbızla yerleştirilen gösterişli 24 ayar yenilebilir altın varak yaprakları.",
+            "en": "Shimmering 24-karat edible gold leaf sheets with brass tweezers for pure spectacle."
+          },
+          "base_value": 88,
+          "slot_key": "garnish_top",
+          "scene_x": 60.0,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 38,
+          "synergy_tags": ["luxury"],
+          "anti_synergy_tags": ["comfort", "classic"],
+          "trap_score": 15,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Altın kaplama şov başlasın!"],
+              "en": ["Let the 24-karat gold flex begin!"]
+            },
+            "onOverpay": {
+              "tr": ["Tadı yok ama jüri kör olacak parlaklıktan!"],
+              "en": ["Tasteless, sure—but the shine blinds the competition!"]
+            },
+            "onPass": {
+              "tr": ["Yenilebilir altına para yakmam."],
+              "en": ["Won't burn cash on flavorless gold."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/edible-gold-leaf-sheets.webp"
+        },
+        {
+          "id": "pizza-craft-giant-pineapple-rings",
+          "slug": "giant-pineapple-rings",
+          "name": {
+            "tr": "Dev Ananas Halkaları",
+            "en": "Giant Pineapple Rings"
+          },
+          "desc": {
+            "tr": "İtalyan şeflerin en büyük kâbusu: konserveden çıkmış sulu ve dev tatlı ananas halkaları.",
+            "en": "Every Italian chef's worst nightmare: oversized, aggressively juicy canned pineapple rings."
+          },
+          "base_value": 24,
+          "slot_key": "topping_center",
+          "scene_x": 71.5,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 28,
+          "synergy_tags": ["sweet", "chaos"],
+          "anti_synergy_tags": ["italian", "classic", "luxury"],
+          "trap_score": 72,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Gelenekleri yıkmaya geldim, ananas zamanı!"],
+              "en": ["Here to break every rule—pineapple time!"]
+            },
+            "onOverpay": {
+              "tr": ["Şaka olsun diye aldım, cüzdana şaka yaptı."],
+              "en": ["Bought it for the meme, joked on my wallet."]
+            },
+            "onPass": {
+              "tr": ["Pizzaya ananas koyanı kapıdan almazlar!"],
+              "en": ["Pineapple on pizza gets you banned at the door!"]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/giant-pineapple-rings.webp"
+        },
+        {
+          "id": "pizza-craft-gummy-bear-pile",
+          "slug": "gummy-bear-pile",
+          "name": {
+            "tr": "Jelibon Ayıcık Yığını",
+            "en": "Gummy Bear Pile"
+          },
+          "desc": {
+            "tr": "Taş fırında eriyip şeker tuğlasına dönüşmeye hazır renkli jelibon ayıcık yığını.",
+            "en": "A chaotic rainbow pile of gummy bears ready to melt into radioactive sugar lava."
+          },
+          "base_value": 14,
+          "slot_key": "garnish_top",
+          "scene_x": 14.0,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 39,
+          "synergy_tags": ["sweet", "chaos"],
+          "anti_synergy_tags": ["italian", "meat", "cheese", "seafood"],
+          "trap_score": 92,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Tatlı krizine kaotik çözüm!"],
+              "en": ["Chaotic sugar rush incoming!"]
+            },
+            "onOverpay": {
+              "tr": ["Bunu fırına atarsak tepsi yanar..."],
+              "en": ["If this hits the oven, the peel melts..."]
+            },
+            "onPass": {
+              "tr": ["Kesinlikle tuzak, uzak duruyorum!"],
+              "en": ["Pure trap—staying miles away!"]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/gummy-bear-pile.webp"
+        },
+        {
+          "id": "pizza-craft-chocolate-hazelnut-spread",
+          "slug": "chocolate-hazelnut-spread",
+          "name": {
+            "tr": "Çikolatalı Fındık Kreması Kavanozu",
+            "en": "Chocolate Hazelnut Spread Jar"
+          },
+          "desc": {
+            "tr": "Tuzlu peynir ve etlerin üstüne sürülünce felaket çıkaran yoğun çikolatalı fındık kreması.",
+            "en": "Thick glossy chocolate-hazelnut spread—heaven on crepes, culinary felony over salami."
+          },
+          "base_value": 22,
+          "slot_key": "sauce_base",
+          "scene_x": 25.5,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 7,
+          "synergy_tags": ["sweet", "chaos"],
+          "anti_synergy_tags": ["tomato", "meat", "seafood", "spicy"],
+          "trap_score": 78,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Tatlı pizza deneyine hazırım!"],
+              "en": ["Ready to run a dessert-pizza experiment!"]
+            },
+            "onOverpay": {
+              "tr": ["Domates sosuyla birleşirse büyük pişmanlık."],
+              "en": ["If this touches tomato sauce, total regret."]
+            },
+            "onPass": {
+              "tr": ["Tatlı tuzağına düşmem."],
+              "en": ["Not falling into the dessert trap."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/chocolate-hazelnut-spread.webp"
+        },
+        {
+          "id": "pizza-craft-whole-raw-garlic-bulb",
+          "slug": "whole-raw-garlic-bulb",
+          "name": {
+            "tr": "Bütün Çiğ Sarımsak Başı",
+            "en": "Whole Raw Garlic Bulb"
+          },
+          "desc": {
+            "tr": "Soyulmamış kabuklarıyla bütün halde duran devasa çiğ sarımsak başı. Isıranın nefesi bir hafta gitmez.",
+            "en": "An entire unpeeled raw garlic bulb tossed straight onto the pie. Zero mercy for vampires or dates."
+          },
+          "base_value": 20,
+          "slot_key": "topping_center",
+          "scene_x": 37.0,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 28,
+          "synergy_tags": ["chaos", "spicy"],
+          "anti_synergy_tags": ["sweet", "luxury"],
+          "trap_score": 75,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Vampirlere karşı tam koruma!"],
+              "en": ["Full protection against vampires secured!"]
+            },
+            "onOverpay": {
+              "tr": ["Soymadan mı koyacağız cidden?"],
+              "en": ["Are we seriously baking it unpeeled?"]
+            },
+            "onPass": {
+              "tr": ["Bütün sarımsak fazla vahşi."],
+              "en": ["A whole raw bulb is way too feral."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/whole-raw-garlic-bulb.webp"
+        },
+        {
+          "id": "pizza-craft-anchovy-mountain",
+          "slug": "anchovy-mountain",
+          "name": {
+            "tr": "Ançüez Yığını",
+            "en": "Mountain of Anchovies"
+          },
+          "desc": {
+            "tr": "Tuz oranı okyanusla yarışan, aşırı yağlı gümüşi ançüez filetosu dağı.",
+            "en": "An unhinged mountain of intensely salty, oily silver-brown cured anchovy fillets."
+          },
+          "base_value": 26,
+          "slot_key": "topping_center",
+          "scene_x": 48.5,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 28,
+          "synergy_tags": ["seafood", "chaos"],
+          "anti_synergy_tags": ["sweet", "chicken", "comfort"],
+          "trap_score": 68,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Tuz bombası masayı sarsacak!"],
+              "en": ["Salt bomb about to shake the room!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir dilimde üç litre su içirtir bu."],
+              "en": ["One slice requires three liters of water."]
+            },
+            "onPass": {
+              "tr": ["Bu kadar ançüez yenmez, pas."],
+              "en": ["Inedible salt pile, pass."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/anchovy-mountain.webp"
+        },
+        {
+          "id": "pizza-craft-ketchup-mayo-bottles",
+          "slug": "ketchup-mayo-bottles",
+          "name": {
+            "tr": "Ketçap ve Mayonez Şişeleri",
+            "en": "Ketchup & Mayo Squeeze Bottles"
+          },
+          "desc": {
+            "tr": "Napoli ustalarını ağlatan klasik ikili: plastik şişede ketçap ve mayonez sıkma seti.",
+            "en": "The duo that makes Neapolitan masters weep: plastic diner squeeze bottles of ketchup and mayo."
+          },
+          "base_value": 18,
+          "slot_key": "sauce_base",
+          "scene_x": 60.0,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 7,
+          "synergy_tags": ["chaos", "comfort"],
+          "anti_synergy_tags": ["italian", "luxury", "artisan"],
+          "trap_score": 82,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Üniversite evi ruhu geri döndü!"],
+              "en": ["Dorm-room pizza energy is back!"]
+            },
+            "onOverpay": {
+              "tr": ["Jüri kesin puan kıracak ama komik."],
+              "en": ["Judge will deduct points, still hilarious."]
+            },
+            "onPass": {
+              "tr": ["Gurme pizzaya ketçap sıkmam!"],
+              "en": ["Never squeezing ketchup onto stone-oven pie!"]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/ketchup-mayo-bottles.webp"
+        },
+        {
+          "id": "pizza-craft-french-fries-mound",
+          "slug": "french-fries-mound",
+          "name": {
+            "tr": "Patates Kızartması Yığını",
+            "en": "Mound of French Fries"
+          },
+          "desc": {
+            "tr": "Karton kutusundan taşan, pizzanın üstünü komple kapatan çıtır patates kızartması yığını.",
+            "en": "An overflowing carton of crispy salted french fries ready to bury your crust in carbs."
+          },
+          "base_value": 25,
+          "slot_key": "topping_rim",
+          "scene_x": 71.5,
+          "scene_y": 62.0,
+          "scene_w": 18.0,
+          "z_index": 34,
+          "synergy_tags": ["chaos", "comfort"],
+          "anti_synergy_tags": ["italian", "luxury", "seafood"],
+          "trap_score": 70,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Karbonhidrat üstüne karbonhidrat!"],
+              "en": ["Carbs stacked on top of carbs!"]
+            },
+            "onOverpay": {
+              "tr": ["İtalyan çocuklar bayılır, jüri ne der bilmem."],
+              "en": ["Kids love it; the judge might riot."]
+            },
+            "onPass": {
+              "tr": ["Hamurun üstüne patates koymayayım."],
+              "en": ["No fries on my dough, pass."]
+            }
+          },
+          "r2_key": "themes/pizza-craft/items/french-fries-mound.webp"
+        }
+      ]
     }
   ]
 }

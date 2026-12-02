@@ -12,7 +12,7 @@ Follow all 6 stages strictly whenever creating a new `overbid` auction theme or 
 > - If `uv` is not on default `PATH`, invoke `& "$env:USERPROFILE\.local\bin\uv.exe" --directory tools/pipeline run ...` or call `tools/pipeline/.venv/Scripts/overbid-pipeline.exe` / `tools/pipeline/.venv/Scripts/python.exe` directly.
 
 ## Stage 1 — Bilingual Theme Manifest & Item Quality Gate
-1. Author `30–35` distinct items per theme in `tools/pipeline/output/themes.json` (plus `bg_r2_key: themes/<slug>/bg.webp` and item `r2_key: themes/<slug>/items/<item-slug>.webp`).
+1. Author `30–48` distinct items per theme in `tools/pipeline/output/themes.json` (plus `bg_r2_key: themes/<slug>/bg.webp` and item `r2_key: themes/<slug>/items/<item-slug>.webp`).
 2. **Exciting Roster Rule:** Include bold hero centerpieces (`base_value` `70–95`), memorable mid-tier props (`35–69`), and hilarious party-worthy traps (`trap_score >= 65`). Reject boring small filler (loose boots, generic crackers/clocks, plastic gag toys) and forbid duplicate item slugs/names across existing themes.
 3. All text fields (`title`, `desc`, `items[].name`, `items[].desc`, `bot_lines.{onWin,onOverpay,onPass}`) must contain natural `tr` and `en` copy. Note: default gameplay uses `CollectionShowcase`, so `slot_key` / `scene_x` / `scene_y` / `scene_w` / `z_index` only need valid normalized bounds (`>= 1` `scene_w`, `0–100`).
 4. Validate & normalize LF formatting before generating images:
