@@ -1,5 +1,5 @@
 import type { AutoClaimReason } from "@overbid/game-core";
-import { ArrowRight, Gavel, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Gavel, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { soundManager } from "../audio/soundManager.js";
@@ -14,6 +14,8 @@ interface ClosingSequenceOverlayProps {
   sequence: ClosingSequenceState;
   onComplete: () => void;
 }
+
+type SequenceStage = "intro" | "tease" | "reveal" | "closing";
 
 function getReasonText(
   reason: AutoClaimReason,
@@ -57,14 +59,16 @@ export function ClosingSequenceOverlay({
   onComplete,
 }: ClosingSequenceOverlayProps) {
   const locale = useGameStore((s) => s.locale);
+  const finalVerdict = useGameStore((s) => s.finalVerdict);
   const reducedMotion = useReducedMotion();
 
+  const [stage, setStage] = useState<SequenceStage>("intro");
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
   const [revealedCount, setRevealedCount] = useState(() =>
     sequence.kind === "auto_claims" && reducedMotion
       ? sequence.claims.length
       : 0,
   );
-  const [closingBeat, setClosingBeat] = useState(false);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -80,50 +84,93 @@ export function ClosingSequenceOverlay({
     const timers: number[] = [];
 
     if (sequence.kind === "auction_complete") {
-      timers.push(window.setTimeout(onComplete, reducedMotion ? 500 : 900));
+      timers.push(window.setTimeout(onComplete, reducedMotion ? 800 : 2000));
       return () => {
         for (const id of timers) window.clearTimeout(id);
       };
     }
 
     if (reducedMotion || sequence.claims.length === 0) {
+      setStage("reveal");
       setRevealedCount(sequence.claims.length);
-      timers.push(window.setTimeout(onComplete, 1600));
+      timers.push(window.setTimeout(onComplete, 2600));
       return () => {
         for (const id of timers) window.clearTimeout(id);
       };
     }
 
+    setStage("intro");
+    setActiveIndex(-1);
     setRevealedCount(0);
-    setClosingBeat(false);
 
-    const introMs = 650;
-    const perStepMs = Math.min(
-      620,
-      Math.floor(2300 / Math.max(1, sequence.claims.length)),
-    );
-    const tailMs = 450;
+    const introMs = 1850;
+    const teaseMs = 380;
+    const revealMs = 1120;
+    const stepTotalMs = teaseMs + revealMs;
+    const lastItemBonusMs = 350;
+    const tailMs = 1500;
 
     sequence.claims.forEach((_, idx) => {
+      const teaseAt = introMs + idx * stepTotalMs;
+      const revealAt = teaseAt + teaseMs;
+      const isLast = idx === sequence.claims.length - 1;
+
       timers.push(
-        window.setTimeout(
-          () => {
-            setRevealedCount(idx + 1);
-            soundManager.playAutoClaimTick(idx);
-          },
-          introMs + idx * perStepMs,
-        ),
+        window.setTimeout(() => {
+          setActiveIndex(idx);
+          setStage("tease");
+          soundManager.playLotTease();
+        }, teaseAt),
+      );
+
+      timers.push(
+        window.setTimeout(() => {
+          setStage("reveal");
+          setRevealedCount(idx + 1);
+          soundManager.playAutoClaimTick(idx, isLast);
+        }, revealAt),
       );
     });
 
-    const itemsDoneAt = introMs + sequence.claims.length * perStepMs;
-    timers.push(window.setTimeout(() => setClosingBeat(true), itemsDoneAt));
-    timers.push(window.setTimeout(onComplete, itemsDoneAt + tailMs));
+    const closingAt =
+      introMs + sequence.claims.length * stepTotalMs + lastItemBonusMs;
+    timers.push(window.setTimeout(() => setStage("closing"), closingAt));
+    timers.push(window.setTimeout(onComplete, closingAt + tailMs));
 
     return () => {
       for (const id of timers) window.clearTimeout(id);
     };
   }, [sequence, reducedMotion, onComplete]);
+
+  const verdictReady = Boolean(finalVerdict);
+  const actionButton = (
+    <button
+      type="button"
+      onClick={onComplete}
+      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-[8px] border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+        verdictReady
+          ? "border-accent bg-accent text-accent-fg shadow-xs hover:opacity-92"
+          : "border-hairline bg-subtle text-ink hover:bg-canvas"
+      }`}
+    >
+      {verdictReady && (
+        <span
+          className="h-2 w-2 rounded-full bg-current animate-pulse"
+          aria-hidden="true"
+        />
+      )}
+      <span>
+        {verdictReady
+          ? locale === "tr"
+            ? "Sonuçlar Hazır"
+            : "Verdict Ready"
+          : locale === "tr"
+            ? "Atla"
+            : "Skip"}
+      </span>
+      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+    </button>
+  );
 
   if (sequence.kind === "auction_complete") {
     return (
@@ -133,9 +180,14 @@ export function ClosingSequenceOverlay({
           aria-live="polite"
           className="rounded-[16px] border border-brass/50 bg-surface p-7 sm:p-9 text-center space-y-4 shadow-sm"
         >
-          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-brass/40 bg-brass/12 text-brass">
+          <motion.div
+            initial={reducedMotion ? false : { rotate: -22, scale: 0.9 }}
+            animate={{ rotate: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 280, damping: 18 }}
+            className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-brass/40 bg-brass/12 text-brass"
+          >
             <Gavel className="h-5 w-5" aria-hidden="true" />
-          </div>
+          </motion.div>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink">
             {locale === "tr" ? "Müzayede Tamamlandı" : "Auction Complete"}
           </h2>
@@ -144,16 +196,7 @@ export function ClosingSequenceOverlay({
               ? "Tüm lotlar kapandı. AI Jüri koleksiyonları değerlendiriyor..."
               : "All lots closed. The AI Roast Judge is reviewing collections..."}
           </p>
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={onComplete}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[8px] border border-hairline bg-subtle px-3.5 py-1.5 text-xs font-semibold text-muted hover:text-ink transition-colors cursor-pointer"
-            >
-              <span>{locale === "tr" ? "Atla" : "Skip"}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          </div>
+          <div className="pt-1">{actionButton}</div>
         </section>
       </div>
     );
@@ -161,7 +204,6 @@ export function ClosingSequenceOverlay({
 
   const { badge, headline } = getReasonText(sequence.reason, locale);
   const claims = sequence.claims;
-  const activeIndex = revealedCount > 0 ? revealedCount - 1 : -1;
   const activeClaim = activeIndex >= 0 ? claims[activeIndex] : undefined;
   const revealedClaims = claims.slice(0, revealedCount);
   const spentSoFar = revealedClaims.reduce((sum, c) => sum + c.price, 0);
@@ -171,6 +213,7 @@ export function ClosingSequenceOverlay({
     sequence.startingSlotsUsed + revealedCount,
   );
   const unitPrice = claims[0]?.price ?? 1;
+  const isFinalItem = activeIndex === claims.length - 1;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
@@ -199,15 +242,15 @@ export function ClosingSequenceOverlay({
                   <strong className="font-semibold text-ink">
                     {sequence.winnerNickname}
                   </strong>{" "}
-                  koleksiyonuna dağıtılıyor.
+                  koleksiyonuna açılıyor.
                 </>
               ) : (
                 <>
-                  Awarding the remaining{" "}
+                  Unveiling the remaining{" "}
                   <strong className="font-semibold text-ink">
                     {claims.length} item{claims.length > 1 ? "s" : ""}
                   </strong>{" "}
-                  at base price (${unitPrice}) to{" "}
+                  at base price (${unitPrice}) for{" "}
                   <strong className="font-semibold text-ink">
                     {sequence.winnerNickname}
                   </strong>
@@ -217,14 +260,7 @@ export function ClosingSequenceOverlay({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onComplete}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[8px] border border-hairline bg-subtle px-3.5 py-1.5 text-xs font-semibold text-ink hover:bg-canvas transition-colors cursor-pointer shrink-0"
-          >
-            <span>{locale === "tr" ? "Atla" : "Skip"}</span>
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+          {actionButton}
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-hairline bg-canvas px-4 py-3 text-xs">
@@ -243,48 +279,116 @@ export function ClosingSequenceOverlay({
         </div>
 
         {!reducedMotion ? (
-          <div className="min-h-[210px] rounded-[12px] border border-hairline bg-niche p-4 sm:p-5 flex items-center justify-center">
+          <div className="min-h-[236px] rounded-[12px] border border-hairline bg-niche p-4 sm:p-6 flex items-center justify-center">
             <AnimatePresence mode="wait">
-              {activeClaim ? (
+              {stage === "intro" && (
                 <motion.div
-                  key={`${activeClaim.item.id}-${activeClaim.roundIndex}`}
-                  initial={{ opacity: 0, scale: 0.9, y: 10 }}
+                  key="stage-intro"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25 }}
+                  className="text-center space-y-2.5"
+                >
+                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-brass/35 bg-brass/10 text-brass">
+                    <Gavel className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <p className="font-display text-xl font-bold text-ink">
+                    {locale === "tr"
+                      ? "Son Çekiç Vuruyor..."
+                      : "Final Gavel Incoming..."}
+                  </p>
+                  <p className="font-mono text-xs text-muted tabular-nums">
+                    {locale === "tr"
+                      ? `${claims.length} lot sırayla açılacak`
+                      : `${claims.length} lot${claims.length > 1 ? "s" : ""} queued`}
+                  </p>
+                </motion.div>
+              )}
+
+              {stage === "tease" && activeClaim && (
+                <motion.div
+                  key={`stage-tease-${activeClaim.roundIndex}`}
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.03 }}
+                  transition={{ duration: 0.16 }}
+                  className="w-full max-w-xs rounded-[12px] border border-brass/40 bg-surface/85 px-6 py-8 text-center space-y-3 shadow-xs"
+                >
+                  <span className="inline-flex items-center rounded-full border border-brass/35 bg-brass/10 px-2.5 py-0.5 font-mono text-[11px] font-bold text-brass tabular-nums">
+                    Lot #{activeClaim.roundIndex + 1}
+                  </span>
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-subtle text-brass">
+                    <Sparkles
+                      className="h-5 w-5 animate-pulse"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <p className="text-xs font-medium text-muted">
+                    {locale === "tr"
+                      ? "Sıradaki lot açılıyor..."
+                      : "Unveiling next lot..."}
+                  </p>
+                </motion.div>
+              )}
+
+              {stage === "reveal" && activeClaim && (
+                <motion.div
+                  key={`stage-reveal-${activeClaim.item.id}-${activeClaim.roundIndex}`}
+                  initial={{ opacity: 0, scale: 0.88, y: 12 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.96, y: -6 }}
-                  transition={{ duration: 0.22 }}
-                  className="flex flex-col items-center text-center gap-2.5"
+                  transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                  className="flex flex-col items-center text-center gap-3"
                 >
+                  <span
+                    className={`inline-flex items-center rounded-full border px-3 py-0.5 font-mono text-[11px] font-bold tabular-nums ${
+                      isFinalItem
+                        ? "border-accent/50 bg-accent text-accent-fg"
+                        : "border-brass/45 bg-brass/15 text-brass"
+                    }`}
+                  >
+                    {locale === "tr" ? "ALINDI" : "CLAIMED"} · $
+                    {activeClaim.price}
+                  </span>
                   <img
                     src={`${ASSETS_BASE}/${activeClaim.item.r2Key}`}
                     alt={activeClaim.item.name[locale]}
                     className="h-28 sm:h-32 w-auto object-contain niche-cutout"
                   />
                   <div className="space-y-0.5">
-                    <div className="font-display text-lg font-bold text-ink">
+                    <div className="font-display text-lg sm:text-xl font-bold text-ink">
                       {activeClaim.item.name[locale]}
                     </div>
-                    <div className="font-mono text-xs font-bold text-positive tabular-nums">
-                      +${activeClaim.price} · {locale === "tr" ? "Lot" : "Lot"}{" "}
-                      #{activeClaim.roundIndex + 1}
+                    <div className="font-mono text-xs text-muted tabular-nums">
+                      Lot #{activeClaim.roundIndex + 1} · {revealedCount}/
+                      {claims.length}
                     </div>
                   </div>
                 </motion.div>
-              ) : (
+              )}
+
+              {stage === "closing" && (
                 <motion.div
-                  key="intro-beat"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
+                  key="stage-closing"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="text-center space-y-2"
+                  transition={{ duration: 0.25 }}
+                  className="text-center space-y-2.5"
                 >
-                  <Gavel
-                    className="mx-auto h-8 w-8 text-brass"
-                    aria-hidden="true"
-                  />
-                  <p className="text-sm font-medium text-muted">
+                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-positive/35 bg-positive/12 text-positive">
+                    <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <p className="font-display text-xl font-bold text-ink">
                     {locale === "tr"
-                      ? "Son çekiç vuruyor..."
-                      : "Final gavel incoming..."}
+                      ? "Koleksiyonlar Tamamlandı"
+                      : "Collections Complete"}
+                  </p>
+                  <p className="text-xs font-medium text-muted">
+                    {locale === "tr"
+                      ? "Tüm eşyalar dağıtıldı — AI Jüri sahneye çıkıyor..."
+                      : "All items awarded — AI Roast Judge is taking the stage..."}
                   </p>
                 </motion.div>
               )}
@@ -339,14 +443,6 @@ export function ClosingSequenceOverlay({
                 </span>
               </div>
             ))}
-          </div>
-        )}
-
-        {closingBeat && (
-          <div className="text-center text-xs font-semibold text-brass">
-            {locale === "tr"
-              ? "Tüm eşyalar dağıtıldı — AI Jüri sahneye çıkıyor..."
-              : "All items awarded — AI Roast Judge is taking the stage..."}
           </div>
         )}
       </section>
