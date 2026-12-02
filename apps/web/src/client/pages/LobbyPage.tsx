@@ -3,7 +3,6 @@ import {
   BUDGET_OPTIONS,
   type BudgetOption,
   normalizeAiSceneSettings,
-  type SceneRenderPolicyMode,
   TURN_DURATION_OPTIONS,
   type TurnDurationOption,
 } from "@overbid/game-core";
@@ -350,8 +349,8 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
                         </div>
                         <p className="text-[11px] text-muted">
                           {locale === "tr"
-                            ? "Maç sonunda kazanılan eşyaları odaya yerleştirir."
-                            : "Composites won items into the final room photo."}
+                            ? "Maç sonunda ilk 2 oyuncunun eşyalarını AI ile tek sahnede birleştirir."
+                            : "Composites the top 2 players' won items into an AI scene after judging."}
                         </p>
                       </div>
 
@@ -379,44 +378,6 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
                             : "Off"}
                       </button>
                     </div>
-
-                    {aiScene.enabled && (
-                      <div>
-                        <label htmlFor="lobby-ai-policy" className="sr-only">
-                          {locale === "tr"
-                            ? "AI Render Kapsamı"
-                            : "AI Render Scope"}
-                        </label>
-                        <select
-                          id="lobby-ai-policy"
-                          value={aiScene.policy}
-                          onChange={(e) =>
-                            updateSettings({
-                              aiScene: {
-                                ...aiScene,
-                                policy: e.target.value as SceneRenderPolicyMode,
-                              },
-                            })
-                          }
-                          className="w-full min-h-[38px] rounded-[8px] border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink"
-                        >
-                          <option value="duel_both_else_winner">
-                            {locale === "tr"
-                              ? "2 kişide ikisi, 3+ kişide sadece kazanan"
-                              : "Both players in 2P duel, winner only in 3+"}
-                          </option>
-                          <option value="winner_only">
-                            {locale === "tr" ? "Sadece Kazanan" : "Winner only"}
-                          </option>
-                          <option value="top_k">
-                            {locale === "tr" ? "İlk K Oyuncu" : "Top K players"}
-                          </option>
-                          <option value="all">
-                            {locale === "tr" ? "Tüm Oyuncular" : "All players"}
-                          </option>
-                        </select>
-                      </div>
-                    )}
                   </div>
                 </div>
               )}

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   C2SMessageSchema,
   CreateRoomSchema,
+  DEFAULT_AI_SCENE_SETTINGS,
   JudgeVerdictSchema,
   QuickMatchJoinSchema,
   resolveSceneRenderTargets,
@@ -244,5 +245,50 @@ describe("resolveSceneRenderTargets", () => {
         maxRenders: 1,
       }).map((p) => p.id),
     ).toEqual(["u-1"]);
+  });
+
+  it("defaults AI scene policy to top_k (first 2 players across 2P and 3+ matches)", () => {
+    expect(DEFAULT_AI_SCENE_SETTINGS).toEqual({
+      enabled: false,
+      policy: "top_k",
+      topK: 2,
+    });
+
+    const players4 = [
+      stubPlayer("u-0", 2),
+      stubPlayer("u-1", 3),
+      stubPlayer("u-2", 1),
+      stubPlayer("u-3", 0),
+    ];
+    const map4 = { p1: "u-2", p2: "u-0", p3: "u-1", p4: "u-3" };
+    const rank4 = [
+      { slot_id: "p1", rank: 1 },
+      { slot_id: "p2", rank: 2 },
+      { slot_id: "p3", rank: 3 },
+      { slot_id: "p4", rank: 4 },
+    ];
+
+    expect(
+      resolveSceneRenderTargets({
+        players: players4.slice(0, 2),
+        rankings: [
+          { slot_id: "p2", rank: 1 },
+          { slot_id: "p3", rank: 2 },
+        ],
+        slotMapping: map4,
+        policy: DEFAULT_AI_SCENE_SETTINGS.policy,
+        topK: DEFAULT_AI_SCENE_SETTINGS.topK,
+      }).map((p) => p.id),
+    ).toEqual(["u-0", "u-1"]);
+
+    expect(
+      resolveSceneRenderTargets({
+        players: players4,
+        rankings: rank4,
+        slotMapping: map4,
+        policy: DEFAULT_AI_SCENE_SETTINGS.policy,
+        topK: DEFAULT_AI_SCENE_SETTINGS.topK,
+      }).map((p) => p.id),
+    ).toEqual(["u-2", "u-0"]);
   });
 });

@@ -202,19 +202,6 @@ export function AuctionArena({ roomState, me }: AuctionArenaProps) {
             </p>
           </div>
 
-          {round.item.synergyTags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {round.item.synergyTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-[6px] border border-hairline bg-subtle px-2.5 py-0.5 text-xs font-medium text-muted"
-                >
-                  #{tag}
-                </span>
-              ))}
-            </div>
-          )}
-
           <div className="flex items-center justify-between rounded-[12px] border border-hairline bg-canvas px-4 py-3">
             <div>
               <div className="text-xs font-medium text-muted">

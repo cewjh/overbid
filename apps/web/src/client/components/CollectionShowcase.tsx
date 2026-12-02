@@ -69,13 +69,8 @@ export function CollectionShowcase({
                       <div className="text-[11px] font-semibold text-ink line-clamp-2 leading-tight">
                         {owned.item.name[locale]}
                       </div>
-                      <div className="mt-1 flex items-center justify-center gap-1.5 font-mono text-[11px] font-bold text-positive tabular-nums">
-                        <span>${owned.paidPrice}</span>
-                        {owned.item.synergyTags[0] && (
-                          <span className="text-[10px] font-normal text-muted">
-                            #{owned.item.synergyTags[0]}
-                          </span>
-                        )}
+                      <div className="mt-1 font-mono text-[11px] font-bold text-positive tabular-nums">
+                        ${owned.paidPrice}
                       </div>
                     </div>
                   </motion.div>

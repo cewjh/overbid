@@ -22,7 +22,7 @@ export const SceneRenderPolicyModeSchema = z.enum([
 ]);
 export const AiSceneSettingsSchema = z.object({
   enabled: z.boolean().default(false),
-  policy: SceneRenderPolicyModeSchema.default("duel_both_else_winner"),
+  policy: SceneRenderPolicyModeSchema.default("top_k"),
   topK: z.number().int().min(1).max(6).optional(),
 });
 export const RenderedSceneRecordSchema = z.object({

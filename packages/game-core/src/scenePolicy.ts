@@ -6,17 +6,22 @@ import type {
 
 export const DEFAULT_AI_SCENE_SETTINGS: AiSceneSettings = {
   enabled: false,
-  policy: "duel_both_else_winner",
+  policy: "top_k",
+  topK: 2,
 };
 
 export function normalizeAiSceneSettings(
   input?: Partial<AiSceneSettings> | null,
 ): AiSceneSettings {
   if (!input) return { ...DEFAULT_AI_SCENE_SETTINGS };
+  const policy = input.policy ?? DEFAULT_AI_SCENE_SETTINGS.policy;
+  const resolvedTopK =
+    input.topK ??
+    (policy === "top_k" ? DEFAULT_AI_SCENE_SETTINGS.topK : undefined);
   return {
     enabled: Boolean(input.enabled),
-    policy: input.policy ?? DEFAULT_AI_SCENE_SETTINGS.policy,
-    ...(input.topK !== undefined ? { topK: input.topK } : {}),
+    policy,
+    ...(resolvedTopK !== undefined ? { topK: resolvedTopK } : {}),
   };
 }
 
