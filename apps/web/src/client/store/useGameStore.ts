@@ -22,6 +22,19 @@ const UI_THEME_KEY = "overbid.ui.theme";
 
 export type UiTheme = "gallery" | "salon";
 
+const CLOCK_SAMPLE_WINDOW = 8;
+let clockSamples: number[] = [];
+
+/**
+ * Each sample is `serverNow - clientNow` and is biased low by the one-way
+ * latency, so the largest recent sample is the least-biased estimate.
+ */
+function recordClockSample(serverNowMs: number): number {
+  clockSamples.push(serverNowMs - Date.now());
+  if (clockSamples.length > CLOCK_SAMPLE_WINDOW) clockSamples.shift();
+  return Math.max(...clockSamples);
+}
+
 export type ClosingSequenceState =
   | {
       kind: "auto_claims";
@@ -92,6 +105,8 @@ interface GameStoreState {
   themesLoaded: boolean;
   roomCode: string | null;
   wsConnected: boolean;
+  /** Estimated `serverNow - clientNow` in ms, refreshed on every room_state. */
+  clockOffsetMs: number;
   roomState: RoomStateView | null;
   chatMessages: ChatEntry[];
   tauntEvents: TauntEntry[];
@@ -130,6 +145,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   themesLoaded: false,
   roomCode: null,
   wsConnected: false,
+  clockOffsetMs: 0,
   roomState: null,
   chatMessages: [],
   tauntEvents: [],
@@ -217,6 +233,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       const nick =
         state.nickname.trim() ||
         `Player-${state.playerId.slice(0, 4).toUpperCase()}`;
+      clockSamples = [];
       set({ wsConnected: true, lastError: null });
       const joinMsg: C2SMessage = {
         type: "join",
@@ -273,6 +290,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
           return {
             roomState: msg.state,
+            clockOffsetMs: recordClockSample(msg.state.serverNowMs),
             closingSequence: nextClosing,
             finalVerdict:
               msg.state.verdict ??
@@ -359,6 +377,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       }
     });
 
+    clockSamples = [];
     set({
       socket,
       roomCode,
@@ -395,3 +414,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     socket.send(JSON.stringify(msg));
   },
 }));
+
+// Browsers throttle or kill sockets in background tabs / after sleep. When the
+// user returns (or the network comes back), nudge PartySocket to reconnect
+// right away instead of waiting for its backoff timer.
+if (typeof window !== "undefined") {
+  const nudgeReconnect = () => {
+    if (document.visibilityState === "hidden") return;
+    const socket = useGameStore.getState().socket;
+    if (socket && socket.readyState === WebSocket.CLOSED) {
+      socket.reconnect();
+    }
+  };
+  document.addEventListener("visibilitychange", nudgeReconnect);
+  window.addEventListener("online", nudgeReconnect);
+}

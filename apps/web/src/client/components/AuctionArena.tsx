@@ -6,7 +6,7 @@ import {
   type RoomStateView,
 } from "@overbid/game-core";
 import { CheckCircle2, Clock, Gavel, Hand } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { translate } from "../i18n/index.js";
 import { useGameStore } from "../store/useGameStore.js";
 
@@ -22,24 +22,63 @@ export function AuctionArena({ roomState, me }: AuctionArenaProps) {
   const sendMessage = useGameStore((s) => s.sendMessage);
   const round = roomState.currentRound;
 
-  const [clockOffsetMs] = useState(() => roomState.serverNowMs - Date.now());
-  const [remainingMs, setRemainingMs] = useState(0);
+  const turnEndsAtMs = round?.turnEndsAtMs;
+  const turnDurationMs = roomState.settings.turnDurationSec * 1000;
+  const timerRef = useRef<HTMLDivElement>(null);
+  const timerTextRef = useRef<HTMLSpanElement>(null);
+  const timerBarRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!round) {
-      setRemainingMs(0);
-      return;
-    }
+  // Drive the timer straight from the DOM: no per-frame React renders, and the
+  // effect only restarts when the turn deadline actually changes.
+  useLayoutEffect(() => {
+    if (turnEndsAtMs === undefined) return;
     let rafId = 0;
-    const tick = () => {
-      const serverNow = Date.now() + clockOffsetMs;
-      setRemainingMs(Math.max(0, round.turnEndsAtMs - serverNow));
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [round, clockOffsetMs]);
+    let lastText = "";
+    let lastUrgent: boolean | null = null;
 
+    const paint = (): number => {
+      const serverNow = Date.now() + useGameStore.getState().clockOffsetMs;
+      const remaining = Math.max(0, turnEndsAtMs - serverNow);
+      const ratio = Math.min(1, remaining / turnDurationMs);
+      const urgent = ratio < 0.3;
+      const text = `${(remaining / 1000).toFixed(1)}s`;
+
+      if (timerBarRef.current) {
+        timerBarRef.current.style.transform = `scaleX(${ratio})`;
+        if (urgent !== lastUrgent) {
+          timerBarRef.current.style.backgroundColor = urgent
+            ? "var(--timer-urgent)"
+            : "var(--timer-fill)";
+        }
+      }
+      if (timerTextRef.current && text !== lastText) {
+        timerTextRef.current.textContent = text;
+        lastText = text;
+      }
+      if (timerRef.current && urgent !== lastUrgent) {
+        timerRef.current.dataset.urgent = String(urgent);
+      }
+      lastUrgent = urgent;
+      return remaining;
+    };
+
+    const tick = () => {
+      if (paint() > 0) rafId = requestAnimationFrame(tick);
+    };
+    tick();
+
+    // rAF is paused in background tabs; repaint immediately when we return.
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      cancelAnimationFrame(rafId);
+      tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [turnEndsAtMs, turnDurationMs]);
   const minStep = getMinStepForBudget(roomState.settings.budget);
   const quickIncrements = getQuickIncrements(roomState.settings.budget);
   const isMyTurn = Boolean(round && me?.id === round.activePlayerId);
@@ -118,9 +157,6 @@ export function AuctionArena({ roomState, me }: AuctionArenaProps) {
     );
   }
 
-  const totalDurationMs = roomState.settings.turnDurationSec * 1000;
-  const pct = Math.min(100, Math.max(0, (remainingMs / totalDurationMs) * 100));
-  const urgent = pct < 30;
   const activePlayer = roomState.players.find(
     (p) => p.id === round.activePlayerId,
   );
@@ -159,12 +195,11 @@ export function AuctionArena({ roomState, me }: AuctionArenaProps) {
         </div>
 
         <div
-          className={`inline-flex items-center gap-1.5 font-mono text-sm font-bold tabular-nums ${
-            urgent ? "text-danger" : "text-ink"
-          }`}
+          ref={timerRef}
+          className="inline-flex items-center gap-1.5 font-mono text-sm font-bold tabular-nums text-ink data-[urgent=true]:text-danger"
         >
           <Clock className="h-4 w-4" aria-hidden="true" />
-          <span>{(remainingMs / 1000).toFixed(1)}s</span>
+          <span ref={timerTextRef} />
         </div>
       </div>
 
@@ -173,13 +208,8 @@ export function AuctionArena({ roomState, me }: AuctionArenaProps) {
         style={{ backgroundColor: "var(--timer-track)" }}
       >
         <div
-          className="h-full transition-[width,background-color] duration-75"
-          style={{
-            width: `${pct}%`,
-            backgroundColor: urgent
-              ? "var(--timer-urgent)"
-              : "var(--timer-fill)",
-          }}
+          ref={timerBarRef}
+          className="h-full w-full origin-left will-change-transform"
         />
       </div>
 

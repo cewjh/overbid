@@ -2,6 +2,7 @@ import { Globe, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { MotionConfig } from "motion/react";
 import { useEffect } from "react";
 import { Route, Switch } from "wouter";
+import { ConnectionBanner } from "./components/ConnectionBanner.js";
 import { HomePage } from "./pages/HomePage.js";
 import { LobbyPage } from "./pages/LobbyPage.js";
 import { MatchPage } from "./pages/MatchPage.js";
@@ -115,6 +116,8 @@ export function App() {
             </div>
           </div>
         </header>
+
+        <ConnectionBanner />
 
         <main className="flex-1">
           <Switch>
