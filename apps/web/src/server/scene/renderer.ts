@@ -15,11 +15,13 @@ export interface SceneCompositionItemInput {
 export interface SceneCompositionRequest {
   themeSlug: string;
   themeTitleEn: string;
+  themeDescEn?: string;
   bgR2Key: string;
   baseSceneBytes?: Uint8Array;
   baseSceneMime?: string;
   baseSceneRefBytes?: Uint8Array;
   baseSceneRefMime?: string;
+  directedEditPrompt?: string;
   items: SceneCompositionItemInput[];
   publicAssetsBaseUrl: string;
 }
@@ -56,39 +58,33 @@ export function base64ToBytes(b64: string): Uint8Array {
   return out;
 }
 
-function formatItemDescriptions(items: SceneCompositionItemInput[]): string {
-  return items
-    .map((it) => {
-      const desc = it.descriptionEn?.trim();
-      return desc ? `${it.nameEn} (${desc})` : it.nameEn;
-    })
-    .join("; ");
+export function cleanItemLabel(nameEn: string): string {
+  const original = nameEn.trim();
+  if (!original) return "";
+
+  const cleaned = original
+    .replace(/^(?:mound|pile|stack)\s+of\s+/i, "")
+    .replace(
+      /\b(?:squeeze\s+bottles?|bottles?|tins?|jars?|box(?:es)?|cartons?|bowls?|mortars?|stacks?|piles?|bunch(?:es)?)\b/gi,
+      "",
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return cleaned || original;
 }
 
 export function buildBaseSceneEditPrompt(req: SceneCompositionRequest): string {
-  const itemLines = formatItemDescriptions(req.items);
-
-  if (req.themeSlug === "pizza-craft") {
-    if (req.items.length === 0) {
-      return "Edit image 0, keeping the exact stone oven kitchen, marble counter, wooden peel, and camera angle. Bake the dough on the wooden peel into a plain golden-blistered wood-fired pizza crust with warm oven glow, realistic textures, photorealistic editorial food photography on a 35mm lens.";
-    }
-    return [
-      "Edit image 0, keeping the exact stone oven kitchen, marble counter, wooden peel, and camera angle.",
-      `Transform the raw pizza dough on the wooden peel into a freshly baked, blistered wood-fired artisan pizza generously topped directly on the crust with every one of these ingredients: ${itemLines}.`,
-      "All sauces are spread evenly over the dough, cheeses are melted and bubbling across the top, and every topping or unusual garnish rests visibly on the pizza itself in appetizing, true-to-scale proportion.",
-      "Warm brick-oven glow matching image 0, rising steam, rich textures, natural shadows, sharp focus across the pizza, candid editorial food photography shot on a 35mm lens.",
-    ].join(" ");
-  }
-
   if (req.items.length === 0) {
-    return `Edit image 0, keeping the exact "${req.themeTitleEn}" setting, architecture, camera angle, and lighting mood, clean editorial photograph shot on a 35mm lens.`;
+    return `Enhance the lighting and crisp photographic detail of image 0 for the "${req.themeTitleEn}" setting, keeping the exact architecture, camera angle, and mood, shot on a 35mm lens.`;
   }
+
+  const itemNames = req.items.map((it) => cleanItemLabel(it.nameEn)).join(", ");
 
   return [
-    `Edit image 0, keeping the exact "${req.themeTitleEn}" setting, architecture, camera angle, and lighting mood.`,
-    `Seamlessly add and integrate all of these items into the scene where each logically belongs in natural use: ${itemLines}.`,
-    "Every item is clearly visible, true-to-scale, and arranged with balanced spacing across the environment, physically grounded with realistic contact shadows, ambient occlusion, and surface reflections matching the light of image 0.",
-    "Cohesive color grading, subtle atmospheric depth, sharp details throughout, candid cinematic editorial photograph shot on a 35mm lens.",
+    `Directly integrate ${itemNames} into the main focal area of image 0 so every item is visibly in active use within this "${req.themeTitleEn}" scene—applied directly onto the central dish or subject when crafting one, or naturally positioned in functional spots when furnishing a space.`,
+    "Every item is clearly visible, true-to-scale, and naturally blended with realistic contact shadows, surface reflections, and unified lighting matching image 0.",
+    "Keep the surrounding background, camera angle, and warm atmosphere from image 0, candid cinematic editorial photograph shot on a 35mm lens.",
   ].join(" ");
 }
 
@@ -96,8 +92,7 @@ export function buildCompositionPrompt(req: SceneCompositionRequest): string {
   const referenced = req.items.filter((it) => it.imageBytes);
   const describe = (it: SceneCompositionItemInput): string => {
     const refIdx = referenced.indexOf(it);
-    const desc = it.descriptionEn?.trim();
-    const label = desc ? `${it.nameEn} (${desc})` : it.nameEn;
+    const label = cleanItemLabel(it.nameEn);
     return refIdx >= 0 ? `${label} [reference ${refIdx + 2}]` : label;
   };
 
@@ -114,26 +109,16 @@ export function buildCompositionPrompt(req: SceneCompositionRequest): string {
 export function buildTextToImageScenePrompt(
   req: SceneCompositionRequest,
 ): string {
-  const itemLines = formatItemDescriptions(req.items);
-
-  if (req.themeSlug === "pizza-craft") {
-    if (req.items.length === 0) {
-      return "Photorealistic editorial wide-angle food photograph of an artisan stone-oven pizzeria marble counter with a freshly baked plain golden-blistered wood-fired pizza crust on a wooden peel, warm brick-oven glow, 35mm lens.";
-    }
-    return [
-      "Photorealistic editorial wide-angle food photograph of an artisan stone-oven pizzeria marble counter with a freshly baked, blistered wood-fired pizza on a wooden peel.",
-      `The pizza is generously topped directly on the crust with every one of these ingredients: ${itemLines}.`,
-      "All sauces are spread evenly over the dough, cheeses are melted and bubbling across the top, and every topping rests visibly on the pizza itself in appetizing, true-to-scale proportion.",
-      "Warm brick-oven glow, rising steam, rich textures, natural shadows, sharp focus throughout, shot on a 35mm lens.",
-    ].join(" ");
+  if (req.items.length === 0) {
+    return `Cinematic editorial wide-angle photograph of a "${req.themeTitleEn}" setting, clean environment ready for curation, warm natural light, sharp focus throughout, shot on a 35mm editorial lens.`;
   }
 
+  const itemNames = req.items.map((it) => cleanItemLabel(it.nameEn)).join(", ");
+  const desc = req.themeDescEn?.trim();
+
   return [
-    `Cinematic editorial wide-angle photograph of a "${req.themeTitleEn}" setting, as one believable, cohesive scene.`,
-    itemLines
-      ? `Each of these items sits where it logically belongs in this setting, naturally used or displayed, all clearly visible with balanced spacing and similar visual weight: ${itemLines}.`
-      : "Clean architectural interior ready for curation, warm natural light, sharp focus throughout.",
-    "Warm directional light, subtle atmospheric depth, shallow depth of field, rich contrast, contact shadows, and natural reflections, shot on a 35mm editorial lens.",
+    `Cinematic editorial wide-angle photograph of a "${req.themeTitleEn}" scene${desc ? ` (${desc})` : ""}, with ${itemNames} visibly integrated where each logically belongs in active natural use.`,
+    "Every item is clearly visible, true-to-scale, with balanced spacing and unified lighting, contact shadows, subtle atmospheric depth, and sharp focus throughout on a 35mm editorial lens.",
   ].join(" ");
 }
 export class FallbackSceneRenderer implements SceneRenderer {

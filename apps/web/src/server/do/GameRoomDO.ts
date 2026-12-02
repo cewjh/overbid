@@ -40,7 +40,11 @@ import {
   defaultEntitlementResolver,
   type SceneRenderEnv,
 } from "../scene/policy.js";
-import { createSceneRenderer } from "../scene/renderer.js";
+import { directBaseSceneEditPrompt } from "../scene/promptDirector.js";
+import {
+  createSceneRenderer,
+  type SceneCompositionRequest,
+} from "../scene/renderer.js";
 import { AlarmScheduler } from "./scheduler.js";
 import { SnapshotStore } from "./snapshotStore.js";
 
@@ -743,9 +747,10 @@ export class GameRoomDO extends Server<Env> {
             }),
           );
 
-          const res = await renderer.renderComposite({
+          const compositionReq: SceneCompositionRequest = {
             themeSlug: theme.slug,
             themeTitleEn: theme.title.en,
+            themeDescEn: theme.desc.en,
             bgR2Key: theme.bgR2Key,
             baseSceneBytes: baseAsset?.bytes,
             baseSceneMime: baseAsset?.mimeType,
@@ -753,6 +758,16 @@ export class GameRoomDO extends Server<Env> {
             baseSceneRefMime: baseRefAsset?.mimeType,
             items: itemInputs,
             publicAssetsBaseUrl: publicBase,
+          };
+
+          const directed = await directBaseSceneEditPrompt({
+            env: this.env,
+            req: compositionReq,
+          }).catch(() => null);
+
+          const res = await renderer.renderComposite({
+            ...compositionReq,
+            directedEditPrompt: directed?.prompt,
           });
 
           const ext =

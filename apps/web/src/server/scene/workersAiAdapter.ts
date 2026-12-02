@@ -112,8 +112,10 @@ export class WorkersAiFluxRenderer implements SceneRenderer {
       : (req.baseSceneMime ?? "image/webp");
     if (baseRefBytes) {
       try {
+        const editPrompt =
+          req.directedEditPrompt?.trim() || buildBaseSceneEditPrompt(req);
         const form = new FormData();
-        form.append("prompt", buildBaseSceneEditPrompt(req));
+        form.append("prompt", editPrompt);
         form.append("width", "1024");
         form.append("height", "576");
         form.append(

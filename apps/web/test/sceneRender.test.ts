@@ -1,15 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
+import {
+  FALLBACK_WORKERS_AI_MODEL,
+  PRIMARY_GEMINI_MODEL,
+} from "../src/server/judge/roastJudge.js";
 import { FalFluxKontextRenderer } from "../src/server/scene/falAdapter.js";
 import { GeminiFlashImageRenderer } from "../src/server/scene/geminiAdapter.js";
 import {
   DefaultSceneRenderEntitlementResolver,
   resolveProviderOrder,
 } from "../src/server/scene/policy.js";
+import { directBaseSceneEditPrompt } from "../src/server/scene/promptDirector.js";
 import {
   base64ToBytes,
   buildBaseSceneEditPrompt,
   buildTextToImageScenePrompt,
   bytesToBase64,
+  cleanItemLabel,
   createSceneRenderer,
   FallbackSceneRenderer,
   type SceneCompositionRequest,
@@ -226,6 +232,18 @@ describe("SceneRenderer Adapters", () => {
     expect(capturedPrompt).toContain("Crystal Chandelier Dome");
     expect(runSuccess).toHaveBeenCalledTimes(1);
 
+    const customDirected =
+      "Top the baked pizza in image 0 with crushed tomato sauce and melted mozzarella, warm oven glow.";
+    const resDirected = await primaryOnly.renderComposite({
+      ...SAMPLE_REQ,
+      baseSceneRefBytes: refBytes,
+      directedEditPrompt: customDirected,
+    });
+    expect(resDirected.modelUsed).toBe(
+      "@cf/black-forest-labs/flux-2-klein-4b:bg-ref",
+    );
+    expect(capturedPrompt).toBe(customDirected);
+
     const t2iPng = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 7, 8]);
     let t2iCall = 0;
     const runT2iFallback = vi.fn(async () => {
@@ -254,48 +272,93 @@ describe("SceneRenderer Adapters", () => {
     expect(runFallback).toHaveBeenCalledTimes(3);
   });
 
-  it("builds positive-only FLUX.2 prompts for base-scene edit and pizza-craft", () => {
-    const general = buildBaseSceneEditPrompt(SAMPLE_REQ);
-    expect(general).toContain("Edit image 0");
-    expect(general).toContain(
-      "Crystal Chandelier Dome (Tiered cut-glass chandelier)",
+  it("cleans container labels and builds theme-agnostic action-first FLUX.2 prompts", () => {
+    expect(cleanItemLabel("Osetra Caviar Tin")).toBe("Osetra Caviar");
+    expect(cleanItemLabel("Chocolate Hazelnut Spread Jar")).toBe(
+      "Chocolate Hazelnut Spread",
     );
-    expect(general).not.toMatch(/\b(Do NOT|never|sticker|cutout)\b/i);
+    expect(cleanItemLabel("Ketchup & Mayo Squeeze Bottles")).toBe(
+      "Ketchup & Mayo",
+    );
+    expect(cleanItemLabel("Mound of French Fries")).toBe("French Fries");
+    expect(cleanItemLabel("Twin Brass Swivel Cannons")).toBe(
+      "Twin Brass Swivel Cannons",
+    );
 
-    const pizzaPrompt = buildBaseSceneEditPrompt({
+    const general = buildBaseSceneEditPrompt({
       ...SAMPLE_REQ,
-      themeSlug: "pizza-craft",
-      themeTitleEn: "Pizza Craft: Stone Oven Atelier",
       items: [
+        ...SAMPLE_REQ.items,
         {
-          slug: "san-marzano-tomato-sauce",
-          nameEn: "San Marzano Tomato Sauce",
-          descriptionEn: "Velvety sweet crushed San Marzano tomato sauce",
-          r2Key: "themes/pizza-craft/items/san-marzano-tomato-sauce.webp",
-        },
-        {
-          slug: "burrata-orb",
-          nameEn: "Creamy Burrata",
-          descriptionEn: "Fresh creamy burrata torn over hot crust",
-          r2Key: "themes/pizza-craft/items/burrata-orb.webp",
+          slug: "osetra-caviar-tin",
+          nameEn: "Osetra Caviar Tin",
+          descriptionEn: "Open caviar tin with mother-of-pearl spoon",
+          r2Key: "themes/pizza-craft/items/osetra-caviar-tin.webp",
         },
       ],
     });
-    expect(pizzaPrompt).toContain("Edit image 0");
-    expect(pizzaPrompt).toContain(
-      "freshly baked, blistered wood-fired artisan pizza",
-    );
-    expect(pizzaPrompt).toContain("San Marzano Tomato Sauce");
-    expect(pizzaPrompt).toContain("spread evenly over the dough");
-    expect(pizzaPrompt).not.toMatch(/\b(Do NOT|never|sticker|cutout)\b/i);
+    expect(general.startsWith("Directly integrate ")).toBe(true);
+    expect(general).toContain("image 0");
+    expect(general).toContain("Crystal Chandelier Dome");
+    expect(general).toContain("Osetra Caviar");
+    expect(general).not.toContain("Tin");
+    expect(general).not.toMatch(/\b(Do NOT|never|sticker|cutout)\b/i);
 
-    const t2iPizza = buildTextToImageScenePrompt({
+    const t2i = buildTextToImageScenePrompt({
       ...SAMPLE_REQ,
-      themeSlug: "pizza-craft",
-      themeTitleEn: "Pizza Craft",
+      themeDescEn: "Artisan stone-oven pizza studio",
     });
-    expect(t2iPizza).toContain("wood-fired pizza");
-    expect(t2iPizza).not.toMatch(/\bDo NOT\b/i);
+    expect(t2i).toContain("Crystal Chandelier Dome");
+    expect(t2i).toContain("Artisan stone-oven pizza studio");
+    expect(t2i).not.toMatch(/\bDo NOT\b/i);
+  });
+
+  it("directs scene prompt with Llama 3.1 8B first and falls back to Gemini 3.5 Flash-Lite", async () => {
+    const empty = await directBaseSceneEditPrompt({
+      env: {},
+      req: { ...SAMPLE_REQ, items: [] },
+    });
+    expect(empty).toBeNull();
+
+    const llamaResult = await directBaseSceneEditPrompt({
+      env: {},
+      req: SAMPLE_REQ,
+      workersAiRunner: async (_sys, user) => {
+        expect(user).toContain("Crystal Chandelier Dome");
+        expect(user).not.toContain("Tiered cut-glass chandelier");
+        return '"Hang a gleaming tiered crystal chandelier above the center of the loft room, warm golden light."';
+      },
+    });
+    expect(llamaResult).toEqual({
+      prompt:
+        "In image 0, Hang a gleaming tiered crystal chandelier above the center of the loft room, warm golden light.",
+      directorModel: FALLBACK_WORKERS_AI_MODEL,
+    });
+
+    const geminiFallback = await directBaseSceneEditPrompt({
+      env: {},
+      req: SAMPLE_REQ,
+      workersAiRunner: async () => {
+        throw new Error("Workers AI transient error");
+      },
+      geminiRunner: async () =>
+        "Top the wood-fired pizza crust in image 0 with bubbling mozzarella and basil leaves, warm oven light.",
+    });
+    expect(geminiFallback).toEqual({
+      prompt:
+        "Top the wood-fired pizza crust in image 0 with bubbling mozzarella and basil leaves, warm oven light.",
+      directorModel: PRIMARY_GEMINI_MODEL,
+    });
+
+    const bothFailed = await directBaseSceneEditPrompt({
+      env: {},
+      req: SAMPLE_REQ,
+      workersAiRunner: async () => "too short",
+      geminiRunner: async () => {
+        throw new Error("Gemini down");
+      },
+    });
+    expect(bothFailed).toBeNull();
   });
 
   it("executes 3-tier fallback chain 1. workers-ai -> 2. gemini -> 3. fal in order", async () => {
