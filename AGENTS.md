@@ -22,4 +22,4 @@
 3. **DO Single-Alarm & Hibernation:** Never use `setTimeout` or `setInterval` in Durable Objects; route all timers through `AlarmScheduler` + SQLite `scheduled_events`.
 4. **LLM Judge Anonymity & Order:** Fisher-Yates shuffle contestants, pass `p1..pN` only (zero raw nicknames/chat), keep roast/commentary before `rankings` and `winner_id`.
 5. **Canvas Export Integrity:** Never use `html2canvas`/`html-to-image`; render directly on `<canvas>` with `crossOrigin="anonymous"` R2 assets.
-6. **On-Demand Skills:** Load `.agents/skills/cf-do-rules/SKILL.md` for DO/Worker changes and `.agents/skills/game-core-testing/SKILL.md` for `game-core` changes.
+6. **On-Demand Skills:** Load `.agents/skills/cf-do-rules/SKILL.md` for DO/Worker changes, `.agents/skills/game-core-testing/SKILL.md` for `game-core` changes, and `.agents/skills/theme-asset-production/SKILL.md` when creating themes, prompts, or WebP cutouts.

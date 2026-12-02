@@ -1,0 +1,45 @@
+---
+name: theme-asset-production
+description: Photorealistic DSLR theme scene and studio item cutout pipeline (Google AI / image-generator 4x4 sheets, memory-safe BiRefNet alpha extraction, dark-background quality audit, R2 CORS upload, and idempotent D1 seeding) for overbid modes and themes.
+---
+
+# `overbid` Photorealistic Theme & Asset Production Rules
+
+Follow all 6 stages strictly whenever creating a new `overbid` auction theme or mode. Never upload un-audited assets to R2.
+
+## Stage 1 — Bilingual Theme Manifest & Item Quality Gate
+1. Author `30–35` distinct items per theme in `tools/pipeline/output/themes.json` (plus `bg_r2_key: themes/<slug>/bg.webp` and item `r2_key: themes/<slug>/items/<item-slug>.webp`).
+2. **Exciting Roster Rule:** Include bold hero centerpieces (`base_value` `70–95`), memorable mid-tier props (`35–69`), and hilarious party-worthy traps (`trap_score >= 65`). Reject boring small filler (loose boots, generic crackers/clocks, plastic gag toys) and forbid duplicate item slugs/names across existing themes.
+3. All text fields (`title`, `desc`, `items[].name`, `items[].desc`, `bot_lines.{onWin,onOverpay,onPass}`) must contain natural `tr` and `en` copy. Note: default gameplay uses `CollectionShowcase`, so `slot_key` / `scene_x` / `scene_y` / `scene_w` / `z_index` only need valid normalized bounds (`>= 1` `scene_w`, `0–100`).
+4. Validate & normalize LF formatting before generating images:
+   - `uv --directory tools/pipeline run overbid-pipeline validate output/themes.json`
+   - `pnpm biome check --write tools/pipeline/output/themes.json`
+
+## Stage 2 — Photorealistic `16:9` Base Scene (`bg.webp`)
+1. Generate the `16:9` setting backdrop using real architectural/interior DSLR photography prompts (`references/prompt-templates.md`). Ban 2D vector art, illustrations, 3D CGI toy gloss, and cluttered foreground props.
+2. Visually inspect the generated image via `read_file`, then convert with `overbid_pipeline.process_assets.process_background_image(src, dest, max_width=1280)` (`<= 280 KB`) into `tools/pipeline/raw_assets/r2/themes/<slug>/bg.webp`.
+
+## Stage 3 — `4×4` Studio Contact Sheets (`#888C94` Neutral Mid-Gray)
+1. Batch items `16` per `1:1` sheet (`ceil(N / 16)` batches). On the final partial sheet, mark unused trailing cells as completely empty flat `#888C94` gray.
+2. Use the exact Canon EOS R5 85mm f/8 flat softbox prompt templates in `references/prompt-templates.md` (`Props` sheet vs `Editorial Crew Portrait` sheet):
+   - Flat seamless `#888C94` mid-gray background ONLY — zero floor shadows, zero vignettes, zero grid borders, zero text/labels/numbers.
+   - Generous padding inside all 4 sides of each `1/4` cell; interior loops/handles/cages/spokes must cleanly reveal `#888C94` gray.
+   - Visually inspect **every** contact sheet via `read_file` before slicing; regenerate any sheet with CGI shading, clipped edges, or grid bleed.
+
+## Stage 4 — Memory-Safe BiRefNet Slicing & Thin-Object Rescue
+1. Run `overbid_pipeline.process_assets.slice_grid_sheet(sheet_path, rows=4, cols=4, slugs=batch, output_dir=r2_root / slug / "items", use_rembg=True)`.
+2. Verify `process_assets.py` keeps `onnxruntime.SessionOptions()` with `enable_mem_pattern = False` and `enable_cpu_mem_arena = False` (prevents 822 MB BFC arena OOM crashes on CPU ONNXRuntime across consecutive inferences) with `birefnet-general` -> `birefnet-general-lite` fallback. Never allow silent degradation to corner flood-fill on gray backdrops.
+3. **Thin-Wire / Glass / Neon Rescue:** For fine 2–4px metal wires, cages, fences, shopping carts, or glowing neon tubes eroded by `alpha_matting_erode_size=8`, apply the individual-cell rescue snippet in `references/prompt-templates.md` (`alpha_matting=False` + corner-gray color distance union or luminance/warmth mask + BFS `< 25px` micro-speckle removal).
+
+## Stage 5 — Mandatory Dark-Background Audit & Sparsity Scan
+1. Render a `#141821` dark-background composite grid PNG (`tools/pipeline/raw_assets/test_birefnet/<theme>_dark_audit.png`) sampling at least `12` tricky items per theme (white/cream items, transparent glass, wire frames, hollow loops, human portraits) and visually inspect it with `read_file`.
+2. Verify completeness (`all bg_r2_key` and `r2_key` WebPs exist), byte budgets (`<= 60 KB` per item WebP, `<= 280 KB` per `bg.webp`), dimensions (`>= 40x40`), and alpha fill ratio (`>= 8%`, confirming any intentionally slender diagonal props visually). Fix every flawed cell before uploading.
+
+## Stage 6 — R2 Upload, CORS Check & Idempotent D1 Seed
+1. Upload all `.webp` files in parallel (`--content-type image/webp --remote`) to bucket `overbid-assets`.
+2. Verify CORS + `200 OK` on `bg.webp` and sample item `.webp`:
+   - `curl -sI -H "Origin: https://example.com" https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev/themes/<slug>/bg.webp`
+3. Export & apply idempotent SQL seed (`apps/web/drizzle/seed_mvp_themes.sql`):
+   - `uv --directory tools/pipeline run overbid-pipeline export-seed --in-json output/themes.json --out-sql ../../apps/web/drizzle/seed_mvp_themes.sql`
+   - Apply `wrangler d1 migrations apply overbid-db --local` + `--remote` (`NO_D1_WARNING=true`) and verify `themes` / `items` row counts.
+4. Keep `tools/pipeline/raw_assets/` gitignored and never commit `.dev.vars`, `.env`, or raw sheets.
