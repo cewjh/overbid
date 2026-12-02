@@ -7,6 +7,7 @@ export interface SceneCompositionItemInput {
   slug: string;
   nameEn: string;
   descriptionEn?: string;
+  paidPrice?: number;
   r2Key: string;
   imageBytes?: Uint8Array;
   mimeType?: string;
@@ -54,39 +55,67 @@ export function base64ToBytes(b64: string): Uint8Array {
   return out;
 }
 
+function pickHero(
+  items: SceneCompositionItemInput[],
+): SceneCompositionItemInput | undefined {
+  let hero: SceneCompositionItemInput | undefined;
+  for (const it of items) {
+    if (it.paidPrice === undefined) continue;
+    if (!hero || it.paidPrice > (hero.paidPrice ?? -1)) hero = it;
+  }
+  return hero;
+}
+
 export function buildCompositionPrompt(req: SceneCompositionRequest): string {
-  const itemLines = req.items
-    .map((it, idx) => `${idx + 2}. ${it.nameEn} (${it.slug})`)
-    .join("; ");
+  const referenced = req.items.filter((it) => it.imageBytes);
+  const hero = pickHero(referenced.length > 0 ? referenced : req.items);
+  const describe = (it: SceneCompositionItemInput): string => {
+    const refIdx = referenced.indexOf(it);
+    return refIdx >= 0 ? `${it.nameEn} (reference ${refIdx + 2})` : it.nameEn;
+  };
+  const supporting = req.items.filter((it) => it !== hero).map(describe);
 
   return [
-    `Photorealistic architectural composite photograph of the "${req.themeTitleEn}" setting.`,
-    "Reference 1 is the empty room/setting base photograph: preserve its exact camera angle, architecture, walls, floor, window lighting, and atmosphere.",
-    `Realistically place ONLY these won items from the remaining reference images naturally into logical areas of the scene: ${itemLines}.`,
-    "Ensure true-to-life physical scale, coherent 3D perspective, soft floor/surface contact shadows, ambient bounce lighting, and natural reflections.",
+    `Cinematic editorial photograph of the "${req.themeTitleEn}" setting, staged as a dramatic showcase of a winner's collection.`,
+    "Reference 1 is the empty base scene: keep the same room, architecture and general viewpoint.",
+    "The other references are identity references only (shape, color, material, details). Re-render each as a real physical object integrated into the scene: relit by the scene's own light, with matching contact shadows, reflections and color grading. They must never look like pasted cutouts or stickers.",
+    hero
+      ? `HERO ITEM: ${describe(hero)} - the clear focal point, placed prominently near the center and foreground, sharpest and slightly larger in frame, accented by a soft spotlight and rim light.`
+      : "",
+    supporting.length > 0
+      ? `SUPPORTING ITEMS: ${supporting.join("; ")} - arranged naturally around the hero in logical places, slightly softer and less prominent.`
+      : "",
+    "Warm directional key light, subtle atmospheric haze and light rays, shallow depth of field, rich contrast, premium magazine-quality look.",
     "Do NOT add text, labels, watermarks, UI borders, or extra unrequested objects.",
-  ].join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 export function buildTextToImageScenePrompt(
   req: SceneCompositionRequest,
 ): string {
-  const itemLines = req.items
-    .map((it) =>
-      it.descriptionEn ? `${it.nameEn} (${it.descriptionEn})` : it.nameEn,
-    )
-    .join("; ");
+  const hero = pickHero(req.items);
+  const line = (it: SceneCompositionItemInput): string =>
+    it.descriptionEn ? `${it.nameEn} (${it.descriptionEn})` : it.nameEn;
+  const supporting = req.items.filter((it) => it !== hero).map(line);
 
   return [
-    `Photorealistic architectural DSLR wide-angle photograph of a "${req.themeTitleEn}" setting, curated cleanly as a cohesive showcase.`,
-    itemLines
-      ? `Naturally staged with these specific items: ${itemLines}.`
-      : "Empty architectural interior ready for curation.",
-    "True-to-life physical scale, coherent 3D perspective, soft floor and surface contact shadows, natural bounce lighting, 35mm editorial lens depth.",
+    `Cinematic editorial wide-angle photograph of a "${req.themeTitleEn}" setting, staged as a dramatic showcase.`,
+    hero
+      ? `HERO ITEM as the clear focal point, front and center, sharpest, with a soft spotlight and rim light: ${line(hero)}.`
+      : req.items.length === 0
+        ? "Empty architectural interior ready for curation."
+        : "",
+    supporting.length > 0
+      ? `Supporting items arranged naturally around it, slightly softer: ${supporting.join("; ")}.`
+      : "",
+    "Warm directional key light, subtle atmospheric haze, shallow depth of field, rich contrast, contact shadows and natural reflections, 35mm editorial lens.",
     "Do NOT add text, labels, watermarks, UI borders, or collage frames.",
-  ].join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
-
 export class FallbackSceneRenderer implements SceneRenderer {
   private readonly renderers: readonly SceneRenderer[];
 
