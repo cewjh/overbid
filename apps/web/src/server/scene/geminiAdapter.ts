@@ -36,7 +36,7 @@ export class GeminiFlashImageRenderer implements SceneRenderer {
     timeoutMs?: number;
   }) {
     this.apiKey = opts.apiKey;
-    this.model = opts.model ?? "gemini-3.1-flash-image";
+    this.model = opts.model ?? "gemini-2.5-flash-image";
     this.fetchFn = opts.fetchFn ?? fetch;
     this.timeoutMs = opts.timeoutMs ?? 20_000;
   }

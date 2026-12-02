@@ -10,7 +10,7 @@
 
 ## Next, in Order
 1. Add GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) in repo settings to activate automated GitHub Actions deploys (`.github/workflows/deploy.yml`).
-2. Optional for live AI Final Scene image renders in production: ensure paid Gemini image billing (`GEMINI_API_KEY`) or set `FAL_KEY` + `SCENE_RENDER_PROVIDER = "fal"` via `wrangler secret put` (free tier returns fail-open preview gracefully falling back to Collection Showcase).
+2. **AI Final Scene Render (`SCENE_RENDER_PROVIDER = "auto"`):** Defaults to free Cloudflare Workers AI (`flux-2-klein-4b` → `flux-1-schnell`, 10,000 free Neurons/day), falling back to paid Gemini (`gemini-2.5-flash-image`), then `fal.ai` (`FAL_KEY`), and fail-open Collection Showcase.
 
 ## Locked Decisions
 - **Repo:** `cewjh/overbid` (`main`, strict `.gitignore` + secret scan).

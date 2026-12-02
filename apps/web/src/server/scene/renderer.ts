@@ -1,10 +1,12 @@
 import { FalFluxKontextRenderer } from "./falAdapter.js";
 import { GeminiFlashImageRenderer } from "./geminiAdapter.js";
-import { resolveConfiguredProvider, type SceneRenderEnv } from "./policy.js";
+import { resolveProviderOrder, type SceneRenderEnv } from "./policy.js";
+import { WorkersAiFluxRenderer } from "./workersAiAdapter.js";
 
 export interface SceneCompositionItemInput {
   slug: string;
   nameEn: string;
+  descriptionEn?: string;
   r2Key: string;
   imageBytes?: Uint8Array;
   mimeType?: string;
@@ -66,28 +68,95 @@ export function buildCompositionPrompt(req: SceneCompositionRequest): string {
   ].join(" ");
 }
 
+export function buildTextToImageScenePrompt(
+  req: SceneCompositionRequest,
+): string {
+  const itemLines = req.items
+    .map((it) =>
+      it.descriptionEn ? `${it.nameEn} (${it.descriptionEn})` : it.nameEn,
+    )
+    .join("; ");
+
+  return [
+    `Photorealistic architectural DSLR wide-angle photograph of a "${req.themeTitleEn}" setting, curated cleanly as a cohesive showcase.`,
+    itemLines
+      ? `Naturally staged with these specific items: ${itemLines}.`
+      : "Empty architectural interior ready for curation.",
+    "True-to-life physical scale, coherent 3D perspective, soft floor and surface contact shadows, natural bounce lighting, 35mm editorial lens depth.",
+    "Do NOT add text, labels, watermarks, UI borders, or collage frames.",
+  ].join(" ");
+}
+
+export class FallbackSceneRenderer implements SceneRenderer {
+  private readonly renderers: readonly SceneRenderer[];
+
+  constructor(renderers: readonly SceneRenderer[]) {
+    this.renderers = renderers;
+  }
+
+  async renderComposite(
+    req: SceneCompositionRequest,
+  ): Promise<SceneCompositionResult> {
+    const errors: string[] = [];
+    for (const renderer of this.renderers) {
+      try {
+        return await renderer.renderComposite(req);
+      } catch (err) {
+        errors.push(err instanceof Error ? err.message : String(err));
+      }
+    }
+    throw new Error(
+      `All scene renderers failed (${errors.length}): ${errors.join(" -> ")}`,
+    );
+  }
+}
+
 export function createSceneRenderer(
   env: SceneRenderEnv,
   fetchFn: typeof fetch = fetch,
 ): SceneRenderer | null {
-  const provider = resolveConfiguredProvider(env);
-  if (!provider) return null;
+  const order = resolveProviderOrder(env);
+  if (order.length === 0) return null;
 
-  if (provider === "fal" && env.FAL_KEY) {
-    return new FalFluxKontextRenderer({
-      apiKey: env.FAL_KEY,
-      model: env.SCENE_RENDER_MODEL || "fal-ai/flux-pro/kontext/multi",
-      fetchFn,
-    });
+  const renderers: SceneRenderer[] = [];
+  for (const provider of order) {
+    if (provider === "workers-ai" && env.AI) {
+      renderers.push(
+        new WorkersAiFluxRenderer({
+          ai: env.AI,
+          primaryModel: env.SCENE_RENDER_MODEL?.startsWith("@cf/")
+            ? env.SCENE_RENDER_MODEL
+            : undefined,
+        }),
+      );
+    } else if (provider === "gemini" && env.GOOGLE_GENERATIVE_AI_API_KEY) {
+      const geminiModel =
+        env.SCENE_RENDER_MODEL &&
+        !env.SCENE_RENDER_MODEL.startsWith("@cf/") &&
+        !env.SCENE_RENDER_MODEL.startsWith("fal-ai/")
+          ? env.SCENE_RENDER_MODEL
+          : "gemini-2.5-flash-image";
+      renderers.push(
+        new GeminiFlashImageRenderer({
+          apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
+          model: geminiModel,
+          fetchFn,
+        }),
+      );
+    } else if (provider === "fal" && env.FAL_KEY) {
+      renderers.push(
+        new FalFluxKontextRenderer({
+          apiKey: env.FAL_KEY,
+          model: env.SCENE_RENDER_MODEL?.startsWith("fal-ai/")
+            ? env.SCENE_RENDER_MODEL
+            : "fal-ai/flux-pro/kontext/multi",
+          fetchFn,
+        }),
+      );
+    }
   }
 
-  if (provider === "gemini" && env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return new GeminiFlashImageRenderer({
-      apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
-      model: env.SCENE_RENDER_MODEL || "gemini-3.1-flash-image",
-      fetchFn,
-    });
-  }
-
-  return null;
+  if (renderers.length === 0) return null;
+  if (renderers.length === 1) return renderers[0] ?? null;
+  return new FallbackSceneRenderer(renderers);
 }

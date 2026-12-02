@@ -2,7 +2,8 @@
 # Production values belong in Cloudflare Worker Secrets (`wrangler secret put`).
 GOOGLE_GENERATIVE_AI_API_KEY=
 FAL_KEY=
-SCENE_RENDER_PROVIDER=gemini
+# Fallback chain under "auto": 1. workers-ai (free tier) -> 2. gemini -> 3. fal
+SCENE_RENDER_PROVIDER=auto
 SCENE_RENDER_MODEL=
 LANGFUSE_PUBLIC_KEY=
 LANGFUSE_SECRET_KEY=

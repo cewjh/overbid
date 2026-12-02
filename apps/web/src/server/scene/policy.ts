@@ -1,6 +1,11 @@
 import type { SceneRenderPolicyMode } from "@overbid/game-core";
 
+export type SceneRenderProvider = "workers-ai" | "gemini" | "fal";
+
 export interface SceneRenderEnv {
+  AI?: {
+    run(model: string, input: Record<string, unknown>): Promise<unknown>;
+  };
   GOOGLE_GENERATIVE_AI_API_KEY?: string;
   FAL_KEY?: string;
   SCENE_RENDER_PROVIDER?: string;
@@ -35,19 +40,50 @@ export interface SceneRenderEntitlementResolver {
   ): Promise<SceneRenderEntitlementDecision>;
 }
 
+const DEFAULT_PRIORITY: readonly SceneRenderProvider[] = [
+  "workers-ai",
+  "gemini",
+  "fal",
+];
+
+function isProviderAvailable(
+  provider: SceneRenderProvider,
+  env: SceneRenderEnv,
+): boolean {
+  switch (provider) {
+    case "workers-ai":
+      return Boolean(env.AI && typeof env.AI.run === "function");
+    case "gemini":
+      return Boolean(env.GOOGLE_GENERATIVE_AI_API_KEY?.trim());
+    case "fal":
+      return Boolean(env.FAL_KEY?.trim());
+  }
+}
+
+export function resolveProviderOrder(
+  env: SceneRenderEnv,
+): SceneRenderProvider[] {
+  const available = DEFAULT_PRIORITY.filter((p) => isProviderAvailable(p, env));
+  if (available.length === 0) return [];
+
+  const preferred = env.SCENE_RENDER_PROVIDER?.toLowerCase().trim();
+  if (
+    preferred === "workers-ai" ||
+    preferred === "gemini" ||
+    preferred === "fal"
+  ) {
+    if (available.includes(preferred)) {
+      return [preferred, ...available.filter((p) => p !== preferred)];
+    }
+  }
+
+  return available;
+}
+
 export function resolveConfiguredProvider(
   env: SceneRenderEnv,
-): "fal" | "gemini" | null {
-  const preferred = env.SCENE_RENDER_PROVIDER?.toLowerCase();
-  if (preferred === "fal" && env.FAL_KEY?.trim()) {
-    return "fal";
-  }
-  if (preferred === "gemini" && env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) {
-    return "gemini";
-  }
-  if (env.FAL_KEY?.trim()) return "fal";
-  if (env.GOOGLE_GENERATIVE_AI_API_KEY?.trim()) return "gemini";
-  return null;
+): SceneRenderProvider | null {
+  return resolveProviderOrder(env)[0] ?? null;
 }
 
 /**

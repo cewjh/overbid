@@ -701,6 +701,7 @@ export class GameRoomDO extends Server<Env> {
               return {
                 slug: owned.item.slug,
                 nameEn: owned.item.name.en,
+                descriptionEn: owned.item.desc.en,
                 r2Key: owned.item.r2Key,
                 imageBytes: asset?.bytes,
                 mimeType: asset?.mimeType,
