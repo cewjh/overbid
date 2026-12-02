@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { useEffect } from "react";
 import { AuctionArena } from "../components/AuctionArena.js";
 import { ChatTauntPanel } from "../components/ChatTauntPanel.js";
 import { CollectionShowcase } from "../components/CollectionShowcase.js";
@@ -17,6 +18,17 @@ export function MatchPage() {
   const peekPlayerId = useGameStore((s) => s.peekPlayerId);
   const setPeekPlayerId = useGameStore((s) => s.setPeekPlayerId);
   const lastError = useGameStore((s) => s.lastError);
+
+  useEffect(() => {
+    if (!peekPlayerId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPeekPlayerId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [peekPlayerId, setPeekPlayerId]);
 
   if (!roomState) return null;
 
@@ -40,7 +52,7 @@ export function MatchPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-3 sm:px-4 py-4 space-y-4">
+    <div className="mx-auto max-w-6xl px-3 sm:px-4 py-5 space-y-5">
       <PlayerStrip
         players={roomState.players}
         viewerId={roomState.viewerId}
@@ -52,24 +64,33 @@ export function MatchPage() {
       />
 
       {lastError && (
-        <div className="rounded-xl border border-coral/40 bg-coral/10 px-4 py-2 text-xs text-coral">
+        <div
+          role="alert"
+          className="rounded-[12px] border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm font-medium text-danger"
+        >
           {lastError}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div className="lg:col-span-7 space-y-4">
           <AuctionArena roomState={roomState} me={me} />
         </div>
 
         <div className="lg:col-span-5 space-y-4">
-          <div className="rounded-2xl border border-white/10 bg-surface p-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                {me?.nickname ?? "Collection"}
-              </span>
-              <span className="font-mono text-xs text-emerald tabular-nums">
-                {me ? `$${me.cash} • ${me.slotsUsed}/${me.maxSlots}` : ""}
+          <section className="rounded-[16px] border border-hairline bg-surface p-4 sm:p-5 space-y-3">
+            <div className="flex items-baseline justify-between">
+              <h3 className="font-display text-lg font-semibold text-ink">
+                {me
+                  ? locale === "tr"
+                    ? `${me.nickname} Koleksiyonu`
+                    : `${me.nickname}'s Collection`
+                  : locale === "tr"
+                    ? "Koleksiyon"
+                    : "Collection"}
+              </h3>
+              <span className="font-mono text-xs font-semibold text-positive tabular-nums">
+                {me ? `$${me.cash} · ${me.slotsUsed}/${me.maxSlots}` : ""}
               </span>
             </div>
             <CollectionShowcase
@@ -77,7 +98,7 @@ export function MatchPage() {
               ownedItems={me?.ownedItems ?? []}
               maxSlots={me?.maxSlots ?? roomState.settings.maxSlots}
             />
-          </div>
+          </section>
 
           <ChatTauntPanel
             players={roomState.players}
@@ -88,41 +109,45 @@ export function MatchPage() {
       </div>
 
       {peekPlayer && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-2xl border border-white/15 bg-surface p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-white">
-                {peekPlayer.nickname} — ${peekPlayer.cash} (
-                {peekPlayer.slotsUsed}/{peekPlayer.maxSlots})
-              </h3>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={peekPlayer.nickname}
+          className="fixed inset-0 z-40 flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            aria-label={locale === "tr" ? "Vitrini kapat" : "Close showcase"}
+            className="fixed inset-0 cursor-default bg-black/60 backdrop-blur-xs"
+            onClick={() => setPeekPlayerId(null)}
+          />
+          <div className="relative z-10 w-full max-w-2xl rounded-[16px] border border-strong bg-surface p-5 sm:p-6 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between gap-4 border-b border-hairline pb-3">
+              <div>
+                <h3 className="font-display text-xl font-bold text-ink">
+                  {peekPlayer.nickname}
+                </h3>
+                <p className="text-xs text-muted tabular-nums">
+                  ${peekPlayer.cash} {locale === "tr" ? "kalan" : "remaining"} ·{" "}
+                  {peekPlayer.slotsUsed}/{peekPlayer.maxSlots}{" "}
+                  {locale === "tr" ? "slot" : "slots"}
+                </p>
+              </div>
               <button
                 type="button"
+                aria-label={locale === "tr" ? "Kapat" : "Close"}
                 onClick={() => setPeekPlayerId(null)}
-                className="rounded-lg bg-white/10 p-1.5 text-slate-300 hover:text-white cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-hairline bg-subtle text-ink hover:border-strong transition-colors cursor-pointer"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
+
             <CollectionShowcase
               bgR2Key={roomState.bgR2Key}
               ownedItems={peekPlayer.ownedItems}
               maxSlots={peekPlayer.maxSlots}
             />
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {peekPlayer.ownedItems.map((owned) => (
-                <div
-                  key={`${owned.item.id}-${owned.roundIndex}`}
-                  className="rounded-xl border border-white/10 bg-surface-elevated p-2.5 text-xs"
-                >
-                  <div className="font-semibold text-white truncate">
-                    {owned.item.name[locale]}
-                  </div>
-                  <div className="mt-0.5 font-mono text-emerald">
-                    ${owned.paidPrice}
-                  </div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       )}
