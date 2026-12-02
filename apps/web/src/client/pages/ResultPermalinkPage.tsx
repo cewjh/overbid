@@ -5,8 +5,9 @@ import type {
   PlayerState,
   RenderedSceneRecord,
 } from "@overbid/game-core";
-import { Download, Loader2, Trophy } from "lucide-react";
+import { ArrowLeft, Download, Loader2, Sparkles, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "wouter";
 import {
   renderResultCardPng,
   resolvePlaceholders,
@@ -25,7 +26,7 @@ interface MatchApiPayload {
   snapshot: {
     theme: {
       slug: string;
-      title: Record<Locale, string>;
+      title: { tr: string; en: string };
       layoutMode: LayoutMode;
       aspectRatio: string;
       bgR2Key: string;
@@ -39,9 +40,13 @@ interface MatchApiPayload {
 
 export function ResultPermalinkPage({ matchId }: { matchId: string }) {
   const locale = useGameStore((s) => s.locale);
+  const uiTheme = useGameStore((s) => s.uiTheme);
   const [data, setData] = useState<MatchApiPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [viewModeByPlayer, setViewModeByPlayer] = useState<
+    Record<string, "ai" | "showcase">
+  >({});
 
   useEffect(() => {
     let active = true;
@@ -65,16 +70,35 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
 
   if (error) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-16 text-center text-coral">
-        {error}
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-4">
+        <div
+          role="alert"
+          className="rounded-[12px] border border-danger/35 bg-danger/10 p-5 text-sm font-semibold text-danger"
+        >
+          {error}
+        </div>
+        <Link
+          href="/"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border border-hairline bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-subtle transition"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>{locale === "tr" ? "Ana sayfaya dön" : "Back to home"}</span>
+        </Link>
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-16 text-center">
-        <Loader2 className="mx-auto h-8 w-8 animate-spin text-gold" />
+      <div
+        role="status"
+        aria-live="polite"
+        className="mx-auto max-w-2xl px-4 py-20 text-center space-y-3"
+      >
+        <Loader2 className="mx-auto h-8 w-8 animate-spin text-brass" />
+        <p className="text-sm text-muted">
+          {locale === "tr" ? "Sonuç yükleniyor..." : "Loading result..."}
+        </p>
       </div>
     );
   }
@@ -96,6 +120,7 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
         verdict,
         slotMapping: snapshot.slotMapping,
         renderedScenes: snapshot.renderedScenes,
+        uiTheme,
       });
       webPlatformAdapter.downloadBlob(blob, `overbid-${roomCode}.png`);
     } finally {
@@ -105,15 +130,30 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 space-y-6">
-      <div className="rounded-2xl border border-gold/40 bg-surface p-6 text-center space-y-2">
-        <Trophy className="mx-auto h-9 w-9 text-gold" />
-        <div className="text-xs font-bold uppercase tracking-widest text-gold">
-          {snapshot.theme.title[locale]} • #{roomCode}
+      <div className="flex items-center justify-between">
+        <Link
+          href="/"
+          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[8px] border border-hairline bg-surface px-3 text-xs font-semibold text-ink hover:bg-subtle transition"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 text-muted" />
+          <span>{locale === "tr" ? "Yeni oda" : "New match"}</span>
+        </Link>
+        <span className="font-mono text-xs text-muted tabular-nums">
+          #{roomCode}
+        </span>
+      </div>
+
+      <section className="rounded-[16px] border border-brass/50 bg-surface p-6 sm:p-8 text-center space-y-3 shadow-sm">
+        <div className="inline-flex items-center gap-1.5 rounded-full border border-brass/35 bg-brass/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
+          <Trophy className="h-3.5 w-3.5" />
+          <span>
+            {snapshot.theme.title[locale]} · #{roomCode}
+          </span>
         </div>
-        <h1 className="font-display text-3xl font-extrabold text-white">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
           {winner?.nickname ?? verdict.winner_id}
         </h1>
-        <p className="text-sm text-slate-300 max-w-2xl mx-auto">
+        <p className="mx-auto max-w-2xl text-sm sm:text-base leading-relaxed text-muted">
           {resolvePlaceholders(
             verdict.overall_commentary,
             snapshot.slotMapping,
@@ -126,13 +166,17 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
             type="button"
             disabled={exporting}
             onClick={handleExport}
-            className="inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-extrabold text-canvas hover:bg-gold-glow transition cursor-pointer"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-[10px] bg-accent px-5 py-2.5 text-sm font-bold text-accent-fg shadow-xs hover:opacity-90 transition cursor-pointer disabled:opacity-60"
           >
-            <Download className="h-4 w-4" />
+            {exporting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
             <span>{translate(locale, "judge.download_card")}</span>
           </button>
         </div>
-      </div>
+      </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {verdict.rankings
@@ -146,28 +190,98 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
             );
             if (!player) return null;
 
+            const sceneRec = snapshot.renderedScenes?.[player.id];
+            const isAiReady =
+              sceneRec?.status === "ready" && Boolean(sceneRec.r2Key);
+            const activeView = viewModeByPlayer[player.id] ?? "ai";
+
             return (
-              <div
+              <article
                 key={player.id}
-                className="rounded-2xl border border-white/10 bg-surface p-4 space-y-3"
+                className={`rounded-[14px] border p-5 space-y-3.5 ${
+                  rank.rank === 1
+                    ? "border-brass/55 bg-surface shadow-sm"
+                    : "border-hairline bg-surface"
+                }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-lg font-bold text-white">
-                    #{rank.rank} {player.nickname}
-                  </span>
-                  <span className="font-mono text-base font-extrabold text-emerald">
-                    {Math.round(rank.score_0_to_100)}/100
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-[6px] px-1.5 font-mono text-xs font-bold tabular-nums ${
+                        rank.rank === 1
+                          ? "bg-brass text-brass-fg"
+                          : "border border-hairline bg-subtle text-muted"
+                      }`}
+                    >
+                      #{rank.rank}
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="font-display text-xl font-bold text-ink truncate">
+                        {player.nickname}
+                      </h2>
+                      <p className="font-mono text-xs text-muted tabular-nums">
+                        ${player.totalSpent}{" "}
+                        {locale === "tr" ? "harcandı" : "spent"} ·{" "}
+                        {player.ownedItems.length}/{player.maxSlots}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="font-mono text-xl font-bold text-positive tabular-nums shrink-0">
+                    {Math.round(rank.score_0_to_100)}
+                    <span className="text-xs font-medium text-muted">/100</span>
                   </span>
                 </div>
 
-                {snapshot.renderedScenes?.[player.id]?.status === "ready" &&
-                snapshot.renderedScenes[player.id]?.r2Key ? (
-                  <div className="overflow-hidden rounded-xl border border-gold/30 bg-canvas">
+                {isAiReady && (
+                  <fieldset className="inline-flex rounded-[8px] border border-hairline bg-subtle p-1 gap-1">
+                    <legend className="sr-only">
+                      {locale === "tr" ? "Görünüm seçimi" : "View mode"}
+                    </legend>
+                    <button
+                      type="button"
+                      aria-pressed={activeView === "ai"}
+                      onClick={() =>
+                        setViewModeByPlayer((prev) => ({
+                          ...prev,
+                          [player.id]: "ai",
+                        }))
+                      }
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] px-3 text-xs font-semibold transition cursor-pointer ${
+                        activeView === "ai"
+                          ? "bg-accent text-accent-fg shadow-xs"
+                          : "text-muted hover:text-ink"
+                      }`}
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>{locale === "tr" ? "AI Sahne" : "AI Scene"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={activeView === "showcase"}
+                      onClick={() =>
+                        setViewModeByPlayer((prev) => ({
+                          ...prev,
+                          [player.id]: "showcase",
+                        }))
+                      }
+                      className={`inline-flex min-h-[36px] items-center rounded-[6px] px-3 text-xs font-semibold transition cursor-pointer ${
+                        activeView === "showcase"
+                          ? "bg-accent text-accent-fg shadow-xs"
+                          : "text-muted hover:text-ink"
+                      }`}
+                    >
+                      {locale === "tr" ? "Koleksiyon Vitrini" : "Showcase"}
+                    </button>
+                  </fieldset>
+                )}
+
+                {isAiReady && activeView === "ai" ? (
+                  <div className="overflow-hidden rounded-[10px] border border-brass/40 bg-niche">
                     <img
-                      src={`${ASSETS_BASE}/${snapshot.renderedScenes[player.id]?.r2Key}`}
+                      src={`${ASSETS_BASE}/${sceneRec?.r2Key}`}
                       alt={`${player.nickname} AI scene`}
                       crossOrigin="anonymous"
-                      className="w-full aspect-video object-cover"
+                      className="aspect-video w-full object-cover"
                     />
                   </div>
                 ) : (
@@ -179,7 +293,7 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
                 )}
 
                 {roast && (
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-sm leading-relaxed text-ink">
                     {resolvePlaceholders(
                       roast.roast,
                       snapshot.slotMapping,
@@ -187,7 +301,7 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
                     )}
                   </p>
                 )}
-              </div>
+              </article>
             );
           })}
       </div>

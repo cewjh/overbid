@@ -47,6 +47,7 @@ export function RoastPodium({
   isHost,
 }: RoastPodiumProps) {
   const locale = useGameStore((s) => s.locale);
+  const uiTheme = useGameStore((s) => s.uiTheme);
   const sendMessage = useGameStore((s) => s.sendMessage);
   const themes = useGameStore((s) => s.themes);
 
@@ -82,6 +83,7 @@ export function RoastPodium({
         verdict: finalVerdict,
         slotMapping,
         renderedScenes,
+        uiTheme,
       });
       webPlatformAdapter.downloadBlob(
         blob,
@@ -106,6 +108,7 @@ export function RoastPodium({
         verdict: finalVerdict,
         slotMapping,
         renderedScenes,
+        uiTheme,
       });
       const file = new File([blob], `overbid-${roomState.roomCode}.png`, {
         type: "image/png",
@@ -146,32 +149,39 @@ export function RoastPodium({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10 space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6 py-4 sm:py-8">
       {!finalVerdict && (
-        <div className="flex items-center justify-center gap-3 rounded-2xl border border-gold/30 bg-gold/10 px-5 py-4 text-sm font-semibold text-gold">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-center gap-3 rounded-[12px] border border-brass/35 bg-brass/10 px-5 py-4 text-sm font-semibold text-brass"
+        >
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>{translate(locale, "judge.loading")}</span>
         </div>
       )}
 
       {judgeResetNotice && (
-        <div className="flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-2.5 text-xs font-semibold text-amber-300">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div
+          role="alert"
+          className="flex items-center gap-2 rounded-[10px] border border-brass/40 bg-brass/10 px-4 py-2.5 text-xs font-medium text-ink"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0 text-brass" />
           <span>{translate(locale, "judge.fallback_notice")}</span>
         </div>
       )}
 
       {winnerPlayer && (
-        <div className="rounded-2xl border border-gold/50 bg-gradient-to-br from-gold/20 via-surface to-surface p-6 text-center shadow-2xl">
-          <Trophy className="mx-auto h-10 w-10 text-gold mb-2" />
-          <div className="text-xs font-bold uppercase tracking-widest text-gold">
-            {translate(locale, "judge.winner")}
+        <section className="rounded-[16px] border border-brass/50 bg-surface p-6 sm:p-8 text-center shadow-sm">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-brass/35 bg-brass/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brass">
+            <Trophy className="h-3.5 w-3.5" />
+            <span>{translate(locale, "judge.winner")}</span>
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1">
+          <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink">
             {winnerPlayer.nickname}
           </h2>
           {activeVerdict?.overall_commentary && (
-            <p className="mt-3 max-w-2xl mx-auto text-sm sm:text-base text-slate-200 leading-relaxed">
+            <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-muted">
               {resolvePlaceholders(
                 activeVerdict.overall_commentary,
                 slotMapping,
@@ -179,11 +189,11 @@ export function RoastPodium({
               )}
             </p>
           )}
-        </div>
+        </section>
       )}
 
       {!winnerPlayer && activeVerdict?.overall_commentary && (
-        <div className="rounded-2xl border border-white/10 bg-surface p-5 text-sm text-slate-200">
+        <div className="rounded-[12px] border border-hairline bg-surface p-5 text-sm leading-relaxed text-muted">
           {resolvePlaceholders(
             activeVerdict.overall_commentary,
             slotMapping,
@@ -201,46 +211,65 @@ export function RoastPodium({
             (r) => r?.slot_id === entry.slot_id,
           );
           const isWinner = entry.slot_id === winnerSlotId;
+          const sceneRec = player ? renderedScenes[player.id] : undefined;
+          const isAiReady =
+            sceneRec?.status === "ready" && Boolean(sceneRec.r2Key);
+          const activeView = player
+            ? (viewModeByPlayer[player.id] ?? "ai")
+            : "showcase";
 
           return (
-            <div
+            <article
               key={entry.slot_id}
-              className={`rounded-2xl border p-5 space-y-3 ${
+              className={`rounded-[14px] border p-5 space-y-4 transition-colors ${
                 isWinner
-                  ? "border-gold/50 bg-surface-elevated"
-                  : "border-white/10 bg-surface"
+                  ? "border-brass/60 bg-surface shadow-sm"
+                  : "border-hairline bg-surface"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
                   {rankInfo?.rank && (
                     <span
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-lg font-mono text-xs font-extrabold ${
+                      className={`inline-flex h-7 min-w-7 shrink-0 items-center justify-center rounded-[6px] px-1.5 font-mono text-xs font-bold tabular-nums ${
                         rankInfo.rank === 1
-                          ? "bg-gold text-canvas"
-                          : "bg-white/10 text-slate-200"
+                          ? "bg-brass text-brass-fg"
+                          : "border border-hairline bg-subtle text-muted"
                       }`}
                     >
                       #{rankInfo.rank}
                     </span>
                   )}
-                  <span className="font-display text-lg font-bold text-white">
-                    {player?.nickname ?? entry.slot_id}
-                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-xl font-bold text-ink truncate">
+                      {player?.nickname ?? entry.slot_id}
+                    </h3>
+                    {player && (
+                      <p className="font-mono text-xs text-muted tabular-nums">
+                        ${player.totalSpent}{" "}
+                        {locale === "tr" ? "harcandı" : "spent"} ·{" "}
+                        {player.ownedItems.length}/{player.maxSlots}
+                      </p>
+                    )}
+                  </div>
                 </div>
 
                 {typeof rankInfo?.score_0_to_100 === "number" && (
-                  <span className="font-mono text-lg font-extrabold text-emerald tabular-nums">
-                    {Math.round(rankInfo.score_0_to_100)}/100
+                  <span className="font-mono text-xl font-bold text-positive tabular-nums shrink-0">
+                    {Math.round(rankInfo.score_0_to_100)}
+                    <span className="text-xs font-medium text-muted">/100</span>
                   </span>
                 )}
               </div>
 
               {player && (
-                <div className="space-y-2">
-                  {renderedScenes[player.id]?.status === "pending" && (
-                    <div className="flex items-center gap-2 rounded-lg border border-gold/25 bg-gold/10 px-3 py-1.5 text-[11px] font-medium text-gold">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <div className="space-y-2.5">
+                  {sceneRec?.status === "pending" && (
+                    <div
+                      role="status"
+                      className="flex items-center gap-2 rounded-[8px] border border-brass/30 bg-brass/10 px-3 py-1.5 text-xs font-medium text-brass"
+                    >
+                      <Loader2 className="h-3.5 w-3.5 animate-spin shrink-0" />
                       <span>
                         {locale === "tr"
                           ? "AI final sahnesi oluşturuluyor..."
@@ -249,56 +278,56 @@ export function RoastPodium({
                     </div>
                   )}
 
-                  {renderedScenes[player.id]?.status === "ready" &&
-                    renderedScenes[player.id]?.r2Key && (
-                      <div className="flex items-center gap-1.5 text-[11px]">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setViewModeByPlayer((p) => ({
-                              ...p,
-                              [player.id]: "ai",
-                            }))
-                          }
-                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-semibold transition cursor-pointer ${
-                            (viewModeByPlayer[player.id] ?? "ai") === "ai"
-                              ? "bg-gold text-canvas"
-                              : "bg-white/5 text-slate-300"
-                          }`}
-                        >
-                          <Sparkles className="h-3 w-3" />
-                          <span>
-                            {locale === "tr" ? "AI Sahne" : "AI Scene"}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setViewModeByPlayer((p) => ({
-                              ...p,
-                              [player.id]: "showcase",
-                            }))
-                          }
-                          className={`rounded-md px-2.5 py-1 font-semibold transition cursor-pointer ${
-                            viewModeByPlayer[player.id] === "showcase"
-                              ? "bg-gold text-canvas"
-                              : "bg-white/5 text-slate-300"
-                          }`}
-                        >
-                          {locale === "tr" ? "Koleksiyon Vitrini" : "Showcase"}
-                        </button>
-                      </div>
-                    )}
+                  {isAiReady && (
+                    <fieldset className="inline-flex rounded-[8px] border border-hairline bg-subtle p-1 gap-1">
+                      <legend className="sr-only">
+                        {locale === "tr" ? "Görünüm seçimi" : "View mode"}
+                      </legend>
+                      <button
+                        type="button"
+                        aria-pressed={activeView === "ai"}
+                        onClick={() =>
+                          setViewModeByPlayer((prev) => ({
+                            ...prev,
+                            [player.id]: "ai",
+                          }))
+                        }
+                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] px-3 text-xs font-semibold transition cursor-pointer ${
+                          activeView === "ai"
+                            ? "bg-accent text-accent-fg shadow-xs"
+                            : "text-muted hover:text-ink"
+                        }`}
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>{locale === "tr" ? "AI Sahne" : "AI Scene"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={activeView === "showcase"}
+                        onClick={() =>
+                          setViewModeByPlayer((prev) => ({
+                            ...prev,
+                            [player.id]: "showcase",
+                          }))
+                        }
+                        className={`inline-flex min-h-[36px] items-center rounded-[6px] px-3 text-xs font-semibold transition cursor-pointer ${
+                          activeView === "showcase"
+                            ? "bg-accent text-accent-fg shadow-xs"
+                            : "text-muted hover:text-ink"
+                        }`}
+                      >
+                        {locale === "tr" ? "Koleksiyon Vitrini" : "Showcase"}
+                      </button>
+                    </fieldset>
+                  )}
 
-                  {renderedScenes[player.id]?.status === "ready" &&
-                  renderedScenes[player.id]?.r2Key &&
-                  (viewModeByPlayer[player.id] ?? "ai") === "ai" ? (
-                    <div className="overflow-hidden rounded-xl border border-gold/30 bg-canvas">
+                  {isAiReady && activeView === "ai" ? (
+                    <div className="overflow-hidden rounded-[10px] border border-brass/40 bg-niche">
                       <img
-                        src={`${ASSETS_BASE}/${renderedScenes[player.id]?.r2Key}`}
+                        src={`${ASSETS_BASE}/${sceneRec?.r2Key}`}
                         alt={`${player.nickname} AI scene`}
                         crossOrigin="anonymous"
-                        className="w-full aspect-video object-cover"
+                        className="aspect-video w-full object-cover"
                       />
                     </div>
                   ) : (
@@ -312,7 +341,7 @@ export function RoastPodium({
               )}
 
               {entry.roast && (
-                <p className="text-sm text-slate-200 leading-relaxed">
+                <p className="text-sm leading-relaxed text-ink">
                   {resolvePlaceholders(
                     entry.roast,
                     slotMapping,
@@ -321,25 +350,25 @@ export function RoastPodium({
                 </p>
               )}
 
-              <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
-                <div className="rounded-xl bg-emerald/10 border border-emerald/20 p-2.5">
-                  <div className="text-[10px] font-bold uppercase text-emerald">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+                <div className="rounded-[10px] border border-positive/25 bg-positive/10 p-3">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-positive">
                     {translate(locale, "judge.best_buy")}
                   </div>
-                  <div className="mt-0.5 font-semibold text-white truncate">
+                  <div className="mt-0.5 font-semibold text-ink truncate">
                     {entry.best_buy ?? "..."}
                   </div>
                 </div>
-                <div className="rounded-xl bg-coral/10 border border-coral/20 p-2.5">
-                  <div className="text-[10px] font-bold uppercase text-coral">
+                <div className="rounded-[10px] border border-danger/25 bg-danger/10 p-3">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-danger">
                     {translate(locale, "judge.worst_overpay")}
                   </div>
-                  <div className="mt-0.5 font-semibold text-white truncate">
+                  <div className="mt-0.5 font-semibold text-ink truncate">
                     {entry.worst_overpay ?? "..."}
                   </div>
                 </div>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>
@@ -350,7 +379,7 @@ export function RoastPodium({
             type="button"
             disabled={exporting}
             onClick={handleDownloadPng}
-            className="inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-3 text-sm font-extrabold text-canvas shadow-lg shadow-gold/20 hover:bg-gold-glow transition cursor-pointer disabled:opacity-60"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-[10px] bg-accent px-5 py-2.5 text-sm font-bold text-accent-fg shadow-xs hover:opacity-90 transition cursor-pointer disabled:opacity-60"
           >
             {exporting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -364,21 +393,21 @@ export function RoastPodium({
             type="button"
             disabled={exporting}
             onClick={handleShare}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-surface-elevated px-4 py-3 text-sm font-bold text-white hover:border-gold/50 transition cursor-pointer disabled:opacity-60"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-[10px] border border-strong bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-subtle transition cursor-pointer disabled:opacity-60"
           >
-            <Share2 className="h-4 w-4 text-gold" />
+            <Share2 className="h-4 w-4" />
             <span>{translate(locale, "judge.share_card")}</span>
           </button>
 
           <button
             type="button"
             onClick={handleCopyPermalink}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-surface-elevated px-4 py-3 text-sm font-bold text-white hover:border-gold/50 transition cursor-pointer"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-[10px] border border-hairline bg-surface px-4 py-2.5 text-sm font-semibold text-ink hover:bg-subtle transition cursor-pointer"
           >
             {copiedLink ? (
-              <Check className="h-4 w-4 text-emerald" />
+              <Check className="h-4 w-4 text-positive" />
             ) : (
-              <Copy className="h-4 w-4 text-gold" />
+              <Copy className="h-4 w-4 text-muted" />
             )}
             <span>{translate(locale, "judge.copy_permalink")}</span>
           </button>
@@ -387,7 +416,7 @@ export function RoastPodium({
             <button
               type="button"
               onClick={() => sendMessage({ type: "rematch" })}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald px-5 py-3 text-sm font-extrabold text-slate-950 hover:brightness-110 transition cursor-pointer"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-[10px] border border-brass/45 bg-brass/12 px-5 py-2.5 text-sm font-bold text-brass hover:bg-brass/20 transition cursor-pointer"
             >
               <RotateCcw className="h-4 w-4" />
               <span>{translate(locale, "judge.rematch")}</span>
