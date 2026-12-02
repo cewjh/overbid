@@ -207,7 +207,7 @@
 
 ### Phase 5 — Verification, Deploy & Plan Archive
 
-- [ ] **Commit 21:** `ci(deploy): add GitHub Actions auto-deploy workflow for D1 migrations and Cloudflare Workers`
+- [x] **Commit 21:** `ci(deploy): add GitHub Actions auto-deploy workflow for D1 migrations and Cloudflare Workers`
   - Files: `.github/workflows/deploy.yml`
   - Work: Configure `push` on `main` + `workflow_dispatch` with `concurrency: { group: deploy-production, cancel-in-progress: false }`, full Tier 1–2 test + `vite build` gate, `pnpm --filter @overbid/web exec wrangler d1 migrations apply overbid-db --remote` (`NO_D1_WARNING: true`), `cloudflare/wrangler-action@v4` deploy, and post-deploy `/api/health` check; verify required GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) and Cloudflare runtime secrets (`wrangler secret put GOOGLE_GENERATIVE_AI_API_KEY`, `LANGFUSE_SECRET_KEY`).
   - Proof: `pnpm biome check . && pnpm test && pnpm --filter @overbid/web build`

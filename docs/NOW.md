@@ -1,12 +1,11 @@
 # NOW — Current Workspace State
 
 - **Last updated:** 2026-12-02
-- **Current milestone:** Phase 3 & 4 complete (Commit 15 DSLR photorealistic assets + R2/D1 seeded) — starting Phase 5 deploy & verification.
+- **Current milestone:** Commit 21 deployed (`https://overbid.cewjh-i.workers.dev`) — executing Commit 22 E2E & live LLM verification.
 
 ## Next, in Order
-1. Commit 21: add `.github/workflows/deploy.yml`, deploy Worker + runtime secrets (`wrangler secret put`), configure GitHub secrets.
-2. Commit 22: Tier 3 browser E2E (`browser` subagent), live DeepEval/Langfuse check, live `/api/health` smoke test.
-3. Final Commit: archive `overbid-mvp.md`, finalize `docs/NOW.md`, push `main`.
+1. Commit 22: Tier 3 browser E2E (`browser` subagent), live DeepEval/Langfuse check, live `/api/health` & `/api/themes` verification.
+2. Final Commit: archive `overbid-mvp.md`, finalize `docs/NOW.md`, push `main`.
 
 ## Locked Decisions
 - **Repo:** `cewjh/overbid` (Public, strict `.gitignore` + secret scan).

@@ -1,0 +1,89 @@
+name: Deploy Production
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  quality-gate:
+    name: Tier 1 & 2 Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Biome lint & format check
+        run: pnpm biome check .
+
+      - name: TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: Workspace tests
+        run: pnpm test
+
+      - name: Python pipeline deterministic tests
+        run: |
+          uv --directory tools/pipeline sync --dev
+          uv --directory tools/pipeline run overbid-pipeline validate output/themes.json
+          uv --directory tools/pipeline run pytest -m "not live_llm"
+
+      - name: Production Vite + Worker build
+        run: pnpm --filter @overbid/web build
+
+  deploy:
+    name: Migrate D1 & Deploy Cloudflare Worker
+    needs: quality-gate
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build production bundle
+        run: pnpm --filter @overbid/web build
+
+      - name: Apply remote D1 migrations first
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          NO_D1_WARNING: "true"
+        run: pnpm --filter @overbid/web exec wrangler d1 migrations apply overbid-db --remote
+
+      - name: Deploy Worker, Static Assets & Durable Objects
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: apps/web
+
+      - name: Verify live production health endpoint
+        run: |
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 https://overbid.cewjh-i.workers.dev/api/health
