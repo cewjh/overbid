@@ -6934,6 +6934,1753 @@
           "r2_key": "themes/car-garage/items/warehouse-forklift.webp"
         }
       ]
+    },
+    {
+      "id": "theme-desert-island",
+      "slug": "desert-island",
+      "title": {
+        "tr": "Issız Ada Hayatta Kalma",
+        "en": "Desert Island Survival"
+      },
+      "desc": {
+        "tr": "Issız bir tropik adaya düştün: akıllı bir kurtuluş kiti mi, lüks bir kumsal kampı mı, yoksa AI Jüri'yi kahkahaya boğacak bir hayatta kalma faciası mı kuracaksın?",
+        "en": "Stranded on a desert island: build a smart rescue kit, a luxury beach resort, or an absurd survival disaster that cracks up the AI Judge."
+      },
+      "layout_mode": "scene_slots",
+      "aspect_ratio": "16:9",
+      "bg_r2_key": "themes/desert-island/bg.webp",
+      "items": [
+        {
+          "id": "desert-island-solar-water-desalinator",
+          "slug": "solar-water-desalinator",
+          "name": {
+            "tr": "Güneş Panelli Tatlı Su Arıtıcısı",
+            "en": "Solar Water Desalinator"
+          },
+          "desc": {
+            "tr": "Tuzlu okyanus suyunu güneş enerjisiyle içilebilir tatlı suya çeviren kompakt deniz tipi arıtıcı.",
+            "en": "Compact marine solar desalinator that turns salty ocean water into clean drinking water with pure sunlight."
+          },
+          "base_value": 95,
+          "slot_key": "camp_zone",
+          "scene_x": 12.0,
+          "scene_y": 48.0,
+          "scene_w": 18.0,
+          "z_index": 15,
+          "synergy_tags": ["water", "survival", "power"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Artık deniz suyu değil, soğuk tatlı su içiyoruz!"],
+              "en": ["No more seawater—pure fresh water on tap!"]
+            },
+            "onOverpay": {
+              "tr": ["Biraz pahalı ama susuz kalmaktan iyidir."],
+              "en": ["Pricey, yet infinitely cheaper than dehydration."]
+            },
+            "onPass": {
+              "tr": ["Hindistan cevizi suyuyla idare ederim şimdilik."],
+              "en": ["I'll gamble on coconut water for now."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/solar-water-desalinator.webp"
+        },
+        {
+          "id": "desert-island-rugged-satellite-phone",
+          "slug": "rugged-satellite-phone",
+          "name": {
+            "tr": "Uydu Telefonu",
+            "en": "Rugged Satellite Phone"
+          },
+          "desc": {
+            "tr": "Adanın ortasından bile kurtarma ekibine doğrudan sinyal gönderebilen zırhlı uydu telefonu.",
+            "en": "Armored satellite handset capable of dialing a rescue chopper from the middle of nowhere."
+          },
+          "base_value": 96,
+          "slot_key": "pack_tools",
+          "scene_x": 28.0,
+          "scene_y": 52.0,
+          "scene_w": 15.0,
+          "z_index": 16,
+          "synergy_tags": ["escape", "survival", "power"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Alo sahil güvenlik, konum atıyorum!"],
+              "en": ["Coast Guard, sending coordinates right now!"]
+            },
+            "onOverpay": {
+              "tr": ["Servet ödedim ama bilet fiyatından ucuza kurtuldum."],
+              "en": ["Cost a fortune, still cheaper than a rescue charter."]
+            },
+            "onPass": {
+              "tr": ["Burada biraz daha kafa dinlemek istiyorum."],
+              "en": ["Maybe I want a few more quiet days off-grid."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/rugged-satellite-phone.webp"
+        },
+        {
+          "id": "desert-island-motorized-inflatable-boat",
+          "slug": "motorized-inflatable-boat",
+          "name": {
+            "tr": "Şişme Motorlu Bot",
+            "en": "Motorized Inflatable Boat"
+          },
+          "desc": {
+            "tr": "Kıyıdan doğrudan açık denize çıkıp adadan kaçmanı sağlayan dıştan motorlu sağlam şişme bot.",
+            "en": "Heavy-duty inflatable dinghy with an outboard motor—your express ticket off this sandbar."
+          },
+          "base_value": 94,
+          "slot_key": "shore_gear",
+          "scene_x": 48.0,
+          "scene_y": 58.0,
+          "scene_w": 22.0,
+          "z_index": 18,
+          "synergy_tags": ["escape", "luxury"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Motoru çalıştırın, akşam yemeğine şehre dönüyoruz!"],
+              "en": ["Fire up the outboard, we're making dinner in town!"]
+            },
+            "onOverpay": {
+              "tr": ["Bütçe bitti ama adada kalmaktan iyidir."],
+              "en": ["Wallet's empty, yet I'm already halfway home."]
+            },
+            "onPass": {
+              "tr": ["Benzin bitene kadar kürekçilere şans dilerim."],
+              "en": ["Good luck when that fuel tank runs dry."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/motorized-inflatable-boat.webp"
+        },
+        {
+          "id": "desert-island-bamboo-sail-raft",
+          "slug": "bamboo-sail-raft",
+          "name": {
+            "tr": "Yelkenli Bambu Sal",
+            "en": "Bamboo Sail Raft"
+          },
+          "desc": {
+            "tr": "Kenevir halatla bağlanmış kalın bambu gövdeleri ve kanvas yelkeniyle rüzgarı yakalayan klasik kaçış salı.",
+            "en": "Hand-lashed bamboo log raft with a canvas square sail built to catch the trade winds."
+          },
+          "base_value": 84,
+          "slot_key": "shore_gear",
+          "scene_x": 68.0,
+          "scene_y": 56.0,
+          "scene_w": 22.0,
+          "z_index": 17,
+          "synergy_tags": ["escape", "survival"],
+          "anti_synergy_tags": ["chaos", "luxury"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Rüzgar arkamızda, macera başlıyor!"],
+              "en": ["Trade winds at our back—setting sail!"]
+            },
+            "onOverpay": {
+              "tr": ["Bambu için fazla ödedim ama yüzmekten iyidir."],
+              "en": ["Overpaid for bamboo, beats swimming with sharks."]
+            },
+            "onPass": {
+              "tr": ["Dalgalarda dağılırsa izlemesi bedava."],
+              "en": ["Free entertainment when the first big wave hits."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/bamboo-sail-raft.webp"
+        },
+        {
+          "id": "desert-island-portable-solar-station",
+          "slug": "portable-solar-station",
+          "name": {
+            "tr": "Taşınabilir Solar Jeneratör",
+            "en": "Portable Solar Power Station"
+          },
+          "desc": {
+            "tr": "Katlanır güneş paneliyle birlikte çalışan, tüm kamp ekipmanlarına kesintisiz enerji sağlayan güç istasyonu.",
+            "en": "Rugged portable lithium power station paired with a solar panel for off-grid island electricity."
+          },
+          "base_value": 88,
+          "slot_key": "camp_zone",
+          "scene_x": 18.0,
+          "scene_y": 44.0,
+          "scene_w": 17.0,
+          "z_index": 14,
+          "synergy_tags": ["power", "survival", "luxury"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Adada kendi elektrik şebekemi kurdum!"],
+              "en": ["Just launched my own private island power grid!"]
+            },
+            "onOverpay": {
+              "tr": ["Elektrik faturası yok diye kaptırdım gitti."],
+              "en": ["Couldn't resist zero utility bills."]
+            },
+            "onPass": {
+              "tr": ["Güneş batınca ateş başında ısınırız."],
+              "en": ["Campfire light works fine after sundown."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/portable-solar-station.webp"
+        },
+        {
+          "id": "desert-island-luxury-glamping-tent",
+          "slug": "luxury-glamping-tent",
+          "name": {
+            "tr": "Lüks Safari Kamp Çadırı",
+            "en": "Luxury Glamping Canvas Tent"
+          },
+          "desc": {
+            "tr": "Kalın pamuklu kanvas duvarları ve ferah iç hacmiyle ıssız kumsalı beş yıldızlı otele çeviren çadır.",
+            "en": "Spacious cotton-canvas bell glamping tent that upgrades bare sand into a five-star island suite."
+          },
+          "base_value": 86,
+          "slot_key": "beach_hero",
+          "scene_x": 36.0,
+          "scene_y": 38.0,
+          "scene_w": 24.0,
+          "z_index": 12,
+          "synergy_tags": ["shelter", "luxury", "morale"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kumsalda süit oda konforu!"],
+              "en": ["Five-star beachfront suite secured!"]
+            },
+            "onOverpay": {
+              "tr": ["Kira ödemiyoruz sonuçta, lüksten kısmadım."],
+              "en": ["No rent out here, might as well splurge on comfort."]
+            },
+            "onPass": {
+              "tr": ["Yıldızların altında uyumak bedava."],
+              "en": ["Sleeping under the stars costs nothing."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/luxury-glamping-tent.webp"
+        },
+        {
+          "id": "desert-island-carbon-speargun-kit",
+          "slug": "carbon-speargun-kit",
+          "name": {
+            "tr": "Profesyonel Zıpkın & Dalma Seti",
+            "en": "Pro Speargun & Diving Kit"
+          },
+          "desc": {
+            "tr": "Resiflerde taze balık avlamak için karbon gövdeli profesyonel zıpkın ve ağırlık kemeri seti.",
+            "en": "Carbon-fiber reef speargun and diving weight belt for landing fresh protein right off the shore."
+          },
+          "base_value": 82,
+          "slot_key": "shore_gear",
+          "scene_x": 58.0,
+          "scene_y": 52.0,
+          "scene_w": 18.0,
+          "z_index": 19,
+          "synergy_tags": ["food", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Akşam menüsünde taze ızgara levrek var!"],
+              "en": ["Fresh reef catch on the grill tonight!"]
+            },
+            "onOverpay": {
+              "tr": ["Biraz tuzlu oldu ama balıkla çıkarırız."],
+              "en": ["Steep entry price, fresh sashimi pays it back."]
+            },
+            "onPass": {
+              "tr": ["Vejetaryen hindistan cevizi diyeti bana yeter."],
+              "en": ["I'll stick to a coconut diet, thanks."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/carbon-speargun-kit.webp"
+        },
+        {
+          "id": "desert-island-waterproof-trauma-chest",
+          "slug": "waterproof-trauma-chest",
+          "name": {
+            "tr": "Tıbbi Müdahale Sandığı",
+            "en": "Waterproof Medical Trauma Chest"
+          },
+          "desc": {
+            "tr": "Güneş yanığı, kesik ve acil durumlar için tam donanımlı su geçirmez sert ilk yardım sandığı.",
+            "en": "Hard-shell waterproof trauma kit packed for reef cuts, heatstroke, and island emergencies."
+          },
+          "base_value": 85,
+          "slot_key": "pack_tools",
+          "scene_x": 74.0,
+          "scene_y": 48.0,
+          "scene_w": 16.0,
+          "z_index": 20,
+          "synergy_tags": ["survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["İlk kural: enfeksiyon kapmadan hayatta kal!"],
+              "en": ["Rule one on any island: stay healthy enough to leave."]
+            },
+            "onOverpay": {
+              "tr": ["Sağlığa paha biçilmez dedim bastım parayı."],
+              "en": ["Can't put a price tag on medical insurance."]
+            },
+            "onPass": {
+              "tr": ["Dikkatli yürürsem çizik bile almam."],
+              "en": ["Watch where you step and you're fine."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/waterproof-trauma-chest.webp"
+        },
+        {
+          "id": "desert-island-epirb-flare-rescue-kit",
+          "slug": "epirb-flare-rescue-kit",
+          "name": {
+            "tr": "İşaret Fişeği & EPIRB Kurtarma Kiti",
+            "en": "Marine Flare & EPIRB Rescue Kit"
+          },
+          "desc": {
+            "tr": "Geçen gemi ve uçakların dikkatini anında çeken acil durum EPIRB vericisi ve deniz işaret fişekleri.",
+            "en": "Distress EPIRB beacon, marine hand flares, and whistle built to flag down passing ships and aircraft."
+          },
+          "base_value": 90,
+          "slot_key": "pack_tools",
+          "scene_x": 14.0,
+          "scene_y": 56.0,
+          "scene_w": 16.0,
+          "z_index": 21,
+          "synergy_tags": ["escape", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["İlk geçen gemi bizi doğrudan alacak!"],
+              "en": ["First ship on the horizon is picking us up!"]
+            },
+            "onOverpay": {
+              "tr": ["Havai fişek gibi görünse de kurtuluş bileti bu."],
+              "en": ["Expensive fireworks, unless they save your life."]
+            },
+            "onPass": {
+              "tr": ["Ateş yakıp duman çıkarırım daha ekonomik."],
+              "en": ["Smoke signals are free and classic."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/epirb-flare-rescue-kit.webp"
+        },
+        {
+          "id": "desert-island-rainwater-purifier-tower",
+          "slug": "rainwater-purifier-tower",
+          "name": {
+            "tr": "Yağmur Suyu Toplama & Filtre Kulesi",
+            "en": "Rainwater Collector & Filter Tower"
+          },
+          "desc": {
+            "tr": "Tropik yağmurları huniyle toplayıp paslanmaz çelik filtreden geçiren yerçekimli temiz su kulesi.",
+            "en": "Collapsible rainwater catchment funnel feeding straight into a stainless-steel gravity purifier."
+          },
+          "base_value": 78,
+          "slot_key": "camp_zone",
+          "scene_x": 32.0,
+          "scene_y": 46.0,
+          "scene_w": 16.0,
+          "z_index": 13,
+          "synergy_tags": ["water", "shelter", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Muson yağmuru yağdıkça suyumuz hazır!"],
+              "en": ["Every tropical downpour fills our clean reservoir!"]
+            },
+            "onOverpay": {
+              "tr": ["Filtreye çok verdim ama mideyi garantiye aldım."],
+              "en": ["Paid extra to keep my stomach intact."]
+            },
+            "onPass": {
+              "tr": ["Yapraklardan damlayan su neyime yetmiyor?"],
+              "en": ["Morning dew on palm leaves works too."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/rainwater-purifier-tower.webp"
+        },
+        {
+          "id": "desert-island-emergency-ration-buckets",
+          "slug": "emergency-ration-buckets",
+          "name": {
+            "tr": "30 Günlük Acil Erzak Varili",
+            "en": "30-Day Emergency Ration Barrel"
+          },
+          "desc": {
+            "tr": "Neme ve sıcağa dayanıklı mühürlü varilde bir aylık yüksek kalorili acil durum kumanyası.",
+            "en": "Hermetically sealed olive-drab barrel holding thirty days of high-calorie emergency rations."
+          },
+          "base_value": 76,
+          "slot_key": "camp_zone",
+          "scene_x": 50.0,
+          "scene_y": 44.0,
+          "scene_w": 17.0,
+          "z_index": 14,
+          "synergy_tags": ["food", "survival"],
+          "anti_synergy_tags": ["chaos", "luxury"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Bir ay boyunca açlık derdi sıfır!"],
+              "en": ["Thirty straight days of guaranteed calories!"]
+            },
+            "onOverpay": {
+              "tr": ["Lezzeti tartışılır ama tok tuttuğu kesin."],
+              "en": ["Not gourmet, yet starvation isn't an option."]
+            },
+            "onPass": {
+              "tr": ["Ada meyveleri taze taze dururken konserve almam."],
+              "en": ["Why eat rations when fresh island fruit exists?"]
+            }
+          },
+          "r2_key": "themes/desert-island/items/emergency-ration-buckets.webp"
+        },
+        {
+          "id": "desert-island-expedition-sea-kayak",
+          "slug": "expedition-sea-kayak",
+          "name": {
+            "tr": "Keşif Deniz Kayağı",
+            "en": "Expedition Sea Kayak"
+          },
+          "desc": {
+            "tr": "Komşu adaları keşfetmek veya sakin denizde kıyıya kürek çekmek için çift kürekli tur kayağı.",
+            "en": "Sleek touring sea kayak with carbon double paddle for scouting nearby coves or paddling out."
+          },
+          "base_value": 80,
+          "slot_key": "shore_gear",
+          "scene_x": 66.0,
+          "scene_y": 62.0,
+          "scene_w": 22.0,
+          "z_index": 22,
+          "synergy_tags": ["escape", "morale"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Komşu koyları keşfe çıkıyoruz!"],
+              "en": ["Time to scout every neighboring cove!"]
+            },
+            "onOverpay": {
+              "tr": ["Karbon kürek fiyatına değdi sayılır."],
+              "en": ["Worth every coin for that carbon paddle."]
+            },
+            "onPass": {
+              "tr": ["Akıntıya kapılırsam geri dönmesi zor."],
+              "en": ["One strong riptide and you're sightseeing forever."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/expedition-sea-kayak.webp"
+        },
+        {
+          "id": "desert-island-bamboo-shelter-kit",
+          "slug": "bamboo-shelter-kit",
+          "name": {
+            "tr": "Bambu Barınak Kurulum Kiti",
+            "en": "Bamboo Shelter Builder Kit"
+          },
+          "desc": {
+            "tr": "Hazır kesilmiş bambu direkler, palmiye hasırı çatı panelleri ve bağlama ipleriyle hızlı kulübe seti.",
+            "en": "Pre-cut golden bamboo poles, woven palm thatch panels, and sisal twine for rapid shelter framing."
+          },
+          "base_value": 74,
+          "slot_key": "beach_hero",
+          "scene_x": 22.0,
+          "scene_y": 42.0,
+          "scene_w": 20.0,
+          "z_index": 11,
+          "synergy_tags": ["shelter", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["İki saate deniz manzaralı bungalov hazır!"],
+              "en": ["Oceanfront bamboo bungalow going up in two hours!"]
+            },
+            "onOverpay": {
+              "tr": ["Müteahhitliğe biraz pahalı başladık."],
+              "en": ["Steep construction quote, prime beachfront view."]
+            },
+            "onPass": {
+              "tr": ["Palmiye yapraklarını kendim toplarım."],
+              "en": ["I'll forage my own palm fronds for free."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/bamboo-shelter-kit.webp"
+        },
+        {
+          "id": "desert-island-heavy-duty-fishing-crate",
+          "slug": "heavy-duty-fishing-crate",
+          "name": {
+            "tr": "Profesyonel Balıkçılık Sandığı",
+            "en": "Pro Deep-Sea Fishing Tackle Box"
+          },
+          "desc": {
+            "tr": "Sağlam örgü misina, sahte yemler ve karbon makaralı oltasıyla adanın bereketini çıkaran balıkçı sandığı.",
+            "en": "Waterproof tackle crate packed with braided lines, metallic lures, and a saltwater spinning reel."
+          },
+          "base_value": 72,
+          "slot_key": "shore_gear",
+          "scene_x": 42.0,
+          "scene_y": 54.0,
+          "scene_w": 17.0,
+          "z_index": 18,
+          "synergy_tags": ["food", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Büyük balığı yakalamaya hazırız!"],
+              "en": ["Ready to reel in tonight's trophy catch!"]
+            },
+            "onOverpay": {
+              "tr": ["Olta takımına bütçenin yarısını bıraktım."],
+              "en": ["Half my stash for tackle—better bite soon."]
+            },
+            "onPass": {
+              "tr": ["Mızrak yapıp sığ suda şansımı denerim."],
+              "en": ["A sharpened stick in the shallows is free."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/heavy-duty-fishing-crate.webp"
+        },
+        {
+          "id": "desert-island-machete-flint-set",
+          "slug": "machete-flint-set",
+          "name": {
+            "tr": "Pala ve Çakmaktaşı Seti",
+            "en": "Forged Machete & Ferro Rod Set"
+          },
+          "desc": {
+            "tr": "Sık ormanı açan, hindistan cevizi kıran ve tek kıvılcımla ateş yakan dövme çelik pala ve çakmaktaşı.",
+            "en": "Hand-forged bushcraft machete paired with a thick ferrocerium rod for clearing brush and sparking fires."
+          },
+          "base_value": 68,
+          "slot_key": "pack_tools",
+          "scene_x": 60.0,
+          "scene_y": 60.0,
+          "scene_w": 16.0,
+          "z_index": 23,
+          "synergy_tags": ["survival", "food", "shelter"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Ateş de var, hindistan cevizi de kırıldı!"],
+              "en": ["Brush cleared, coconuts cracked, campfire lit!"]
+            },
+            "onOverpay": {
+              "tr": ["Çeliği kaliteli ama az daha ucuz olabilirdi."],
+              "en": ["Forged steel costs extra, yet nothing beats it."]
+            },
+            "onPass": {
+              "tr": ["Taşları birbirine sürtmek biraz sabır ister."],
+              "en": ["Two dry sticks will have to do."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/machete-flint-set.webp"
+        },
+        {
+          "id": "desert-island-marine-binoculars-compass",
+          "slug": "marine-binoculars-compass",
+          "name": {
+            "tr": "Deniz Dürbünü ve Pirinç Pusula",
+            "en": "Marine Binoculars & Brass Compass"
+          },
+          "desc": {
+            "tr": "Ufuktaki gemileri erkenden seçen su geçirmez deniz dürbünü ve klasik pirinç yön pusulası.",
+            "en": "Waterproof marine binoculars paired with a classic brass sighting compass for scanning the horizon."
+          },
+          "base_value": 64,
+          "slot_key": "pack_tools",
+          "scene_x": 76.0,
+          "scene_y": 58.0,
+          "scene_w": 15.0,
+          "z_index": 24,
+          "synergy_tags": ["escape", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Ufuktaki her yelkenliyi ilk ben göreceğim!"],
+              "en": ["Spot every ship on the horizon miles out!"]
+            },
+            "onOverpay": {
+              "tr": ["Pirinç pusula koleksiyonluk olunca fiyat arttı."],
+              "en": ["Paid a premium for polished brass optics."]
+            },
+            "onPass": {
+              "tr": ["Güneşin doğduğu yönü bulmak zor değil."],
+              "en": ["Sun rises in the east—I'll eyeball it."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/marine-binoculars-compass.webp"
+        },
+        {
+          "id": "desert-island-cast-iron-dutch-oven",
+          "slug": "cast-iron-dutch-oven",
+          "name": {
+            "tr": "Döküm Kamp Tenceresi",
+            "en": "Cast-Iron Camp Dutch Oven"
+          },
+          "desc": {
+            "tr": "Közün üstünde güveçten ekmeğe kadar her şeyi pişiren ağır ve ömürlük döküm demir kamp tenceresi.",
+            "en": "Heavy seasoned cast-iron Dutch oven built to simmer stews and bake camp bread straight over coals."
+          },
+          "base_value": 62,
+          "slot_key": "camp_zone",
+          "scene_x": 12.0,
+          "scene_y": 48.0,
+          "scene_w": 18.0,
+          "z_index": 15,
+          "synergy_tags": ["food", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Adada bile sıcak güveç keyfi!"],
+              "en": ["Slow-cooked island stew over open embers!"]
+            },
+            "onOverpay": {
+              "tr": ["Ağır tencereye ağır fatura ödedik."],
+              "en": ["Heavy iron, heavy price tag."]
+            },
+            "onPass": {
+              "tr": ["Balığı doğrudan dalın ucunda çeviririm."],
+              "en": ["Fish on a green stick tastes fine."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/cast-iron-dutch-oven.webp"
+        },
+        {
+          "id": "desert-island-woven-palm-hammock",
+          "slug": "woven-palm-hammock",
+          "name": {
+            "tr": "Örgü Kumsal Hamağı",
+            "en": "Woven Cotton Beach Hammock"
+          },
+          "desc": {
+            "tr": "İki palmiye arasına gerilip yerdeki böceklerden uzak, meltem esintisinde uyutan kalın örgü hamak.",
+            "en": "Thick woven cotton beach hammock slung between palms to keep you off the sand and above the crabs."
+          },
+          "base_value": 58,
+          "slot_key": "beach_hero",
+          "scene_x": 28.0,
+          "scene_y": 52.0,
+          "scene_w": 15.0,
+          "z_index": 16,
+          "synergy_tags": ["shelter", "morale", "luxury"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["İki palmiye arası benim yeni adresim!"],
+              "en": ["Two palms and a breeze—my new permanent address!"]
+            },
+            "onOverpay": {
+              "tr": ["Keyif için bütçeyi biraz zorladım."],
+              "en": ["Splurged on elevated afternoon naps."]
+            },
+            "onPass": {
+              "tr": ["Yerde kumun üstünde yatınca belim ağrımaz umarım."],
+              "en": ["Warm sand makes a decent mattress anyway."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/woven-palm-hammock.webp"
+        },
+        {
+          "id": "desert-island-waterproof-lantern-pair",
+          "slug": "waterproof-lantern-pair",
+          "name": {
+            "tr": "Su Geçirmez Kamp Feneri Seti",
+            "en": "Waterproof Solar Lantern Pair"
+          },
+          "desc": {
+            "tr": "Gündüz güneşten şarj olup gece tüm kampı aydınlatan iki adet su geçirmez fener.",
+            "en": "Twin solar-rechargeable waterproof camp lanterns that keep the beach bright long after sunset."
+          },
+          "base_value": 56,
+          "slot_key": "camp_zone",
+          "scene_x": 48.0,
+          "scene_y": 58.0,
+          "scene_w": 22.0,
+          "z_index": 18,
+          "synergy_tags": ["power", "shelter", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Gece karanlığında gözümüz açık kalmaz!"],
+              "en": ["No stumbling through pitch-black jungle nights!"]
+            },
+            "onOverpay": {
+              "tr": ["İkili set diye biraz yukarı çıktık."],
+              "en": ["Paid double for backup lighting."]
+            },
+            "onPass": {
+              "tr": ["Kamp ateşi zaten yeterince ışık veriyor."],
+              "en": ["Firelight has better ambiance anyway."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/waterproof-lantern-pair.webp"
+        },
+        {
+          "id": "desert-island-forged-camp-hatchet",
+          "slug": "forged-camp-hatchet",
+          "name": {
+            "tr": "Dövme Kamp Baltası",
+            "en": "Forged Bushcraft Camp Hatchet"
+          },
+          "desc": {
+            "tr": "Barınak direği yontmak ve yakacak odun hazırlamak için hikori saplı dövme çelik kamp baltası.",
+            "en": "Oiled hickory bushcraft hatchet with leather sheath for splitting firewood and shaping shelter timber."
+          },
+          "base_value": 60,
+          "slot_key": "pack_tools",
+          "scene_x": 68.0,
+          "scene_y": 56.0,
+          "scene_w": 22.0,
+          "z_index": 17,
+          "synergy_tags": ["shelter", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Odun da yarılır, kulübe de kurulur!"],
+              "en": ["Firewood split and timber framed in minutes!"]
+            },
+            "onOverpay": {
+              "tr": ["Deri kılıfına kadar kaliteli ama pahalı."],
+              "en": ["Quality steel hurts the budget slightly."]
+            },
+            "onPass": {
+              "tr": ["Kuru dalları elimle kırarım."],
+              "en": ["Deadfall branches snap easy enough."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/forged-camp-hatchet.webp"
+        },
+        {
+          "id": "desert-island-hand-cast-fishing-net",
+          "slug": "hand-cast-fishing-net",
+          "name": {
+            "tr": "El Örgüsü Balıkçı Ağı",
+            "en": "Hand-Cast Weighted Fishing Net"
+          },
+          "desc": {
+            "tr": "Sığ lagün suyuna atıldığında tek hamlede sürüyle balık toplayan kurşun ağırlıklı serpme ağ.",
+            "en": "Weighted cast net designed to scoop entire schools of baitfish and reef dwellers in shallow lagoons."
+          },
+          "base_value": 63,
+          "slot_key": "shore_gear",
+          "scene_x": 18.0,
+          "scene_y": 44.0,
+          "scene_w": 17.0,
+          "z_index": 14,
+          "synergy_tags": ["food", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Tek atışta kova dolusu balık!"],
+              "en": ["One clean cast and dinner is handled!"]
+            },
+            "onOverpay": {
+              "tr": ["Serpme ağa iyi para verdim, bereketli olsun."],
+              "en": ["Steep for nylon mesh, better catch big."]
+            },
+            "onPass": {
+              "tr": ["Ağı dolaştırmadan atabilirsen helal olsun."],
+              "en": ["Good luck untangling that after one throw."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/hand-cast-fishing-net.webp"
+        },
+        {
+          "id": "desert-island-gravity-water-filter",
+          "slug": "gravity-water-filter",
+          "name": {
+            "tr": "Yerçekimli Su Filtresi Torbası",
+            "en": "Gravity Micro-Filter Water Bag"
+          },
+          "desc": {
+            "tr": "Dere veya yağmur suyunu pompalamadan mikro gözenekli filtreden geçirip arıtan asma su torbası.",
+            "en": "Hanging gravity reservoir with an inline hollow-fiber filter that purifies stream water effortlessly."
+          },
+          "base_value": 66,
+          "slot_key": "camp_zone",
+          "scene_x": 36.0,
+          "scene_y": 38.0,
+          "scene_w": 24.0,
+          "z_index": 12,
+          "synergy_tags": ["water", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kaynatmaya gerek kalmadan tertemiz su!"],
+              "en": ["Crystal-clear drinking water without boiling a drop!"]
+            },
+            "onOverpay": {
+              "tr": ["Bütçeden kısamadım, su hayattır."],
+              "en": ["Overpaid a bit, hydration comes first."]
+            },
+            "onPass": {
+              "tr": ["Hindistan cevizi içmek daha eğlenceli."],
+              "en": ["Cracking coconuts beats waiting on drips."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/gravity-water-filter.webp"
+        },
+        {
+          "id": "desert-island-insulated-cooler-chest",
+          "slug": "insulated-cooler-chest",
+          "name": {
+            "tr": "İzolasyonlu Soğutucu Sandık",
+            "en": "Heavy-Duty Insulated Cooler Chest"
+          },
+          "desc": {
+            "tr": "Avlanan balıkları ve tropik meyveleri günlerce serin ve hayvanlardan korumalı saklayan sandık.",
+            "en": "Thick rotomolded cooler chest that keeps fresh catch and fruit chilled and safe from island crabs."
+          },
+          "base_value": 54,
+          "slot_key": "camp_zone",
+          "scene_x": 58.0,
+          "scene_y": 52.0,
+          "scene_w": 18.0,
+          "z_index": 19,
+          "synergy_tags": ["food", "luxury"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kilerimiz artık kilitli ve serin!"],
+              "en": ["Food pantry locked, chilled, and crab-proof!"]
+            },
+            "onOverpay": {
+              "tr": ["İçinde buz yokken biraz pahalı bir dolap oldu."],
+              "en": ["Pricey box when there's no ice machine around."]
+            },
+            "onPass": {
+              "tr": ["Buzsuz buzluk benim neyime lazım?"],
+              "en": ["A cooler without ice is just heavy plastic."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/insulated-cooler-chest.webp"
+        },
+        {
+          "id": "desert-island-all-weather-sleeping-bag",
+          "slug": "all-weather-sleeping-bag",
+          "name": {
+            "tr": "Dört Mevsim Uyku Tulumu",
+            "en": "All-Weather Ripstop Sleeping Bag"
+          },
+          "desc": {
+            "tr": "Nemli ada gecelerinde rüzgarı kesen, su itici ripstop kumaşlı sıcak tutan uyku tulumu.",
+            "en": "Water-repellent ripstop sleeping bag that blocks damp ocean wind on chilly island nights."
+          },
+          "base_value": 55,
+          "slot_key": "beach_hero",
+          "scene_x": 74.0,
+          "scene_y": 48.0,
+          "scene_w": 16.0,
+          "z_index": 20,
+          "synergy_tags": ["shelter", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Nemli gecelerde sıcacık uyku garantisi!"],
+              "en": ["Dry, warm sleep even when the sea breeze turns cold!"]
+            },
+            "onOverpay": {
+              "tr": ["Tropik adada kalın tulum biraz lüks kaçtı."],
+              "en": ["Paid extra for warmth on a tropical beach."]
+            },
+            "onPass": {
+              "tr": ["Palmiye yaprağı örtünür uyurum."],
+              "en": ["I'll build a leaf blanket if it gets breezy."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/all-weather-sleeping-bag.webp"
+        },
+        {
+          "id": "desert-island-mosquito-canopy-net",
+          "slug": "mosquito-canopy-net",
+          "name": {
+            "tr": "Cibinlik & Böcek Koruma Tülü",
+            "en": "Tropical Mosquito Canopy Net"
+          },
+          "desc": {
+            "tr": "Tropik sivrisinekleri ve gece böceklerini uzak tutan ince örgülü asma cibinlik.",
+            "en": "Fine-mesh tropical canopy net that turns open-air sleep into a bite-free sanctuary."
+          },
+          "base_value": 52,
+          "slot_key": "beach_hero",
+          "scene_x": 14.0,
+          "scene_y": 56.0,
+          "scene_w": 16.0,
+          "z_index": 21,
+          "synergy_tags": ["shelter", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Sıfır sivrisinek, kesintisiz uyku!"],
+              "en": ["Zero mosquito bites all night long!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir parça tüle bu kadar ödeyeceğim aklıma gelmezdi."],
+              "en": ["Never thought I'd bid this hard for mesh netting."]
+            },
+            "onPass": {
+              "tr": ["Dumanın yanında uyursam sinek gelmez."],
+              "en": ["Campfire smoke keeps bugs away for free."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/mosquito-canopy-net.webp"
+        },
+        {
+          "id": "desert-island-folding-camp-grill",
+          "slug": "folding-camp-grill",
+          "name": {
+            "tr": "Katlanabilir Kamp Izgarası",
+            "en": "Folding Steel Campfire Grill"
+          },
+          "desc": {
+            "tr": "Kamp ateşinin üstüne doğrudan kurulan sağlam çelik katlanır ızgara teli.",
+            "en": "Sturdy folding steel grate that turns any beach campfire into a proper open-flame grill."
+          },
+          "base_value": 50,
+          "slot_key": "camp_zone",
+          "scene_x": 32.0,
+          "scene_y": 46.0,
+          "scene_w": 16.0,
+          "z_index": 13,
+          "synergy_tags": ["food", "morale"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Mangal sezonu adada da açıldı!"],
+              "en": ["Island barbecue season officially opens!"]
+            },
+            "onOverpay": {
+              "tr": ["Izgaraya biraz fazla verdik ama tadı çıkar."],
+              "en": ["Slightly steep for steel bars, worth the sear marks."]
+            },
+            "onPass": {
+              "tr": ["Düz sıcak taşın üstünde de pişer."],
+              "en": ["A flat hot beach stone grills fine."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/folding-camp-grill.webp"
+        },
+        {
+          "id": "desert-island-stainless-steel-canteen",
+          "slug": "stainless-steel-canteen",
+          "name": {
+            "tr": "Paslanmaz Çelik Su Matarası",
+            "en": "Brushed Steel Expedition Canteen"
+          },
+          "desc": {
+            "tr": "İçinde doğrudan su kaynatılabilen tek cidarlı paslanmaz çelik keşif matarası.",
+            "en": "Single-wall brushed stainless-steel canteen you can drop straight onto coals to boil water safe."
+          },
+          "base_value": 48,
+          "slot_key": "pack_tools",
+          "scene_x": 50.0,
+          "scene_y": 44.0,
+          "scene_w": 17.0,
+          "z_index": 14,
+          "synergy_tags": ["water", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Hem matara hem su kaynatma kabı!"],
+              "en": ["Carries water by day, boils it over embers by night!"]
+            },
+            "onOverpay": {
+              "tr": ["Çelik matara için biraz yüksek fiyat."],
+              "en": ["Solid steel costs a touch more."]
+            },
+            "onPass": {
+              "tr": ["Hindistan cevizi kabuğu taşır nasılsa."],
+              "en": ["Hollow coconut shells hold water too."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/stainless-steel-canteen.webp"
+        },
+        {
+          "id": "desert-island-hand-crank-weather-radio",
+          "slug": "hand-crank-weather-radio",
+          "name": {
+            "tr": "Kurmalı Acil Durum Radyosu",
+            "en": "Hand-Crank Emergency Radio"
+          },
+          "desc": {
+            "tr": "Pil gerektirmeden elle kurularak çalışan, hava durumu ve deniz bandı dinleyen acil durum radyosu.",
+            "en": "Battery-free hand-crank radio with mini solar panel for monitoring marine weather and rescue bands."
+          },
+          "base_value": 65,
+          "slot_key": "pack_tools",
+          "scene_x": 66.0,
+          "scene_y": 62.0,
+          "scene_w": 22.0,
+          "z_index": 22,
+          "synergy_tags": ["escape", "power", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Fırtına gelmeden haberimiz olacak!"],
+              "en": ["No surprise storms catching this camp off guard!"]
+            },
+            "onOverpay": {
+              "tr": ["Bilek gücüyle çalışıyor diye bu kadar verdim."],
+              "en": ["Paid extra for infinite hand-cranked power."]
+            },
+            "onPass": {
+              "tr": ["Bulutlara bakıp havayı tahmin ederim."],
+              "en": ["I can read the clouds just fine."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/hand-crank-weather-radio.webp"
+        },
+        {
+          "id": "desert-island-waterproof-canvas-tarp",
+          "slug": "waterproof-canvas-tarp",
+          "name": {
+            "tr": "Su Geçirmez Branda & Kazık Seti",
+            "en": "Heavy Waterproof Tarp & Stakes"
+          },
+          "desc": {
+            "tr": "Hem yağmurdan koruyan çatı hem de yağmur suyu toplama örtüsü olarak kullanılabilen mumlu branda.",
+            "en": "Waxed waterproof tarp with aluminum stakes—works as a storm roof or rainwater catchment sheet."
+          },
+          "base_value": 57,
+          "slot_key": "beach_hero",
+          "scene_x": 22.0,
+          "scene_y": 42.0,
+          "scene_w": 20.0,
+          "z_index": 11,
+          "synergy_tags": ["shelter", "water", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Barınak çatısı ve yağmur tuzağı bir arada!"],
+              "en": ["Instant storm roof and rainwater funnel in one!"]
+            },
+            "onOverpay": {
+              "tr": ["Brandaya bütçeyi biraz açtık ama kuru kaldık."],
+              "en": ["Pricey canvas, completely dry nights."]
+            },
+            "onPass": {
+              "tr": ["Sık yaprakların altı idare eder."],
+              "en": ["Dense palm canopy blocks most drizzle."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/waterproof-canvas-tarp.webp"
+        },
+        {
+          "id": "desert-island-folding-solar-panel",
+          "slug": "folding-solar-panel",
+          "name": {
+            "tr": "Katlanabilir Güneş Paneli",
+            "en": "Foldable Monocrystalline Solar Panel"
+          },
+          "desc": {
+            "tr": "Fener, radyo ve iletişim cihazlarını güneşle dolduran hafif üç kanatlı solar panel.",
+            "en": "Three-fold monocrystalline solar array to keep radios, beacons, and camp batteries charged."
+          },
+          "base_value": 67,
+          "slot_key": "camp_zone",
+          "scene_x": 42.0,
+          "scene_y": 54.0,
+          "scene_w": 17.0,
+          "z_index": 18,
+          "synergy_tags": ["power", "escape", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Güneş doğdukça enerjimiz sınırsız!"],
+              "en": ["Free island sunshine converted straight to amps!"]
+            },
+            "onOverpay": {
+              "tr": ["Teknolojiye biraz fazla bütçe ayırdık."],
+              "en": ["High bid for portable watts."]
+            },
+            "onPass": {
+              "tr": ["Pilsiz yaşamanın yolunu buluruz."],
+              "en": ["Analog camp gear needs zero volts."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/folding-solar-panel.webp"
+        },
+        {
+          "id": "desert-island-survival-multi-tool",
+          "slug": "survival-multi-tool",
+          "name": {
+            "tr": "Çok Amaçlı Hayatta Kalma Pensesi",
+            "en": "Stainless Survival Multi-Tool"
+          },
+          "desc": {
+            "tr": "Pense, testere, bıçak ve tornavidayı avuç içine sığdıran paslanmaz çelik cep atölyesi.",
+            "en": "Pocket-sized stainless workshop packing pliers, wood saw, blade, and drivers in one frame."
+          },
+          "base_value": 59,
+          "slot_key": "pack_tools",
+          "scene_x": 60.0,
+          "scene_y": 60.0,
+          "scene_w": 16.0,
+          "z_index": 23,
+          "synergy_tags": ["survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Cebimde tamir atölyesi taşıyorum!"],
+              "en": ["Full survival workshop folded into my pocket!"]
+            },
+            "onOverpay": {
+              "tr": ["Küçük alete büyük para verdik ama her işe yarıyor."],
+              "en": ["Small tool, big price, endless uses."]
+            },
+            "onPass": {
+              "tr": ["Büyük pala varken penseye gerek yok."],
+              "en": ["A machete handles the big jobs anyway."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/survival-multi-tool.webp"
+        },
+        {
+          "id": "desert-island-tropics-seed-pouch",
+          "slug": "tropics-seed-pouch",
+          "name": {
+            "tr": "Tropik Sebze & Tohum Sandığı",
+            "en": "Heirloom Island Seed Tin"
+          },
+          "desc": {
+            "tr": "Uzun süreli ada yaşamı için metal kutuda saklanan tropik sebze, fasulye ve kabak tohumları.",
+            "en": "Sealed metal tin of heirloom beans, squash, and greens in case rescue takes a few seasons."
+          },
+          "base_value": 46,
+          "slot_key": "camp_zone",
+          "scene_x": 76.0,
+          "scene_y": 58.0,
+          "scene_w": 15.0,
+          "z_index": 24,
+          "synergy_tags": ["food", "survival"],
+          "anti_synergy_tags": ["escape", "chaos"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Adada kendi bostanımızı kuruyoruz!"],
+              "en": ["Starting our own beachfront vegetable garden!"]
+            },
+            "onOverpay": {
+              "tr": ["Burada yıllarca kalmayı planlamıyorum ama belli olmaz."],
+              "en": ["Bit expensive if we get rescued tomorrow."]
+            },
+            "onPass": {
+              "tr": ["Hasat bekleyecek kadar burada kalmam!"],
+              "en": ["I am NOT staying long enough to harvest crops!"]
+            }
+          },
+          "r2_key": "themes/desert-island/items/tropics-seed-pouch.webp"
+        },
+        {
+          "id": "desert-island-classic-wooden-surfboard",
+          "slug": "classic-wooden-surfboard",
+          "name": {
+            "tr": "El Yapımı Sörf Tahtası",
+            "en": "Handcrafted Wooden Surfboard"
+          },
+          "desc": {
+            "tr": "Kurtarma gemisini beklerken resif dalgalarını yakalamak için sedir ağacından el yapımı sörf tahtası.",
+            "en": "Handcrafted cedar longboard for riding turquoise reef breaks while waiting on the horizon."
+          },
+          "base_value": 52,
+          "slot_key": "shore_gear",
+          "scene_x": 12.0,
+          "scene_y": 48.0,
+          "scene_w": 18.0,
+          "z_index": 15,
+          "synergy_tags": ["morale", "luxury"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kurtarılmayı beklerken biraz dalga yakalayalım!"],
+              "en": ["Might as well catch perfect waves until rescue!"]
+            },
+            "onOverpay": {
+              "tr": ["Hayatta kalma bütçesini sörfe yatırdım, pişman değilim."],
+              "en": ["Blew survival funds on surf therapy—zero regrets."]
+            },
+            "onPass": {
+              "tr": ["Köpekbalıklarına davetiye çıkarmayayım."],
+              "en": ["Not looking to look like sea turtle bait."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/classic-wooden-surfboard.webp"
+        },
+        {
+          "id": "desert-island-mahogany-acoustic-guitar",
+          "slug": "mahogany-acoustic-guitar",
+          "name": {
+            "tr": "Maun Akustik Gitar",
+            "en": "Mahogany Acoustic Guitar"
+          },
+          "desc": {
+            "tr": "Akşam ateş başında moral veren, kumsala konser havası getiren maun akustik gitar.",
+            "en": "Warm mahogany acoustic guitar for campfire concerts that keep the castaway blues away."
+          },
+          "base_value": 49,
+          "slot_key": "camp_zone",
+          "scene_x": 28.0,
+          "scene_y": 52.0,
+          "scene_w": 15.0,
+          "z_index": 16,
+          "synergy_tags": ["morale", "luxury"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kamp ateşi başı akustik konser başlasın!"],
+              "en": ["Beachfront unplugged set starting at sunset!"]
+            },
+            "onOverpay": {
+              "tr": ["Müzik ruhun gıdasıdır dedim, cüzdanı açtım."],
+              "en": ["Can't eat guitar chords, still worth every coin."]
+            },
+            "onPass": {
+              "tr": ["Nemden akordu bozulur bunun iki günde."],
+              "en": ["Sea humidity will warp that neck by Tuesday."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/mahogany-acoustic-guitar.webp"
+        },
+        {
+          "id": "desert-island-stovetop-moka-coffee-pot",
+          "slug": "stovetop-moka-coffee-pot",
+          "name": {
+            "tr": "Kamp Kahve Demliği & Çekirdek",
+            "en": "Stovetop Moka Pot & Coffee Tin"
+          },
+          "desc": {
+            "tr": "Ateş üstünde taze kahve demleyen bakır moka pot ve kavrulmuş kahve çekirdeği kutusu.",
+            "en": "Copper stovetop moka pot and roasted coffee bean tin for civilized mornings on bare sand."
+          },
+          "base_value": 51,
+          "slot_key": "camp_zone",
+          "scene_x": 48.0,
+          "scene_y": 58.0,
+          "scene_w": 22.0,
+          "z_index": 18,
+          "synergy_tags": ["morale", "luxury", "food"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Adada bile sabah espressosundan ödün vermem!"],
+              "en": ["Refuse to face island mornings without real espresso!"]
+            },
+            "onOverpay": {
+              "tr": ["Kahve bağımlılığı açık artırmada pahalıya patladı."],
+              "en": ["Caffeine addiction makes a reckless bidder."]
+            },
+            "onPass": {
+              "tr": ["Sabahları hindistan ceviziyle uyanırım."],
+              "en": ["Ocean plunge wakes you up faster than espresso."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/stovetop-moka-coffee-pot.webp"
+        },
+        {
+          "id": "desert-island-sunscreen-straw-hat-set",
+          "slug": "sunscreen-straw-hat-set",
+          "name": {
+            "tr": "Güneş Kremi & Hasır Şapka Seti",
+            "en": "Sunblock & Woven Straw Hat Set"
+          },
+          "desc": {
+            "tr": "Ekvator güneşinde yanmayı önleyen geniş siperlikli hasır şapka, güneş kremi ve polarize gözlük.",
+            "en": "Wide-brim woven straw hat, sunblock bottle, and polarized shades to survive relentless UV."
+          },
+          "base_value": 44,
+          "slot_key": "pack_tools",
+          "scene_x": 68.0,
+          "scene_y": 56.0,
+          "scene_w": 22.0,
+          "z_index": 17,
+          "synergy_tags": ["survival", "luxury", "morale"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Istakoz gibi kızarmadan adayı atlatacağım!"],
+              "en": ["Surviving the tropics without turning lobster-red!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir şapkaya iyi para saydık ama gölgesi geniş."],
+              "en": ["Pricey sun hat, unbeatable UV protection."]
+            },
+            "onPass": {
+              "tr": ["Palmiye gölgesinde otururum ben."],
+              "en": ["Palm shade is free all afternoon."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/sunscreen-straw-hat-set.webp"
+        },
+        {
+          "id": "desert-island-snorkel-fins-mask-set",
+          "slug": "snorkel-fins-mask-set",
+          "name": {
+            "tr": "Şnorkel, Maske & Palet Takımı",
+            "en": "Reef Snorkel, Mask & Fins Set"
+          },
+          "desc": {
+            "tr": "Lagündeki midye, ıstakoz ve batıkları keşfetmek için temperli camlı dalış maskesi, şnorkel ve palet.",
+            "en": "Tempered-glass reef mask, dry snorkel, and swim fins for foraging shellfish and exploring lagoons."
+          },
+          "base_value": 53,
+          "slot_key": "shore_gear",
+          "scene_x": 18.0,
+          "scene_y": 44.0,
+          "scene_w": 17.0,
+          "z_index": 14,
+          "synergy_tags": ["food", "morale"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Lagünün dibinde ne varsa çıkarıyorum!"],
+              "en": ["Scouting the reef floor for lobster and shells!"]
+            },
+            "onOverpay": {
+              "tr": ["Paletlere biraz fazla çıktım ama hızlı yüzerim."],
+              "en": ["Paid extra for speed through the coral."]
+            },
+            "onPass": {
+              "tr": ["Gözümü kısıp dalarım ben."],
+              "en": ["Squinting underwater works well enough."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/snorkel-fins-mask-set.webp"
+        },
+        {
+          "id": "desert-island-teak-beach-lounger",
+          "slug": "teak-beach-lounger",
+          "name": {
+            "tr": "Tik Ağacı Katlanır Şezlong",
+            "en": "Folding Teak Beach Lounger"
+          },
+          "desc": {
+            "tr": "Issız adayı lüks plaj kulübüne çeviren tik ağacı gövdeli katlanır kumsal şezlongu.",
+            "en": "Oiled teak folding beach lounger with striped canvas sling for effortless castaway resort vibes."
+          },
+          "base_value": 45,
+          "slot_key": "beach_hero",
+          "scene_x": 36.0,
+          "scene_y": 38.0,
+          "scene_w": 24.0,
+          "z_index": 12,
+          "synergy_tags": ["luxury", "morale"],
+          "anti_synergy_tags": ["escape", "chaos"],
+          "trap_score": 8,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kurtarma botu gelene kadar plaj kulübü açık!"],
+              "en": ["Beach club stays open until the rescue boat arrives!"]
+            },
+            "onOverpay": {
+              "tr": ["Biraz tatil havasına kapılıp fazla ödedim."],
+              "en": ["Overbid purely for vacation aesthetics."]
+            },
+            "onPass": {
+              "tr": ["Kurtulmaya geldik, güneşlenmeye değil!"],
+              "en": ["We're trying to escape, not book a spa week!"]
+            }
+          },
+          "r2_key": "themes/desert-island/items/teak-beach-lounger.webp"
+        },
+        {
+          "id": "desert-island-ceramic-spice-salt-kit",
+          "slug": "ceramic-spice-salt-kit",
+          "name": {
+            "tr": "Kamp Baharat & Deniz Tuzu Seti",
+            "en": "Expedition Spice & Sea Salt Kit"
+          },
+          "desc": {
+            "tr": "Haşlanmış balığı ve adadaki kökleri gurme yemeğe çeviren altı cam şişeli kamp baharatlığı.",
+            "en": "Waxed-canvas roll holding six corked spice vials to elevate bland camp fish into a feast."
+          },
+          "base_value": 38,
+          "slot_key": "pack_tools",
+          "scene_x": 58.0,
+          "scene_y": 52.0,
+          "scene_w": 18.0,
+          "z_index": 19,
+          "synergy_tags": ["food", "morale"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Adadaki aşçı belli oldu!"],
+              "en": ["Every bland fish fillet just got promoted!"]
+            },
+            "onOverpay": {
+              "tr": ["Baharata bütçe ayırmak lüks oldu ama değer."],
+              "en": ["Steep for spices, vital for sanity."]
+            },
+            "onPass": {
+              "tr": ["Deniz suyu zaten tuzlu, batırıp yerim."],
+              "en": ["Ocean water seasons fish for free."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/ceramic-spice-salt-kit.webp"
+        },
+        {
+          "id": "desert-island-woven-fruit-basket",
+          "slug": "woven-fruit-basket",
+          "name": {
+            "tr": "Tropik Meyve Toplama Sepeti",
+            "en": "Woven Tropical Foraging Basket"
+          },
+          "desc": {
+            "tr": "Ormandan taze mango, muz ve hindistan cevizi toplayıp taşımak için sağlam örgü rattan sepet.",
+            "en": "Handwoven rattan foraging basket for hauling wild mangoes, bananas, and green coconuts back to camp."
+          },
+          "base_value": 40,
+          "slot_key": "camp_zone",
+          "scene_x": 74.0,
+          "scene_y": 48.0,
+          "scene_w": 16.0,
+          "z_index": 20,
+          "synergy_tags": ["food", "survival"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Ormandan taze tropik hasat geldi!"],
+              "en": ["Fresh jungle harvest coming back to camp!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir sepet için iyi teklif verdim."],
+              "en": ["Solid bid for steady fruit logistics."]
+            },
+            "onPass": {
+              "tr": ["Tişörtümün eteğinde taşırım."],
+              "en": ["My t-shirt hem carries fruit fine."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/woven-fruit-basket.webp"
+        },
+        {
+          "id": "desert-island-polaroid-film-camera",
+          "slug": "polaroid-film-camera",
+          "name": {
+            "tr": "Analog Şipşak Fotoğraf Makinesi",
+            "en": "Retro Instant Film Camera"
+          },
+          "desc": {
+            "tr": "Bu çılgın ada macerasını ölümsüzleştiren, elektrik istemeyen mekanik şipşak fotoğraf makinesi.",
+            "en": "Battery-optional retro instant camera to document the castaway chaos for future bragging rights."
+          },
+          "base_value": 36,
+          "slot_key": "pack_tools",
+          "scene_x": 14.0,
+          "scene_y": 56.0,
+          "scene_w": 16.0,
+          "z_index": 21,
+          "synergy_tags": ["morale", "luxury"],
+          "anti_synergy_tags": ["survival", "chaos"],
+          "trap_score": 12,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kurtulunca kimse inanmayacaktı, kanıtım var!"],
+              "en": ["Nobody would believe us back home without prints!"]
+            },
+            "onOverpay": {
+              "tr": ["Anı biriktirmeye biraz fazla para verdik."],
+              "en": ["Expensive souvenirs when survival comes first."]
+            },
+            "onPass": {
+              "tr": ["Fotoğraf çekip karnımı doyuramam."],
+              "en": ["Can't grill instant film over a campfire."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/polaroid-film-camera.webp"
+        },
+        {
+          "id": "desert-island-leather-island-journal",
+          "slug": "leather-island-journal",
+          "name": {
+            "tr": "Deri Ada Günlüğü & Pirinç Kalem",
+            "en": "Leather Castaway Journal & Brass Pen"
+          },
+          "desc": {
+            "tr": "Gün gün ada haritasını ve anılarını yazmak için deri kapaklı günlük ve ağır pirinç kalem.",
+            "en": "Distressed leather field journal and machined brass pen for charting coves and writing memoirs."
+          },
+          "base_value": 35,
+          "slot_key": "pack_tools",
+          "scene_x": 32.0,
+          "scene_y": 46.0,
+          "scene_w": 16.0,
+          "z_index": 13,
+          "synergy_tags": ["morale"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 10,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Çok satan ada kitabımı yazmaya başlıyorum!"],
+              "en": ["Drafting my bestselling island memoir already!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir defter için bütçeyi biraz zorladım."],
+              "en": ["High price for blank paper and brass."]
+            },
+            "onPass": {
+              "tr": ["Kuma çubukla yazarım, dalga silsin."],
+              "en": ["Sand and a driftwood stick cost nothing."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/leather-island-journal.webp"
+        },
+        {
+          "id": "desert-island-braided-nylon-rope-coil",
+          "slug": "braided-nylon-rope-coil",
+          "name": {
+            "tr": "Çok Amaçlı Halat Yumağı",
+            "en": "Heavy Braided Utility Rope Coil"
+          },
+          "desc": {
+            "tr": "Barınak bağlamaktan sal yapımına kadar her derde deva kalın denizcilik tipi örgü halat yumağı.",
+            "en": "Heavy braided marine nylon rope coil—indispensable for lashing shelters, traps, or escape rafts."
+          },
+          "base_value": 30,
+          "slot_key": "pack_tools",
+          "scene_x": 50.0,
+          "scene_y": 44.0,
+          "scene_w": 17.0,
+          "z_index": 14,
+          "synergy_tags": ["survival", "shelter", "escape"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Sağlam halat her işin başı!"],
+              "en": ["Good rope solves half the problems on an island!"]
+            },
+            "onOverpay": {
+              "tr": ["Uyguna geldi, bir ucundan tutarız."],
+              "en": ["Fair price for solid knots."]
+            },
+            "onPass": {
+              "tr": ["Ağaç kabuğundan ip örerim gerekirse."],
+              "en": ["Palm vines make decent backup cordage."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/braided-nylon-rope-coil.webp"
+        },
+        {
+          "id": "desert-island-waterproof-match-candle-tin",
+          "slug": "waterproof-match-candle-tin",
+          "name": {
+            "tr": "Su Geçirmez Kibrit & Mum Kutusu",
+            "en": "Waterproof Matches & Wax Candle Tin"
+          },
+          "desc": {
+            "tr": "Sağanak yağmurda bile sönmeyen fırtına kibritleri ve balmumu mumlarıyla dolu pirinç cep kutusu.",
+            "en": "Brushed-brass survival tin packed with stormproof matches and long-burning beeswax candles."
+          },
+          "base_value": 28,
+          "slot_key": "pack_tools",
+          "scene_x": 66.0,
+          "scene_y": 62.0,
+          "scene_w": 22.0,
+          "z_index": 22,
+          "synergy_tags": ["survival", "shelter"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Küçük kutu, garantili ateş!"],
+              "en": ["Pocket-sized tin, guaranteed dry flame!"]
+            },
+            "onOverpay": {
+              "tr": ["Ucuza kapattım ama işlevi dev gibi."],
+              "en": ["Cheap pickup, priceless when dry kindling is scarce."]
+            },
+            "onPass": {
+              "tr": ["Çakmaktaşı varken kibrite gerek yok."],
+              "en": ["A ferro rod outlasts any matchbook."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/waterproof-match-candle-tin.webp"
+        },
+        {
+          "id": "desert-island-punctured-pink-flamingo",
+          "slug": "punctured-pink-flamingo",
+          "name": {
+            "tr": "Delik Pembe Şişme Flamingo",
+            "en": "Punctured Pink Pool Flamingo"
+          },
+          "desc": {
+            "tr": "Üzerinde iki parça koli bandı olan, yarısı sönük boynu bükük pembe havuz flamingosu; yüzmez ama çok fotojenik.",
+            "en": "Half-deflated bubblegum-pink pool flamingo patched with duct tape—zero buoyancy, maximum party energy."
+          },
+          "base_value": 18,
+          "slot_key": "absurd_wreck",
+          "scene_x": 22.0,
+          "scene_y": 42.0,
+          "scene_w": 20.0,
+          "z_index": 11,
+          "synergy_tags": ["chaos", "luxury"],
+          "anti_synergy_tags": ["survival", "escape"],
+          "trap_score": 82,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kurtarma botumuzu buldum: pembe flamingo!"],
+              "en": ["Behold my flagship rescue vessel: slightly leaky!"]
+            },
+            "onOverpay": {
+              "tr": ["Delik flamingoya neden bu kadar para verdim bilmiyorum."],
+              "en": ["Just overpaid for a wheezing pool toy."]
+            },
+            "onPass": {
+              "tr": ["Sönük flamingoyla okyanusa açılacak değilim!"],
+              "en": ["Not trusting my life to a leaky flamingo!"]
+            }
+          },
+          "r2_key": "themes/desert-island/items/punctured-pink-flamingo.webp"
+        },
+        {
+          "id": "desert-island-plug-in-microwave-oven",
+          "slug": "plug-in-microwave-oven",
+          "name": {
+            "tr": "Prizli Mikrodalga Fırın",
+            "en": "Plug-In Countertop Microwave"
+          },
+          "desc": {
+            "tr": "Adada tek bir duvar prizi bile yokken yanında getirilen retro fişli mutfak mikrodalgası.",
+            "en": "Retro countertop kitchen microwave complete with a two-prong wall plug—and zero wall outlets on the island."
+          },
+          "base_value": 16,
+          "slot_key": "absurd_wreck",
+          "scene_x": 42.0,
+          "scene_y": 54.0,
+          "scene_w": 17.0,
+          "z_index": 18,
+          "synergy_tags": ["chaos"],
+          "anti_synergy_tags": ["survival", "escape", "power"],
+          "trap_score": 88,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Şimdi tek eksik iki yüz yirmi volt priz!"],
+              "en": ["All I need now is a beach wall outlet!"]
+            },
+            "onOverpay": {
+              "tr": ["Adada priz olmadığını sonradan fark ettim."],
+              "en": ["Wait... where's the kitchen outlet on this sandbar?"]
+            },
+            "onPass": {
+              "tr": ["Palmiye ağacına fiş takmaya niyetim yok!"],
+              "en": ["Can't plug a microwave into a coconut tree!"]
+            }
+          },
+          "r2_key": "themes/desert-island/items/plug-in-microwave-oven.webp"
+        },
+        {
+          "id": "desert-island-painted-face-volleyball",
+          "slug": "painted-face-volleyball",
+          "name": {
+            "tr": "Yüz Çizilmiş Voleybol Topu",
+            "en": "Painted-Face Castaway Volleyball"
+          },
+          "desc": {
+            "tr": "Üstüne kırmızı el iziyle yüz çizilmiş, tepesine kuru dallardan saç yapılmış en sadık ama sessiz dert ortağın.",
+            "en": "Weathered beach volleyball with a painted red face and twig hair—your loyal, non-verbal best friend."
+          },
+          "base_value": 24,
+          "slot_key": "absurd_wreck",
+          "scene_x": 60.0,
+          "scene_y": 60.0,
+          "scene_w": 16.0,
+          "z_index": 23,
+          "synergy_tags": ["chaos", "morale"],
+          "anti_synergy_tags": ["escape"],
+          "trap_score": 72,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Artık adada konuşacak en yakın dostum var!"],
+              "en": ["Finally, someone who agrees with all my bad ideas!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir voleybol topuna servet döktüm, yalnızlık zor."],
+              "en": ["Just paid premium rates for emotional support leather."]
+            },
+            "onPass": {
+              "tr": ["Kendi kendime konuşurum daha iyi."],
+              "en": ["I'll talk to the crabs before bidding on a ball."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/painted-face-volleyball.webp"
+        },
+        {
+          "id": "desert-island-dead-battery-smartphone",
+          "slug": "dead-battery-smartphone",
+          "name": {
+            "tr": "%1 Şarjlı Çekmeyen Akıllı Telefon",
+            "en": "1%-Battery No-Signal Smartphone"
+          },
+          "desc": {
+            "tr": "Sinyali sıfır çeken, ekranında kocaman kırmızı %1 pil uyarısıyla bakan tamamen işlevsiz akıllı telefon.",
+            "en": "Sleek smartphone stuck at zero signal bars and a flashing red 1% battery warning—pure pocket brick."
+          },
+          "base_value": 14,
+          "slot_key": "absurd_wreck",
+          "scene_x": 76.0,
+          "scene_y": 58.0,
+          "scene_w": 15.0,
+          "z_index": 24,
+          "synergy_tags": ["chaos"],
+          "anti_synergy_tags": ["survival", "escape", "power"],
+          "trap_score": 92,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Belki bir saniyeliğine iki diş çeker!"],
+              "en": ["Maybe I'll catch one bar of signal on a palm tree!"]
+            },
+            "onOverpay": {
+              "tr": ["Şarjı bitti bile! Pahalı bir kağıt ağırlığı aldım."],
+              "en": [
+                "And it just died! Bought the world's priciest paperweight."
+              ]
+            },
+            "onPass": {
+              "tr": ["Çekmeyen telefona bir kuruş bile vermem."],
+              "en": ["Zero bars, 1% battery—hard pass."]
+            }
+          },
+          "r2_key": "themes/desert-island/items/dead-battery-smartphone.webp"
+        }
+      ]
     }
   ]
 }
