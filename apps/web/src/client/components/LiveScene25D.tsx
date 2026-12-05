@@ -1,12 +1,32 @@
-import type { OwnedItem } from "@overbid/game-core";
+import {
+  evaluateSceneQuality,
+  type OwnedItem,
+  type PlacedSceneItem,
+  type SceneQualityReport,
+} from "@overbid/game-core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { resolveAssetUrl } from "../lib/assetUrl.js";
 import { getLiveScene25DConfig } from "../scene25d/registry.js";
 import {
+  buildSpatialInputsForSlugs,
   computeConfigPlacements,
   drawLiveScene25DFrame,
   type ItemAnimState,
 } from "../scene25d/renderer.js";
+
+declare global {
+  interface Window {
+    __overbidSceneDebug?: Record<
+      string,
+      {
+        themeSlug: string;
+        placements: PlacedSceneItem[];
+        qualityReport: SceneQualityReport;
+      }
+    >;
+  }
+}
+
 import type { LiveScene25DStyleConfig } from "../scene25d/types.js";
 import { useGameStore } from "../store/useGameStore.js";
 import { CollectionShowcase } from "./CollectionShowcase.js";
@@ -68,6 +88,35 @@ export function LiveScene25D({
     if (!config) return [];
     return computeConfigPlacements(entries, config, seed);
   }, [entries, config, seed]);
+
+  useEffect(() => {
+    const isDev = Boolean(
+      (import.meta as { env?: { DEV?: boolean } }).env?.DEV,
+    );
+    if (!isDev || !config) return;
+    const zones = config.zones ?? { default: config.surface };
+    const defaultZone = config.defaultZone ?? "default";
+    const qualityInputs = buildSpatialInputsForSlugs(entries, config).map(
+      (input) => ({
+        ...input,
+        baselineY: config.items[input.slug]?.baselineY,
+      }),
+    );
+    const qualityReport = evaluateSceneQuality(
+      placements,
+      qualityInputs,
+      zones,
+      defaultZone,
+    );
+    window.__overbidSceneDebug = {
+      ...(window.__overbidSceneDebug ?? {}),
+      [config.themeSlug]: {
+        themeSlug: config.themeSlug,
+        placements,
+        qualityReport,
+      },
+    };
+  }, [config, entries, placements]);
 
   useEffect(() => {
     onCanvasRef?.(canvasRef.current);
@@ -260,9 +309,7 @@ export function LiveScene25D({
         <canvas
           ref={canvasRef}
           aria-label={
-            locale === "tr"
-              ? "Canlı 2.5D kahvaltı sofrası sahnesi"
-              : "Live 2.5D breakfast table scene"
+            locale === "tr" ? "Canlı 2.5D sahne" : "Live 2.5D composited scene"
           }
           className="block h-full w-full"
         />
@@ -275,30 +322,47 @@ export function LiveScene25D({
           <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3">
             <span className="rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white/95 backdrop-blur-xs">
               {locale === "tr"
-                ? "İlk ürünü kazandığında sofra canlı kurulacak"
-                : "Win your first item to set the table live"}
+                ? "İlk ürünü kazandığında sahne canlı kurulacak"
+                : "Win your first item to build your live scene"}
             </span>
           </div>
         )}
       </div>
 
-      {ownedItems.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
-          {ownedItems.map((owned) => (
-            <span
-              key={`${owned.item.id}-${owned.roundIndex}`}
-              className="inline-flex items-center gap-1.5 rounded-[8px] border border-hairline bg-canvas px-2 py-1 text-[11px] text-ink"
-            >
-              <span className="font-medium truncate max-w-[140px]">
-                {owned.item.name[locale]}
-              </span>
-              <span className="font-mono font-bold text-positive tabular-nums">
-                ${owned.paidPrice}
-              </span>
-            </span>
-          ))}
-        </div>
-      )}
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+        {ownedItems.map((owned) => (
+          <div
+            key={`${owned.item.id}-${owned.roundIndex}`}
+            className="flex min-h-[68px] flex-col items-center justify-between gap-1 rounded-[8px] border border-hairline bg-canvas p-1.5 text-center"
+          >
+            <div className="flex h-9 w-full items-center justify-center rounded-[6px] bg-niche/80 p-0.5">
+              <img
+                src={resolveAssetUrl(owned.item.r2Key)}
+                alt={owned.item.name[locale]}
+                crossOrigin="anonymous"
+                className="max-h-8 w-auto object-contain niche-cutout"
+              />
+            </div>
+            <div className="w-full truncate text-[10px] font-semibold leading-tight text-ink">
+              {owned.item.name[locale]}
+            </div>
+            <div className="font-mono text-[10px] font-bold leading-none text-positive tabular-nums">
+              ${owned.paidPrice}
+            </div>
+          </div>
+        ))}
+        {Array.from(
+          { length: Math.max(0, maxSlots - ownedItems.length) },
+          (_, n) => ownedItems.length + n + 1,
+        ).map((slotNum) => (
+          <div
+            key={`empty-slot-${slotNum}`}
+            className="flex min-h-[68px] items-center justify-center rounded-[8px] border border-dashed border-hairline bg-niche/55 font-mono text-[11px] font-medium text-muted"
+          >
+            #{slotNum}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

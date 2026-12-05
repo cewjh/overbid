@@ -9,9 +9,9 @@ const SHORE_SURFACE: PerspectiveSurface = {
     bottomRight: { x: 0.72, y: 0.93 },
     bottomLeft: { x: 0.07, y: 0.93 },
   },
-  farScale: 0.68,
-  nearScale: 1.06,
-  baseItemWidthRatio: 0.185,
+  farScale: 0.88,
+  nearScale: 1.02,
+  baseItemWidthRatio: 0.18,
   referenceSizeCm: 115,
 };
 
@@ -22,7 +22,7 @@ const LAKE_SURFACE: PerspectiveSurface = {
     bottomRight: { x: 0.95, y: 0.74 },
     bottomLeft: { x: 0.75, y: 0.68 },
   },
-  farScale: 0.72,
+  farScale: 0.88,
   nearScale: 1.02,
   baseItemWidthRatio: 0.155,
   referenceSizeCm: 170,
@@ -229,7 +229,7 @@ export const LAKESIDE_CAMP_CONFIG: LiveSceneThemeConfig = {
       zone: "shore_ground",
       heightClass: "low",
       physicalScale: 1.05,
-      realSizeCm: 185,
+      realSizeCm: 130,
       synergyTags: ["trap"],
       r2Key:
         "exp-assets/themes/lakeside-camp/items/deflated-blue-air-mattress.webp",

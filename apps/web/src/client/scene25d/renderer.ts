@@ -18,19 +18,27 @@ export interface ItemAnimState {
   alpha: number;
 }
 
-const shadowSpriteCache = new Map<string, HTMLCanvasElement>();
+interface CachedShadowSprite {
+  canvas: HTMLCanvasElement;
+  padRatioX: number;
+  padRatioY: number;
+}
+
+const shadowSpriteCache = new Map<string, CachedShadowSprite>();
 const gradedSpriteCache = new Map<string, HTMLCanvasElement>();
 
 function getOrBuildShadowSprite(
   slug: string,
   img: HTMLImageElement,
   shadowRgb: readonly [number, number, number],
-): HTMLCanvasElement | null {
-  const key = `${slug}:${shadowRgb.join(",")}`;
+  blurPx: number,
+): CachedShadowSprite | null {
+  const roundedBlur = Math.max(0, Math.round(blurPx));
+  const key = `${slug}:${shadowRgb.join(",")}:${roundedBlur}`;
   const cached = shadowSpriteCache.get(key);
   if (cached) return cached;
 
-  const maxDim = 320;
+  const maxDim = 280;
   const ratio = Math.min(
     1,
     maxDim / Math.max(1, img.naturalWidth || img.width),
@@ -38,20 +46,45 @@ function getOrBuildShadowSprite(
   );
   const w = Math.max(1, Math.round((img.naturalWidth || img.width) * ratio));
   const h = Math.max(1, Math.round((img.naturalHeight || img.height) * ratio));
+  const pad = Math.min(28, roundedBlur * 2);
 
   const off = document.createElement("canvas");
-  off.width = w;
-  off.height = h;
+  off.width = w + pad * 2;
+  off.height = h + pad * 2;
   const octx = off.getContext("2d");
   if (!octx) return null;
 
-  octx.drawImage(img, 0, 0, w, h);
-  octx.globalCompositeOperation = "source-in";
-  octx.fillStyle = `rgb(${shadowRgb[0]}, ${shadowRgb[1]}, ${shadowRgb[2]})`;
-  octx.fillRect(0, 0, w, h);
+  const shadowColor = `rgb(${shadowRgb[0]}, ${shadowRgb[1]}, ${shadowRgb[2]})`;
+  if (roundedBlur > 0) {
+    // Hardware Gaussian blur via standard Canvas 1.0 shadowBlur (supported on Safari iOS/macOS)
+    const shiftX = w + pad * 2 + 256;
+    octx.shadowColor = shadowColor;
+    octx.shadowBlur = roundedBlur * 1.4;
+    octx.shadowOffsetX = shiftX;
+    octx.shadowOffsetY = 0;
+    octx.drawImage(img, pad - shiftX, pad, w, h);
+    octx.shadowColor = "transparent";
+    octx.shadowBlur = 0;
+    octx.shadowOffsetX = 0;
+  } else {
+    octx.drawImage(img, pad, pad, w, h);
+    octx.globalCompositeOperation = "source-in";
+    octx.fillStyle = shadowColor;
+    octx.fillRect(0, 0, off.width, off.height);
+    octx.globalCompositeOperation = "source-over";
+  }
 
-  shadowSpriteCache.set(key, off);
-  return off;
+  const entry: CachedShadowSprite = {
+    canvas: off,
+    padRatioX: pad / w,
+    padRatioY: pad / h,
+  };
+  if (shadowSpriteCache.size > 48) {
+    const firstKey = shadowSpriteCache.keys().next().value;
+    if (firstKey) shadowSpriteCache.delete(firstKey);
+  }
+  shadowSpriteCache.set(key, entry);
+  return entry;
 }
 
 function getOrBuildGradedSprite(
@@ -208,26 +241,36 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
     const liftFactor = Math.max(0.25, 1 - liftPx / 90);
     const isWaterZone = zoneId?.includes("water") ?? false;
 
-    // Layer 1: Directional perspective cast shadow (upper-left sun/window light -> forward-right shadow)
+    // Layer 1: Directional perspective cast shadow (Safari-safe pre-blurred silhouette)
     const shadowSprite = isWaterZone
       ? null
-      : getOrBuildShadowSprite(meta.slug, img, config.ambient.shadowRgb);
+      : getOrBuildShadowSprite(
+          meta.slug,
+          img,
+          config.ambient.shadowRgb,
+          style.shadowBlurPx,
+        );
     if (shadowSprite && style.shadowOpacity > 0.005) {
+      const padW = itemW * shadowSprite.padRatioX;
+      const padH = itemH * shadowSprite.padRatioY;
       ctx.save();
       ctx.globalCompositeOperation = "multiply";
       ctx.globalAlpha = style.shadowOpacity * liftFactor * alpha;
-      if (style.shadowBlurPx > 0) {
-        ctx.filter = `blur(${style.shadowBlurPx}px)`;
-      }
       ctx.translate(px + liftPx * 0.35, py);
       ctx.transform(1, 0, -style.shadowSkewX, -style.shadowScaleY, 0, 0);
-      ctx.drawImage(shadowSprite, -itemW * 0.5, -baselineOffset, itemW, itemH);
+      ctx.drawImage(
+        shadowSprite.canvas,
+        -itemW * 0.5 - padW,
+        -baselineOffset - padH,
+        itemW + padW * 2,
+        itemH + padH * 2,
+      );
       ctx.restore();
     }
 
     // Layer 2: Contact Ambient Occlusion shadow directly under item base
     const aoOpacity = isWaterZone
-      ? style.contactAoOpacity * 0.55
+      ? style.contactAoOpacity * 0.5
       : style.contactAoOpacity;
     if (aoOpacity > 0.005) {
       const rx = Math.max(8, itemW * meta.footprintWidthRatio * 0.52);
@@ -256,7 +299,7 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
       ctx.restore();
     }
 
-    // Layer 3: Color & light harmonized item sprite
+    // Layer 3: Color & light harmonized item sprite (+ subtle water reflection on water zones)
     const graded =
       getOrBuildGradedSprite(
         meta.slug,
@@ -264,6 +307,37 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
         config.ambient.ambientRgb,
         style,
       ) ?? img;
+
+    if (isWaterZone && liftPx < 16) {
+      const strips = 6;
+      const srcW = graded.width;
+      const srcH = graded.height;
+      const waterlineSrcY = Math.round(meta.baselineY * srcH);
+      const srcBandH = Math.max(1, (waterlineSrcY * 0.72) / strips);
+      const destTotalH = itemH * 0.38;
+      const destBandH = destTotalH / strips;
+
+      ctx.save();
+      ctx.translate(px, py - itemH * 0.02);
+      ctx.scale(1, -1);
+      for (let s = 0; s < strips; s += 1) {
+        const sy = Math.max(0, waterlineSrcY - (s + 1) * srcBandH);
+        const waveX = Math.sin(s * 1.35) * (itemW * 0.014);
+        ctx.globalAlpha = 0.22 * (1 - s / (strips + 1)) * alpha * liftFactor;
+        ctx.drawImage(
+          graded,
+          0,
+          sy,
+          srcW,
+          srcBandH,
+          -itemW * 0.5 + waveX,
+          -(s + 1) * destBandH,
+          itemW,
+          destBandH,
+        );
+      }
+      ctx.restore();
+    }
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.drawImage(

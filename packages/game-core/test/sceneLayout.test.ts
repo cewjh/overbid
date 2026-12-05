@@ -5,7 +5,6 @@ import {
   computeItemBoxNorm,
   computeMultiZoneSceneLayout,
   computeRelativeItemScale,
-  computeRenderedRadii,
   mapQuadUV,
   type PerspectiveSurface,
   type SpatialItemInput,
@@ -18,8 +17,8 @@ const SAMPLE_SURFACE: PerspectiveSurface = {
     bottomRight: { x: 0.94, y: 0.89 },
     bottomLeft: { x: 0.11, y: 0.74 },
   },
-  farScale: 0.78,
-  nearScale: 1.08,
+  farScale: 0.88,
+  nearScale: 1.03,
   baseItemWidthRatio: 0.235,
   referenceSizeCm: 22,
 };
@@ -298,19 +297,13 @@ describe("computeDynamicSceneLayout & computeMultiZoneSceneLayout", () => {
   it("keeps synergy pairs comfortably near without collapsing into overlap", () => {
     const pair = [KETTLE, SIMIT];
     const synPlaced = computeDynamicSceneLayout(pair, SAMPLE_SURFACE, "syn");
-    const zoom = computeAutoFitZoom(
-      pair,
-      SAMPLE_SURFACE,
-      QUAD_SPAN_X,
-      QUAD_SPAN_Y,
-    );
     const s0 = synPlaced.find((p) => p.slug === KETTLE.slug);
     const s1 = synPlaced.find((p) => p.slug === SIMIT.slug);
     if (!s0 || !s1) {
       throw new Error("Expected 2 placed items");
     }
-    const r0 = computeRenderedRadii(KETTLE, SAMPLE_SURFACE, s0.v, zoom);
-    const r1 = computeRenderedRadii(SIMIT, SAMPLE_SURFACE, s1.v, zoom);
+    const r0 = getPlacedRadii(KETTLE, s0.scale, SAMPLE_SURFACE);
+    const r1 = getPlacedRadii(SIMIT, s1.scale, SAMPLE_SURFACE);
     const normDist = Math.hypot(
       (s1.x - s0.x) / (r0.rx + r1.rx + 0.018),
       (s1.y - s0.y) / (r0.ry + r1.ry + 0.016),

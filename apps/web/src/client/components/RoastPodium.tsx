@@ -23,7 +23,9 @@ import {
 import { translate } from "../i18n/index.js";
 import { resolveAssetUrl } from "../lib/assetUrl.js";
 import { webPlatformAdapter } from "../platform/webAdapter.js";
+import { hasLiveScene25D } from "../scene25d/registry.js";
 import { useGameStore } from "../store/useGameStore.js";
+import { CollectionShowcase } from "./CollectionShowcase.js";
 import { SceneDisplay } from "./SceneDisplay.js";
 
 interface RoastPodiumProps {
@@ -53,7 +55,7 @@ export function RoastPodium({
   const [exporting, setExporting] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [viewModeByPlayer, setViewModeByPlayer] = useState<
-    Record<string, "ai" | "showcase">
+    Record<string, "ai" | "live" | "showcase">
   >({});
 
   const renderedScenes: Record<string, RenderedSceneRecord> =
@@ -213,8 +215,14 @@ export function RoastPodium({
           const sceneRec = player ? renderedScenes[player.id] : undefined;
           const isAiReady =
             sceneRec?.status === "ready" && Boolean(sceneRec.r2Key);
+          const isLive25D = hasLiveScene25D(roomState.settings.themeSlug);
+          const defaultView = isAiReady
+            ? "ai"
+            : isLive25D
+              ? "live"
+              : "showcase";
           const activeView = player
-            ? (viewModeByPlayer[player.id] ?? "ai")
+            ? (viewModeByPlayer[player.id] ?? defaultView)
             : "showcase";
 
           return (
@@ -277,29 +285,52 @@ export function RoastPodium({
                     </div>
                   )}
 
-                  {isAiReady && (
+                  {(isAiReady || isLive25D) && (
                     <fieldset className="inline-flex rounded-[8px] border border-hairline bg-subtle p-1 gap-1">
                       <legend className="sr-only">
                         {locale === "tr" ? "Görünüm seçimi" : "View mode"}
                       </legend>
-                      <button
-                        type="button"
-                        aria-pressed={activeView === "ai"}
-                        onClick={() =>
-                          setViewModeByPlayer((prev) => ({
-                            ...prev,
-                            [player.id]: "ai",
-                          }))
-                        }
-                        className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] px-3 text-xs font-semibold transition cursor-pointer ${
-                          activeView === "ai"
-                            ? "bg-accent text-accent-fg shadow-xs"
-                            : "text-muted hover:text-ink"
-                        }`}
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        <span>{locale === "tr" ? "AI Sahne" : "AI Scene"}</span>
-                      </button>
+                      {isAiReady && (
+                        <button
+                          type="button"
+                          aria-pressed={activeView === "ai"}
+                          onClick={() =>
+                            setViewModeByPlayer((prev) => ({
+                              ...prev,
+                              [player.id]: "ai",
+                            }))
+                          }
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] px-3 text-xs font-semibold transition cursor-pointer ${
+                            activeView === "ai"
+                              ? "bg-accent text-accent-fg shadow-xs"
+                              : "text-muted hover:text-ink"
+                          }`}
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          <span>
+                            {locale === "tr" ? "AI Sahne" : "AI Scene"}
+                          </span>
+                        </button>
+                      )}
+                      {isLive25D && (
+                        <button
+                          type="button"
+                          aria-pressed={activeView === "live"}
+                          onClick={() =>
+                            setViewModeByPlayer((prev) => ({
+                              ...prev,
+                              [player.id]: "live",
+                            }))
+                          }
+                          className={`inline-flex min-h-[36px] items-center rounded-[6px] px-3 text-xs font-semibold transition cursor-pointer ${
+                            activeView === "live"
+                              ? "bg-accent text-accent-fg shadow-xs"
+                              : "text-muted hover:text-ink"
+                          }`}
+                        >
+                          {locale === "tr" ? "Canlı Sahne" : "Live Scene"}
+                        </button>
+                      )}
                       <button
                         type="button"
                         aria-pressed={activeView === "showcase"}
@@ -315,7 +346,11 @@ export function RoastPodium({
                             : "text-muted hover:text-ink"
                         }`}
                       >
-                        {locale === "tr" ? "Koleksiyon Vitrini" : "Showcase"}
+                        {locale === "tr"
+                          ? isLive25D
+                            ? "Ürün Vitrini"
+                            : "Koleksiyon Vitrini"
+                          : "Showcase"}
                       </button>
                     </fieldset>
                   )}
@@ -329,6 +364,12 @@ export function RoastPodium({
                         className="aspect-video w-full object-cover"
                       />
                     </div>
+                  ) : activeView === "showcase" ? (
+                    <CollectionShowcase
+                      bgR2Key={roomState.bgR2Key}
+                      ownedItems={player.ownedItems}
+                      maxSlots={player.maxSlots}
+                    />
                   ) : (
                     <SceneDisplay
                       themeSlug={roomState.settings.themeSlug}

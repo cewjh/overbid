@@ -9,8 +9,8 @@ const TABLETOP_SURFACE: PerspectiveSurface = {
     bottomRight: { x: 0.94, y: 0.89 },
     bottomLeft: { x: 0.11, y: 0.74 },
   },
-  farScale: 0.78,
-  nearScale: 1.08,
+  farScale: 0.88,
+  nearScale: 1.03,
   baseItemWidthRatio: 0.235,
   referenceSizeCm: 22,
 };

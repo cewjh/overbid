@@ -117,7 +117,7 @@ export function computeRelativeItemScale(
 ): number {
   if (item.realSizeCm !== undefined && item.realSizeCm > 0) {
     const ratio = item.realSizeCm / Math.max(1, referenceSizeCm);
-    return clamp(ratio ** 0.72, 0.42, 1.48);
+    return clamp(ratio ** 0.85, 0.4, 1.75);
   }
   return item.physicalScale;
 }
@@ -200,19 +200,113 @@ export function computeAutoFitZoom(
   return clamp(rawZoom, 0.78, maxZoom);
 }
 
-function computeHeadroomFactorForBox(
+interface CoreBox {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  w: number;
+  h: number;
+  area: number;
+  y: number;
+}
+
+function computeCoreBoxAt(
+  x: number,
+  y: number,
+  scale: number,
+  item: SpatialItemInput,
+  surface: PerspectiveSurface,
+): { boxW: number; boxH: number; core: CoreBox } {
+  const aspect = Math.max(0.28, item.aspectRatio ?? 1.0);
+  const box = computeItemBoxNorm(scale, aspect, surface.baseItemWidthRatio);
+  const x1 = x - box.widthNorm * 0.5;
+  const y1 = y - 0.93 * box.heightNorm;
+  const dx = box.widthNorm * 0.12;
+  const dy = box.heightNorm * 0.1;
+  const cx1 = x1 + dx;
+  const cx2 = Math.max(cx1, x1 + box.widthNorm - dx);
+  const cy1 = y1 + dy;
+  const cy2 = Math.max(cy1, y1 + box.heightNorm - dy);
+  const w = cx2 - cx1;
+  const h = cy2 - cy1;
+  return {
+    boxW: box.widthNorm,
+    boxH: box.heightNorm,
+    core: { x1: cx1, y1: cy1, x2: cx2, y2: cy2, w, h, area: w * h, y },
+  };
+}
+
+function sweepRectUnionArea(rects: readonly CoreBox[]): number {
+  if (rects.length === 0) return 0;
+  const xs: number[] = [];
+  for (const r of rects) {
+    if (r.x2 > r.x1 && r.y2 > r.y1) xs.push(r.x1, r.x2);
+  }
+  if (xs.length < 2) return 0;
+  xs.sort((a, b) => a - b);
+
+  let total = 0;
+  for (let i = 0; i < xs.length - 1; i += 1) {
+    const xStart = xs[i];
+    const xEnd = xs[i + 1];
+    if (xStart === undefined || xEnd === undefined) continue;
+    const dx = xEnd - xStart;
+    if (dx <= 1e-9) continue;
+
+    const ys: Array<[number, number]> = [];
+    for (const r of rects) {
+      if (r.x1 <= xStart && r.x2 >= xEnd && r.y2 > r.y1) {
+        ys.push([r.y1, r.y2]);
+      }
+    }
+    if (ys.length === 0) continue;
+    ys.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    let covered = 0;
+    let curS = ys[0]?.[0] ?? 0;
+    let curE = ys[0]?.[1] ?? 0;
+    for (let k = 1; k < ys.length; k += 1) {
+      const iv = ys[k];
+      if (!iv) continue;
+      if (iv[0] <= curE) {
+        if (iv[1] > curE) curE = iv[1];
+      } else {
+        covered += curE - curS;
+        curS = iv[0];
+        curE = iv[1];
+      }
+    }
+    covered += curE - curS;
+    total += dx * covered;
+  }
+  return total;
+}
+
+function computeViewportSafetyFactor(
+  x: number,
   y: number,
   scale: number,
   aspectRatio: number,
   baseItemWidthRatio: number,
 ): number {
   const box = computeItemBoxNorm(scale, aspectRatio, baseItemWidthRatio);
-  const topY = y - box.heightNorm * 0.94;
-  if (topY < 0.04 && box.heightNorm > 0) {
-    const maxAllowedH = Math.max(0.05, y - 0.04);
-    return clamp(maxAllowedH / (box.heightNorm * 0.94), 0.58, 1);
+  let factor = 1;
+  const topH = box.heightNorm * 0.94;
+  if (topH > 0 && y - topH < 0.04) {
+    factor = Math.min(factor, Math.max(0.48, (y - 0.04) / topH));
   }
-  return 1;
+  const botH = box.heightNorm * 0.07;
+  if (botH > 0 && y + botH > 0.98) {
+    factor = Math.min(factor, Math.max(0.55, (0.98 - y) / botH));
+  }
+  const halfW = box.widthNorm * 0.5;
+  if (halfW > 0 && x - halfW < 0.015) {
+    factor = Math.min(factor, Math.max(0.55, (x - 0.015) / halfW));
+  }
+  if (halfW > 0 && x + halfW > 0.985) {
+    factor = Math.min(factor, Math.max(0.55, (0.985 - x) / halfW));
+  }
+  return factor;
 }
 
 function applyTopHeadroomGuard(
@@ -227,7 +321,8 @@ function applyTopHeadroomGuard(
   let minFactor = 1;
   for (const entry of placed) {
     const aspect = aspectById.get(entry.id) ?? 1.0;
-    const factor = computeHeadroomFactorForBox(
+    const factor = computeViewportSafetyFactor(
+      entry.x,
       entry.y,
       entry.scale,
       aspect,
@@ -270,6 +365,15 @@ function getEffectiveBands(
   };
 }
 
+interface PbdPassResult {
+  particles: Particle[];
+  minNormDist: number;
+  headroomFactor: number;
+  maxPairOverlap: number;
+  minVisibleRatio: number;
+  viewportClipFactor: number;
+}
+
 function runPbdPass(
   items: readonly SpatialItemInput[],
   surface: PerspectiveSurface,
@@ -278,7 +382,7 @@ function runPbdPass(
   zoom: number,
   quadSpanX: number,
   quadSpanY: number,
-): { particles: Particle[]; minNormDist: number; headroomFactor: number } {
+): PbdPassResult {
   const rng = mulberry32(fnv1a32(`${seed}:${items.length}`));
   const count = items.length;
   const bandOrder = new Map<HeightClass, number[]>([
@@ -441,10 +545,69 @@ function runPbdPass(
           pi.v -= dv;
           pj.v += dv;
         }
+
+        // 2b. Visual Core AABB Separation — prevents front low items hiding rear tall/medium items
+        const scaleI =
+          computeRelativeItemScale(pi.item, surface.referenceSizeCm) *
+          lerp(surface.farScale, surface.nearScale, pi.v) *
+          zoom;
+        const scaleJ =
+          computeRelativeItemScale(pj.item, surface.referenceSizeCm) *
+          lerp(surface.farScale, surface.nearScale, pj.v) *
+          zoom;
+        const boxI = computeCoreBoxAt(
+          ptI.x,
+          ptI.y,
+          scaleI,
+          pi.item,
+          surface,
+        ).core;
+        const boxJ = computeCoreBoxAt(
+          ptJ.x,
+          ptJ.y,
+          scaleJ,
+          pj.item,
+          surface,
+        ).core;
+        const ix1 = Math.max(boxI.x1, boxJ.x1);
+        const iy1 = Math.max(boxI.y1, boxJ.y1);
+        const ix2 = Math.min(boxI.x2, boxJ.x2);
+        const iy2 = Math.min(boxI.y2, boxJ.y2);
+        if (ix2 > ix1 && iy2 > iy1) {
+          const interArea = (ix2 - ix1) * (iy2 - iy1);
+          const minCoreArea = Math.max(1e-6, Math.min(boxI.area, boxJ.area));
+          const overlapRatio = interArea / minCoreArea;
+          if (overlapRatio > 0.2) {
+            const penX = ix2 - ix1;
+            const penY = iy2 - iy1;
+            const centerI = (boxI.x1 + boxI.x2) * 0.5;
+            const centerJ = (boxJ.x1 + boxJ.x2) * 0.5;
+            const xDir =
+              Math.abs(centerJ - centerI) > 1e-4
+                ? centerJ >= centerI
+                  ? 1
+                  : -1
+                : i < j
+                  ? 1
+                  : -1;
+            const sameBand = pi.item.heightClass === pj.item.heightClass;
+            if (!sameBand || penX <= penY * 1.65) {
+              const pushU = clamp((penX * 0.36) / quadSpanX, 0.008, 0.042);
+              pi.u -= pushU * xDir;
+              pj.u += pushU * xDir;
+            }
+            if (sameBand && penY < penX * 0.85) {
+              const yDir = boxJ.y >= boxI.y ? 1 : -1;
+              const pushV = clamp((penY * 0.28) / quadSpanY, 0.004, 0.025);
+              pi.v -= pushV * yDir;
+              pj.v += pushV * yDir;
+            }
+          }
+        }
       }
     }
 
-    // 3. Whole-group centroid balancing (keeps group centered without squeezing)
+    // 3. Whole-group centroid balancing + soft viewport-edge containment
     let sumU = 0;
     for (const p of particles) sumU += p.u;
     const meanU = sumU / count;
@@ -452,11 +615,34 @@ function runPbdPass(
     for (const p of particles) {
       p.u = clamp(p.u + shiftU, 0.07, 0.93);
       p.v = clamp(p.v, p.vMin, p.vMax);
+      const pt = mapQuadUV(surface, p.u, p.v);
+      const scale =
+        computeRelativeItemScale(p.item, surface.referenceSizeCm) *
+        lerp(surface.farScale, surface.nearScale, p.v) *
+        zoom;
+      const box = computeItemBoxNorm(
+        scale,
+        p.item.aspectRatio ?? 1.0,
+        surface.baseItemWidthRatio,
+      );
+      if (pt.x - box.widthNorm * 0.5 < 0.015) {
+        p.u = clamp(p.u + 0.025, 0.07, 0.93);
+      } else if (pt.x + box.widthNorm * 0.5 > 0.985) {
+        p.u = clamp(p.u - 0.025, 0.07, 0.93);
+      }
+      if (pt.y + box.heightNorm * 0.07 > 0.98) {
+        p.v = clamp(p.v - 0.02, p.vMin, p.vMax);
+      }
     }
   }
 
   let minNormDist = Number.POSITIVE_INFINITY;
   let headroomFactor = 1;
+  let viewportClipFactor = 1;
+  let maxPairOverlap = 0;
+  let minVisibleRatio = 1;
+
+  const coreEntries: CoreBox[] = [];
   for (let i = 0; i < count; i += 1) {
     const pi = particles[i];
     if (!pi) continue;
@@ -467,7 +653,8 @@ function runPbdPass(
     );
     const scaleI =
       relScaleI * lerp(surface.farScale, surface.nearScale, pi.v) * zoom;
-    const factorI = computeHeadroomFactorForBox(
+    const factorI = computeViewportSafetyFactor(
+      ptI.x,
       ptI.y,
       scaleI,
       pi.item.aspectRatio ?? 1.0,
@@ -476,6 +663,12 @@ function runPbdPass(
     if (factorI < headroomFactor) {
       headroomFactor = factorI;
     }
+    if (factorI < viewportClipFactor) {
+      viewportClipFactor = factorI;
+    }
+    coreEntries.push(
+      computeCoreBoxAt(ptI.x, ptI.y, scaleI, pi.item, surface).core,
+    );
 
     for (let j = i + 1; j < count; j += 1) {
       const pj = particles[j];
@@ -495,7 +688,55 @@ function runPbdPass(
     }
   }
 
-  return { particles, minNormDist, headroomFactor };
+  for (let i = 0; i < coreEntries.length; i += 1) {
+    const cA = coreEntries[i];
+    if (!cA || cA.area <= 1e-8) continue;
+    const occluders: CoreBox[] = [];
+    for (let j = 0; j < coreEntries.length; j += 1) {
+      if (i === j) continue;
+      const cB = coreEntries[j];
+      if (!cB) continue;
+      const ix1 = Math.max(cA.x1, cB.x1);
+      const iy1 = Math.max(cA.y1, cB.y1);
+      const ix2 = Math.min(cA.x2, cB.x2);
+      const iy2 = Math.min(cA.y2, cB.y2);
+      if (ix2 > ix1 && iy2 > iy1) {
+        const interW = ix2 - ix1;
+        const interH = iy2 - iy1;
+        const interArea = interW * interH;
+        const minArea = Math.max(1e-8, Math.min(cA.area, cB.area));
+        const pairOverlap = interArea / minArea;
+        if (pairOverlap > maxPairOverlap) {
+          maxPairOverlap = pairOverlap;
+        }
+        if (cB.y > cA.y) {
+          occluders.push({
+            x1: ix1,
+            y1: iy1,
+            x2: ix2,
+            y2: iy2,
+            w: interW,
+            h: interH,
+            area: interArea,
+            y: cB.y,
+          });
+        }
+      }
+    }
+    const vis = Math.max(0, 1 - sweepRectUnionArea(occluders) / cA.area);
+    if (vis < minVisibleRatio) {
+      minVisibleRatio = vis;
+    }
+  }
+
+  return {
+    particles,
+    minNormDist,
+    headroomFactor,
+    maxPairOverlap,
+    minVisibleRatio,
+    viewportClipFactor,
+  };
 }
 
 export function computeDynamicSceneLayout(
@@ -568,13 +809,20 @@ export function computeDynamicSceneLayout(
   );
   for (
     let attempt = 0;
-    attempt < 2 && (pass.minNormDist < 0.98 || pass.headroomFactor < 0.98);
+    attempt < 4 &&
+    (pass.minNormDist < 0.96 ||
+      pass.headroomFactor < 0.99 ||
+      pass.viewportClipFactor < 0.99 ||
+      pass.maxPairOverlap > 0.3 ||
+      pass.minVisibleRatio < 0.68);
     attempt += 1
   ) {
     const distScale =
-      pass.minNormDist < 0.98 ? clamp(pass.minNormDist * 0.97, 0.82, 0.94) : 1;
-    const headroomScale = pass.headroomFactor < 0.98 ? pass.headroomFactor : 1;
-    zoom = Math.max(0.68, zoom * Math.min(distScale, headroomScale));
+      pass.minNormDist < 0.96 ? clamp(pass.minNormDist * 0.96, 0.8, 0.93) : 1;
+    const visScale =
+      pass.maxPairOverlap > 0.3 || pass.minVisibleRatio < 0.68 ? 0.86 : 1;
+    const frameScale = Math.min(pass.headroomFactor, pass.viewportClipFactor);
+    zoom = Math.max(0.5, zoom * Math.min(distScale, visScale, frameScale));
     pass = runPbdPass(
       items,
       surface,
