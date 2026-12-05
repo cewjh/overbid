@@ -11,8 +11,8 @@
 5. **Private Garage Theme (`car-garage`, 48 vehicles):** Added bilingual 5th theme (`Özel Garaj` / `Private Garage`) with 49 DSLR WebP assets uploaded to R2, D1 seeded across 5 themes (`190` items total), and 5-theme responsive selector grid (`grid-cols-2 sm:grid-cols-3` on `HomePage`, `grid-cols-2` on `LobbyPage`) shipped live.
 6. **Desert Island Survival Theme (`desert-island`, 48 items):** Added bilingual 6th theme (`Issız Ada Hayatta Kalma` / `Desert Island Survival`, items-only with 4 absurd traps) with 49 DSLR WebP assets uploaded to R2, D1 seeded across 6 themes (`238` items total), and 6-theme `FALLBACK_THEMES` + exact symmetric `3×2` / `2×3` UI grids shipped live.
 
-## Active Experimental Plan (Awaiting Approval)
-- **Live 2.5D Scene POC (`breakfast-table`):** Detailed local-only plan documented in [`docs/plans/active/exp-breakfast-live-scene.md`](./plans/active/exp-breakfast-live-scene.md) — tests zero-extra-cost real-time 2.5D compositing + Dynamic Reflow on an isolated `exp/breakfast-live-scene` branch/worktree (zero push, zero remote R2/D1 writes). **Awaiting user approval before starting.**
+## Active Experimental Plan (Ready for Visual Review)
+- **Live 2.5D Scene POC (`breakfast-table`):** Local-only POC verified on branch `exp/breakfast-live-scene` per [`docs/plans/active/exp-breakfast-live-scene.md`](./plans/active/exp-breakfast-live-scene.md) (zero push, zero remote R2/D1 writes). Awaiting user Keep/Tune/Rollback sign-off.
 
 ## Next, in Order
 1. Add GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) in repo settings to activate automated GitHub Actions deploys (`.github/workflows/deploy.yml`).
