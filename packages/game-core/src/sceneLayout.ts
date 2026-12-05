@@ -45,12 +45,6 @@ export interface PlacedSceneItem {
   v: number;
 }
 
-const HEIGHT_BANDS: Record<HeightClass, readonly [number, number]> = {
-  tall: [0.18, 0.36],
-  medium: [0.38, 0.68],
-  low: [0.44, 0.92],
-};
-
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
@@ -160,9 +154,15 @@ export function computeRenderedRadii(
     item.aspectRatio ?? 1.0,
     surface.baseItemWidthRatio,
   );
+  const yFactor =
+    item.heightClass === "tall"
+      ? 0.42
+      : item.heightClass === "medium"
+        ? 0.56
+        : 0.62;
   return {
-    rx: 0.5 * box.widthNorm * 0.94,
-    ry: 0.5 * box.heightNorm * 0.68,
+    rx: 0.5 * box.widthNorm * 0.88,
+    ry: 0.5 * box.heightNorm * yFactor,
   };
 }
 
@@ -173,26 +173,46 @@ export function computeAutoFitZoom(
   quadSpanY: number,
 ): number {
   if (items.length === 0) return 1.0;
-  const refCm = surface.referenceSizeCm ?? 22;
-  const midPerspective = lerp(surface.farScale, surface.nearScale, 0.52);
-  let totalArea = 0;
+  let totalFootprintArea = 0;
   for (const item of items) {
-    const relScale = computeRelativeItemScale(item, refCm);
-    const midScale = relScale * midPerspective;
-    const box = computeItemBoxNorm(
-      midScale,
-      item.aspectRatio ?? 1.0,
-      surface.baseItemWidthRatio,
-    );
-    totalArea += box.widthNorm * box.heightNorm;
+    const vMid =
+      item.heightClass === "tall"
+        ? 0.27
+        : item.heightClass === "medium"
+          ? 0.52
+          : 0.68;
+    const r = computeRenderedRadii(item, surface, vMid, 1.0);
+    totalFootprintArea += Math.PI * r.rx * r.ry;
   }
   const surfaceArea = Math.max(0.12, quadSpanX * quadSpanY);
-  const targetCoverage = 0.44;
+  const targetCoverage = 0.4;
   const rawZoom = Math.sqrt(
-    (surfaceArea * targetCoverage) / Math.max(0.015, totalArea),
+    (surfaceArea * targetCoverage) / Math.max(0.012, totalFootprintArea),
   );
-  const maxZoom = items.length === 1 ? 1.32 : items.length === 2 ? 1.24 : 1.16;
-  return clamp(rawZoom, 0.7, maxZoom);
+  const maxZoom =
+    items.length === 1
+      ? 1.48
+      : items.length === 2
+        ? 1.38
+        : items.length === 3
+          ? 1.32
+          : 1.3;
+  return clamp(rawZoom, 0.78, maxZoom);
+}
+
+function computeHeadroomFactorForBox(
+  y: number,
+  scale: number,
+  aspectRatio: number,
+  baseItemWidthRatio: number,
+): number {
+  const box = computeItemBoxNorm(scale, aspectRatio, baseItemWidthRatio);
+  const topY = y - box.heightNorm * 0.94;
+  if (topY < 0.04 && box.heightNorm > 0) {
+    const maxAllowedH = Math.max(0.05, y - 0.04);
+    return clamp(maxAllowedH / (box.heightNorm * 0.94), 0.58, 1);
+  }
+  return 1;
 }
 
 function applyTopHeadroomGuard(
@@ -204,82 +224,62 @@ function applyTopHeadroomGuard(
   for (const it of items) {
     aspectById.set(it.id, Math.max(0.28, it.aspectRatio ?? 1.0));
   }
+  let minFactor = 1;
   for (const entry of placed) {
     const aspect = aspectById.get(entry.id) ?? 1.0;
-    const box = computeItemBoxNorm(
+    const factor = computeHeadroomFactorForBox(
+      entry.y,
       entry.scale,
       aspect,
       surface.baseItemWidthRatio,
     );
-    const topY = entry.y - box.heightNorm * 0.94;
-    if (topY < 0.04 && box.heightNorm > 0) {
-      const maxAllowedH = Math.max(0.05, entry.y - 0.04);
-      const factor = clamp(maxAllowedH / (box.heightNorm * 0.94), 0.65, 1);
-      entry.scale *= factor;
+    if (factor < minFactor) {
+      minFactor = factor;
+    }
+  }
+  if (minFactor < 1) {
+    for (const entry of placed) {
+      entry.scale *= minFactor;
     }
   }
 }
 
-export function computeDynamicSceneLayout(
+interface Particle {
+  item: SpatialItemInput;
+  u: number;
+  v: number;
+  vMin: number;
+  vMax: number;
+}
+
+function getEffectiveBands(
+  items: readonly SpatialItemInput[],
+): Record<HeightClass, readonly [number, number]> {
+  const hasTall = items.some((it) => it.heightClass === "tall");
+  if (hasTall) {
+    return {
+      tall: [0.22, 0.38],
+      medium: [0.38, 0.7],
+      low: [0.44, 0.94],
+    };
+  }
+  return {
+    tall: [0.22, 0.38],
+    medium: [0.22, 0.72],
+    low: [0.24, 0.94],
+  };
+}
+
+function runPbdPass(
   items: readonly SpatialItemInput[],
   surface: PerspectiveSurface,
+  bands: Record<HeightClass, readonly [number, number]>,
   seed: string,
-): PlacedSceneItem[] {
-  const first = items[0];
-  if (!first) return [];
-
-  const quadSpanX = Math.max(
-    0.25,
-    (Math.abs(surface.tableQuad.topRight.x - surface.tableQuad.topLeft.x) +
-      Math.abs(
-        surface.tableQuad.bottomRight.x - surface.tableQuad.bottomLeft.x,
-      )) *
-      0.5,
-  );
-  const quadSpanY = Math.max(
-    0.2,
-    (Math.abs(surface.tableQuad.bottomLeft.y - surface.tableQuad.topLeft.y) +
-      Math.abs(
-        surface.tableQuad.bottomRight.y - surface.tableQuad.topRight.y,
-      )) *
-      0.5,
-  );
-
-  const autoZoom = computeAutoFitZoom(items, surface, quadSpanX, quadSpanY);
-
-  if (items.length === 1) {
-    const [vMin, vMax] = HEIGHT_BANDS[first.heightClass];
-    const u = 0.5;
-    const v =
-      first.heightClass === "tall"
-        ? lerp(vMin, vMax, 0.72)
-        : first.heightClass === "medium"
-          ? lerp(vMin, vMax, 0.5)
-          : lerp(vMin, vMax, 0.35);
-    const pt = mapQuadUV(surface, u, v);
-    const relScale = computeRelativeItemScale(first, surface.referenceSizeCm);
-    const scale =
-      relScale * lerp(surface.farScale, surface.nearScale, v) * autoZoom;
-    const single: PlacedSceneItem[] = [
-      {
-        id: first.id,
-        slug: first.slug,
-        zone: first.zone,
-        x: pt.x,
-        y: pt.y,
-        scale,
-        zIndex: 10,
-        depthV: v,
-        u,
-        v,
-      },
-    ];
-    applyTopHeadroomGuard(single, items, surface);
-    return single;
-  }
-
+  zoom: number,
+  quadSpanX: number,
+  quadSpanY: number,
+): { particles: Particle[]; minNormDist: number; headroomFactor: number } {
   const rng = mulberry32(fnv1a32(`${seed}:${items.length}`));
-
   const count = items.length;
   const bandOrder = new Map<HeightClass, number[]>([
     ["tall", []],
@@ -291,16 +291,8 @@ export function computeDynamicSceneLayout(
     bandOrder.get(it.heightClass)?.push(idx);
   });
 
-  interface Particle {
-    item: SpatialItemInput;
-    u: number;
-    v: number;
-    vMin: number;
-    vMax: number;
-  }
-
   const particles: Particle[] = items.map((item) => {
-    const [vMin, vMax] = HEIGHT_BANDS[item.heightClass];
+    const [vMin, vMax] = bands[item.heightClass];
     return {
       item,
       u: 0.5,
@@ -314,7 +306,7 @@ export function computeDynamicSceneLayout(
   const envSpan = envMax - envMin;
 
   for (const [hClass, indices] of bandOrder.entries()) {
-    const [vMin, vMax] = HEIGHT_BANDS[hClass];
+    const [vMin, vMax] = bands[hClass];
     const m = indices.length;
     if (m === 0) continue;
     const bandTargetSpan = m <= 1 ? 0 : m === 2 ? 0.34 : m === 3 ? 0.58 : 0.78;
@@ -368,7 +360,7 @@ export function computeDynamicSceneLayout(
       let nearestHasSyn = false;
 
       const ptI = mapQuadUV(surface, pi.u, pi.v);
-      const rI = computeRenderedRadii(pi.item, surface, pi.v, autoZoom);
+      const rI = computeRenderedRadii(pi.item, surface, pi.v, zoom);
 
       for (let j = 0; j < count; j += 1) {
         if (i === j) continue;
@@ -376,7 +368,7 @@ export function computeDynamicSceneLayout(
         if (!pj) continue;
 
         const ptJ = mapQuadUV(surface, pj.u, pj.v);
-        const rJ = computeRenderedRadii(pj.item, surface, pj.v, autoZoom);
+        const rJ = computeRenderedRadii(pj.item, surface, pj.v, zoom);
         const minRx = rI.rx + rJ.rx + 0.018;
         const minRy = rI.ry + rJ.ry + 0.016;
         const normDist = Math.hypot(
@@ -422,8 +414,8 @@ export function computeDynamicSceneLayout(
         const ptI = mapQuadUV(surface, pi.u, pi.v);
         const ptJ = mapQuadUV(surface, pj.u, pj.v);
 
-        const rI = computeRenderedRadii(pi.item, surface, pi.v, autoZoom);
-        const rJ = computeRenderedRadii(pj.item, surface, pj.v, autoZoom);
+        const rI = computeRenderedRadii(pi.item, surface, pi.v, zoom);
+        const rJ = computeRenderedRadii(pj.item, surface, pj.v, zoom);
 
         const minRx = rI.rx + rJ.rx + 0.018;
         const minRy = rI.ry + rJ.ry + 0.016;
@@ -463,11 +455,142 @@ export function computeDynamicSceneLayout(
     }
   }
 
-  const placed: PlacedSceneItem[] = particles.map((p) => {
+  let minNormDist = Number.POSITIVE_INFINITY;
+  let headroomFactor = 1;
+  for (let i = 0; i < count; i += 1) {
+    const pi = particles[i];
+    if (!pi) continue;
+    const ptI = mapQuadUV(surface, pi.u, pi.v);
+    const relScaleI = computeRelativeItemScale(
+      pi.item,
+      surface.referenceSizeCm,
+    );
+    const scaleI =
+      relScaleI * lerp(surface.farScale, surface.nearScale, pi.v) * zoom;
+    const factorI = computeHeadroomFactorForBox(
+      ptI.y,
+      scaleI,
+      pi.item.aspectRatio ?? 1.0,
+      surface.baseItemWidthRatio,
+    );
+    if (factorI < headroomFactor) {
+      headroomFactor = factorI;
+    }
+
+    for (let j = i + 1; j < count; j += 1) {
+      const pj = particles[j];
+      if (!pj) continue;
+      const ptJ = mapQuadUV(surface, pj.u, pj.v);
+      const rI = computeRenderedRadii(pi.item, surface, pi.v, zoom);
+      const rJ = computeRenderedRadii(pj.item, surface, pj.v, zoom);
+      const minRx = rI.rx + rJ.rx + 0.018;
+      const minRy = rI.ry + rJ.ry + 0.016;
+      const normDist = Math.hypot(
+        (ptJ.x - ptI.x) / minRx,
+        (ptJ.y - ptI.y) / minRy,
+      );
+      if (normDist < minNormDist) {
+        minNormDist = normDist;
+      }
+    }
+  }
+
+  return { particles, minNormDist, headroomFactor };
+}
+
+export function computeDynamicSceneLayout(
+  items: readonly SpatialItemInput[],
+  surface: PerspectiveSurface,
+  seed: string,
+): PlacedSceneItem[] {
+  const first = items[0];
+  if (!first) return [];
+
+  const quadSpanX = Math.max(
+    0.25,
+    (Math.abs(surface.tableQuad.topRight.x - surface.tableQuad.topLeft.x) +
+      Math.abs(
+        surface.tableQuad.bottomRight.x - surface.tableQuad.bottomLeft.x,
+      )) *
+      0.5,
+  );
+  const quadSpanY = Math.max(
+    0.2,
+    (Math.abs(surface.tableQuad.bottomLeft.y - surface.tableQuad.topLeft.y) +
+      Math.abs(
+        surface.tableQuad.bottomRight.y - surface.tableQuad.topRight.y,
+      )) *
+      0.5,
+  );
+
+  const effectiveBands = getEffectiveBands(items);
+  let zoom = computeAutoFitZoom(items, surface, quadSpanX, quadSpanY);
+
+  if (items.length === 1) {
+    const [vMin, vMax] = effectiveBands[first.heightClass];
+    const u = 0.5;
+    const v =
+      first.heightClass === "tall"
+        ? lerp(vMin, vMax, 0.72)
+        : first.heightClass === "medium"
+          ? lerp(vMin, vMax, 0.5)
+          : lerp(vMin, vMax, 0.35);
+    const pt = mapQuadUV(surface, u, v);
+    const relScale = computeRelativeItemScale(first, surface.referenceSizeCm);
+    const scale =
+      relScale * lerp(surface.farScale, surface.nearScale, v) * zoom;
+    const single: PlacedSceneItem[] = [
+      {
+        id: first.id,
+        slug: first.slug,
+        zone: first.zone,
+        x: pt.x,
+        y: pt.y,
+        scale,
+        zIndex: 10,
+        depthV: v,
+        u,
+        v,
+      },
+    ];
+    applyTopHeadroomGuard(single, items, surface);
+    return single;
+  }
+
+  let pass = runPbdPass(
+    items,
+    surface,
+    effectiveBands,
+    seed,
+    zoom,
+    quadSpanX,
+    quadSpanY,
+  );
+  for (
+    let attempt = 0;
+    attempt < 2 && (pass.minNormDist < 0.98 || pass.headroomFactor < 0.98);
+    attempt += 1
+  ) {
+    const distScale =
+      pass.minNormDist < 0.98 ? clamp(pass.minNormDist * 0.97, 0.82, 0.94) : 1;
+    const headroomScale = pass.headroomFactor < 0.98 ? pass.headroomFactor : 1;
+    zoom = Math.max(0.68, zoom * Math.min(distScale, headroomScale));
+    pass = runPbdPass(
+      items,
+      surface,
+      effectiveBands,
+      seed,
+      zoom,
+      quadSpanX,
+      quadSpanY,
+    );
+  }
+
+  const placed: PlacedSceneItem[] = pass.particles.map((p) => {
     const pt = mapQuadUV(surface, p.u, p.v);
     const relScale = computeRelativeItemScale(p.item, surface.referenceSizeCm);
     const scale =
-      relScale * lerp(surface.farScale, surface.nearScale, p.v) * autoZoom;
+      relScale * lerp(surface.farScale, surface.nearScale, p.v) * zoom;
     return {
       id: p.item.id,
       slug: p.item.slug,

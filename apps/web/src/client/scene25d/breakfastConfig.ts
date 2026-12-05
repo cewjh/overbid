@@ -11,7 +11,7 @@ const TABLETOP_SURFACE: PerspectiveSurface = {
   },
   farScale: 0.78,
   nearScale: 1.08,
-  baseItemWidthRatio: 0.205,
+  baseItemWidthRatio: 0.235,
   referenceSizeCm: 22,
 };
 

@@ -630,7 +630,7 @@ export const BREAKFAST_TABLE_CONFIG: LiveSceneThemeConfig = {{
     }},
     farScale: 0.78,
     nearScale: 1.08,
-    baseItemWidthRatio: 0.205,
+    baseItemWidthRatio: 0.235,
     referenceSizeCm: 22,
   }},
   ambient: {{

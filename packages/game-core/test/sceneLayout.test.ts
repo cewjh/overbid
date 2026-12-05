@@ -20,7 +20,7 @@ const SAMPLE_SURFACE: PerspectiveSurface = {
   },
   farScale: 0.78,
   nearScale: 1.08,
-  baseItemWidthRatio: 0.205,
+  baseItemWidthRatio: 0.235,
   referenceSizeCm: 22,
 };
 
@@ -127,6 +127,48 @@ const PAPER_CUP: SpatialItemInput = {
   aspectRatio: 0.83,
   synergyTags: ["trap", "street"],
 };
+const CHEESE: SpatialItemInput = {
+  id: "11",
+  slug: "artisan-cheese-platter",
+  heightClass: "low",
+  physicalScale: 1.08,
+  realSizeCm: 26,
+  footprintW: 0.59,
+  aspectRatio: 1.4,
+  synergyTags: ["dairy", "classic", "savory", "pastry"],
+};
+const OLIVE_PIT: SpatialItemInput = {
+  id: "12",
+  slug: "empty-olive-pit-dish",
+  heightClass: "low",
+  physicalScale: 0.72,
+  realSizeCm: 15,
+  footprintW: 0.72,
+  aspectRatio: 1.4,
+  synergyTags: ["trap"],
+};
+
+function getPlacedRadii(
+  item: SpatialItemInput,
+  placedScale: number,
+  surface: PerspectiveSurface,
+): { rx: number; ry: number } {
+  const box = computeItemBoxNorm(
+    placedScale,
+    item.aspectRatio ?? 1.0,
+    surface.baseItemWidthRatio,
+  );
+  const yFactor =
+    item.heightClass === "tall"
+      ? 0.42
+      : item.heightClass === "medium"
+        ? 0.56
+        : 0.62;
+  return {
+    rx: 0.5 * box.widthNorm * 0.88,
+    ry: 0.5 * box.heightNorm * yFactor,
+  };
+}
 
 const CATALOG: SpatialItemInput[] = [
   KETTLE,
@@ -345,6 +387,98 @@ describe("computeDynamicSceneLayout & computeMultiZoneSceneLayout", () => {
     expect(zoomFourTiny).toBeGreaterThan(zoomFourLarge);
   });
 
+  it("expands low/medium items into the upper tabletop when no tall items exist", () => {
+    const lowMediumSix: SpatialItemInput[] = [
+      SIMIT,
+      MENEMEN,
+      HONEY,
+      PISI,
+      CHEESE,
+      TOAST,
+    ];
+    const placed = computeDynamicSceneLayout(
+      lowMediumSix,
+      SAMPLE_SURFACE,
+      "no-tall-6",
+    );
+    expect(placed).toHaveLength(6);
+    const minV = Math.min(...placed.map((p) => p.v));
+    expect(minV).toBeLessThan(0.42);
+
+    const byId = new Map(lowMediumSix.map((it) => [it.id, it]));
+    for (let i = 0; i < placed.length; i += 1) {
+      const pi = placed[i];
+      if (!pi) continue;
+      const itemI = byId.get(pi.id);
+      if (!itemI) continue;
+      const rI = getPlacedRadii(itemI, pi.scale, SAMPLE_SURFACE);
+      for (let j = i + 1; j < placed.length; j += 1) {
+        const pj = placed[j];
+        if (!pj) continue;
+        const itemJ = byId.get(pj.id);
+        if (!itemJ) continue;
+        const rJ = getPlacedRadii(itemJ, pj.scale, SAMPLE_SURFACE);
+        const normDist = Math.hypot(
+          (pj.x - pi.x) / (rI.rx + rJ.rx + 0.018),
+          (pj.y - pi.y) / (rI.ry + rJ.ry + 0.016),
+        );
+        expect(normDist).toBeGreaterThanOrEqual(0.92);
+      }
+    }
+  });
+
+  it("keeps the 6-item breakfast showcase generous (autoZoom >= 0.92) without clipping or overlap", () => {
+    const showcaseSix: SpatialItemInput[] = [
+      KETTLE,
+      CARAFE,
+      OLIVE_PIT,
+      HONEY,
+      MENEMEN,
+      CHEESE,
+    ];
+    const autoZoom = computeAutoFitZoom(
+      showcaseSix,
+      SAMPLE_SURFACE,
+      QUAD_SPAN_X,
+      QUAD_SPAN_Y,
+    );
+    expect(autoZoom).toBeGreaterThanOrEqual(0.92);
+
+    const placed = computeDynamicSceneLayout(
+      showcaseSix,
+      SAMPLE_SURFACE,
+      "showcase-6",
+    );
+    expect(placed).toHaveLength(6);
+
+    const byId = new Map(showcaseSix.map((it) => [it.id, it]));
+    for (let i = 0; i < placed.length; i += 1) {
+      const pi = placed[i];
+      if (!pi) continue;
+      const itemI = byId.get(pi.id);
+      if (!itemI) continue;
+      const box = computeItemBoxNorm(
+        pi.scale,
+        itemI.aspectRatio ?? 1.0,
+        SAMPLE_SURFACE.baseItemWidthRatio,
+      );
+      expect(pi.y - box.heightNorm * 0.94).toBeGreaterThanOrEqual(0.035);
+      const rI = getPlacedRadii(itemI, pi.scale, SAMPLE_SURFACE);
+      for (let j = i + 1; j < placed.length; j += 1) {
+        const pj = placed[j];
+        if (!pj) continue;
+        const itemJ = byId.get(pj.id);
+        if (!itemJ) continue;
+        const rJ = getPlacedRadii(itemJ, pj.scale, SAMPLE_SURFACE);
+        const normDist = Math.hypot(
+          (pj.x - pi.x) / (rI.rx + rJ.rx + 0.018),
+          (pj.y - pi.y) / (rI.ry + rJ.ry + 0.016),
+        );
+        expect(normDist).toBeGreaterThanOrEqual(0.92);
+      }
+    }
+  });
+
   it("isolates multi-zone placements (e.g. beach_sand vs shallow_water) and sorts global zIndex", () => {
     const beachZone: PerspectiveSurface = {
       tableQuad: {
@@ -406,12 +540,6 @@ describe("computeDynamicSceneLayout & computeMultiZoneSceneLayout", () => {
         if (!base) continue;
         subset.push({ ...base, id: `${base.id}-${k}` });
       }
-      const autoZoom = computeAutoFitZoom(
-        subset,
-        SAMPLE_SURFACE,
-        QUAD_SPAN_X,
-        QUAD_SPAN_Y,
-      );
       const placed = computeDynamicSceneLayout(
         subset,
         SAMPLE_SURFACE,
@@ -445,7 +573,7 @@ describe("computeDynamicSceneLayout & computeMultiZoneSceneLayout", () => {
           expect(pi.zIndex).toBeGreaterThan(prev.zIndex);
         }
 
-        const rI = computeRenderedRadii(itemI, SAMPLE_SURFACE, pi.v, autoZoom);
+        const rI = getPlacedRadii(itemI, pi.scale, SAMPLE_SURFACE);
         let nearestNormDist = Number.POSITIVE_INFINITY;
 
         for (let j = 0; j < placed.length; j += 1) {
@@ -454,12 +582,7 @@ describe("computeDynamicSceneLayout & computeMultiZoneSceneLayout", () => {
           if (!pj) continue;
           const itemJ = byId.get(pj.id);
           if (!itemJ) continue;
-          const rJ = computeRenderedRadii(
-            itemJ,
-            SAMPLE_SURFACE,
-            pj.v,
-            autoZoom,
-          );
+          const rJ = getPlacedRadii(itemJ, pj.scale, SAMPLE_SURFACE);
           const minRx = rI.rx + rJ.rx + 0.018;
           const minRy = rI.ry + rJ.ry + 0.016;
           const normDist = Math.hypot(
