@@ -12,12 +12,11 @@ import {
   renderResultCardPng,
   resolvePlaceholders,
 } from "../canvas/resultCard.js";
-import { CollectionShowcase } from "../components/CollectionShowcase.js";
+import { SceneDisplay } from "../components/SceneDisplay.js";
 import { translate } from "../i18n/index.js";
+import { resolveAssetUrl } from "../lib/assetUrl.js";
 import { webPlatformAdapter } from "../platform/webAdapter.js";
 import { useGameStore } from "../store/useGameStore.js";
-
-const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
 
 interface MatchApiPayload {
   id: string;
@@ -278,17 +277,19 @@ export function ResultPermalinkPage({ matchId }: { matchId: string }) {
                 {isAiReady && activeView === "ai" ? (
                   <div className="overflow-hidden rounded-[10px] border border-brass/40 bg-niche">
                     <img
-                      src={`${ASSETS_BASE}/${sceneRec?.r2Key}`}
+                      src={resolveAssetUrl(sceneRec?.r2Key ?? "")}
                       alt={`${player.nickname} AI scene`}
                       crossOrigin="anonymous"
                       className="aspect-video w-full object-cover"
                     />
                   </div>
                 ) : (
-                  <CollectionShowcase
+                  <SceneDisplay
+                    themeSlug={snapshot.theme.slug}
                     bgR2Key={snapshot.theme.bgR2Key}
                     ownedItems={player.ownedItems}
                     maxSlots={player.maxSlots}
+                    seed={`${roomCode}-${player.id}`}
                   />
                 )}
 

@@ -5,9 +5,13 @@ import type {
   PlayerState,
   RenderedSceneRecord,
 } from "@overbid/game-core";
+import { resolveAssetUrl } from "../lib/assetUrl.js";
+import { getLiveScene25DConfig } from "../scene25d/registry.js";
+import {
+  computeConfigPlacements,
+  drawLiveScene25DFrame,
+} from "../scene25d/renderer.js";
 import type { UiTheme } from "../store/useGameStore.js";
-
-const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
 
 interface CanvasPalette {
   bgTop: string;
@@ -216,11 +220,13 @@ export async function renderResultCardPng(
     )
     .slice(0, 2);
 
-  // Preload bg + item + AI scene R2 images with crossOrigin="anonymous"
-  const bgImg = await loadImageWithCors(`${ASSETS_BASE}/${bgR2Key}`);
+  // Preload bg + item + AI scene assets (local same-origin or R2 with crossOrigin="anonymous")
+  const bgImg = await loadImageWithCors(resolveAssetUrl(bgR2Key));
   const itemImageMap = new Map<string, HTMLImageElement>();
+  const itemSlugImageMap = new Map<string, HTMLImageElement>();
   const aiSceneImageMap = new Map<string, HTMLImageElement>();
   const uniqueKeys = new Set<string>();
+  const slugByKey = new Map<string, string>();
   for (const entry of rankedPlayers) {
     const aiRec = renderedScenes[entry.player.id];
     if (aiRec?.status === "ready" && aiRec.r2Key) {
@@ -228,19 +234,25 @@ export async function renderResultCardPng(
     }
     for (const owned of entry.player.ownedItems) {
       uniqueKeys.add(owned.item.r2Key);
+      slugByKey.set(owned.item.r2Key, owned.item.slug);
     }
   }
   await Promise.all(
     Array.from(uniqueKeys).map(async (key) => {
-      const img = await loadImageWithCors(`${ASSETS_BASE}/${key}`);
+      const img = await loadImageWithCors(resolveAssetUrl(key));
       if (!img) return;
       if (key.startsWith("matches/")) {
         aiSceneImageMap.set(key, img);
       } else {
         itemImageMap.set(key, img);
+        const slug = slugByKey.get(key);
+        if (slug) itemSlugImageMap.set(slug, img);
       }
     }),
   );
+  const liveConfig = bgR2Key.includes("breakfast-table")
+    ? getLiveScene25DConfig("breakfast-table")
+    : undefined;
 
   // Draw side-by-side player cards
   const cardWidth = 534;
@@ -271,6 +283,34 @@ export async function renderResultCardPng(
 
     if (aiImg) {
       ctx.drawImage(aiImg, x + 10, startY + 10, cardWidth - 20, sceneHeight);
+    } else if (liveConfig) {
+      const vpW = cardWidth - 20;
+      const vpH = sceneHeight;
+      const off = document.createElement("canvas");
+      off.width = vpW;
+      off.height = vpH;
+      const octx = off.getContext("2d");
+      if (octx) {
+        const entries = entry.player.ownedItems.map((owned, i) => ({
+          id: `${owned.item.slug}-${owned.roundIndex}-${i}`,
+          slug: owned.item.slug,
+        }));
+        const placements = computeConfigPlacements(
+          entries,
+          liveConfig,
+          `${roomCode}-${entry.player.id}`,
+        );
+        drawLiveScene25DFrame({
+          ctx: octx,
+          width: vpW,
+          height: vpH,
+          bgImg,
+          itemImages: itemSlugImageMap,
+          placements,
+          config: liveConfig,
+        });
+        ctx.drawImage(off, x + 10, startY + 10, vpW, vpH);
+      }
     } else {
       ctx.fillStyle = p.viewportFill;
       ctx.fillRect(x + 10, startY + 10, cardWidth - 20, sceneHeight);

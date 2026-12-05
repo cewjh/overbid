@@ -1,8 +1,7 @@
 import type { OwnedItem } from "@overbid/game-core";
 import { AnimatePresence, motion } from "motion/react";
+import { resolveAssetUrl } from "../lib/assetUrl.js";
 import { useGameStore } from "../store/useGameStore.js";
-
-const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
 
 interface CollectionShowcaseProps {
   bgR2Key: string;
@@ -21,7 +20,7 @@ export function CollectionShowcase({
   return (
     <div className="relative w-full overflow-hidden rounded-[12px] border border-hairline bg-canvas p-3">
       <img
-        src={`${ASSETS_BASE}/${bgR2Key}`}
+        src={resolveAssetUrl(bgR2Key)}
         alt=""
         aria-hidden="true"
         crossOrigin="anonymous"
@@ -59,7 +58,7 @@ export function CollectionShowcase({
                   >
                     <div className="flex flex-1 w-full items-center justify-center overflow-hidden rounded-[8px] bg-niche p-1.5">
                       <img
-                        src={`${ASSETS_BASE}/${owned.item.r2Key}`}
+                        src={resolveAssetUrl(owned.item.r2Key)}
                         alt={owned.item.name[locale]}
                         crossOrigin="anonymous"
                         className="max-h-20 sm:max-h-24 w-auto object-contain niche-cutout"

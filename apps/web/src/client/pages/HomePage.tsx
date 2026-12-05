@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { soundManager } from "../audio/soundManager.js";
 import { translate } from "../i18n/index.js";
+import { resolveAssetUrl } from "../lib/assetUrl.js";
 import { useGameStore } from "../store/useGameStore.js";
-
-const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
 
 const FALLBACK_THEMES = [
   {
@@ -44,6 +43,14 @@ const FALLBACK_THEMES = [
       en: "Desert Island Survival",
     },
     bgR2Key: "themes/desert-island/bg.webp",
+  },
+  {
+    slug: "breakfast-table",
+    title: {
+      tr: "Serpme Kahvaltı Sofrası",
+      en: "Turkish Breakfast Feast",
+    },
+    bgR2Key: "exp-assets/themes/breakfast-table/bg.webp",
   },
 ];
 
@@ -305,7 +312,7 @@ export function HomePage() {
                   >
                     <div className="aspect-video w-full bg-niche overflow-hidden">
                       <img
-                        src={`${ASSETS_BASE}/${theme.bgR2Key}`}
+                        src={resolveAssetUrl(theme.bgR2Key)}
                         alt={theme.title[locale]}
                         className="h-full w-full object-cover"
                       />

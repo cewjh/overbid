@@ -21,11 +21,10 @@ import {
   resolvePlaceholders,
 } from "../canvas/resultCard.js";
 import { translate } from "../i18n/index.js";
+import { resolveAssetUrl } from "../lib/assetUrl.js";
 import { webPlatformAdapter } from "../platform/webAdapter.js";
 import { useGameStore } from "../store/useGameStore.js";
-import { CollectionShowcase } from "./CollectionShowcase.js";
-
-const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
+import { SceneDisplay } from "./SceneDisplay.js";
 
 interface RoastPodiumProps {
   roomState: RoomStateView;
@@ -324,17 +323,19 @@ export function RoastPodium({
                   {isAiReady && activeView === "ai" ? (
                     <div className="overflow-hidden rounded-[10px] border border-brass/40 bg-niche">
                       <img
-                        src={`${ASSETS_BASE}/${sceneRec?.r2Key}`}
+                        src={resolveAssetUrl(sceneRec?.r2Key ?? "")}
                         alt={`${player.nickname} AI scene`}
                         crossOrigin="anonymous"
                         className="aspect-video w-full object-cover"
                       />
                     </div>
                   ) : (
-                    <CollectionShowcase
+                    <SceneDisplay
+                      themeSlug={roomState.settings.themeSlug}
                       bgR2Key={roomState.bgR2Key}
                       ownedItems={player.ownedItems}
                       maxSlots={player.maxSlots}
+                      seed={`${roomState.roomCode}-${player.id}`}
                     />
                   )}
                 </div>

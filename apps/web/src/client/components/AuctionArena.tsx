@@ -8,9 +8,8 @@ import {
 import { CheckCircle2, Clock, Gavel, Hand } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { translate } from "../i18n/index.js";
+import { resolveAssetUrl } from "../lib/assetUrl.js";
 import { useGameStore } from "../store/useGameStore.js";
-
-const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
 
 interface AuctionArenaProps {
   roomState: RoomStateView;
@@ -216,7 +215,7 @@ export function AuctionArena({ roomState, me }: AuctionArenaProps) {
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
         <div className="sm:col-span-5 flex items-center justify-center rounded-[12px] border border-hairline bg-niche p-5 min-h-[200px]">
           <img
-            src={`${ASSETS_BASE}/${round.item.r2Key}`}
+            src={resolveAssetUrl(round.item.r2Key)}
             alt={round.item.name[locale]}
             className="max-h-44 w-auto object-contain niche-cutout"
           />

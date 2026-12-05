@@ -3,6 +3,7 @@ import { MotionConfig } from "motion/react";
 import { useEffect } from "react";
 import { Route, Switch } from "wouter";
 import { ConnectionBanner } from "./components/ConnectionBanner.js";
+import { ExpSceneSandboxPage } from "./pages/ExpSceneSandboxPage.js";
 import { HomePage } from "./pages/HomePage.js";
 import { LobbyPage } from "./pages/LobbyPage.js";
 import { MatchPage } from "./pages/MatchPage.js";
@@ -128,6 +129,7 @@ export function App() {
             <Route path="/match/:id">
               {(params) => <ResultPermalinkPage matchId={params.id} />}
             </Route>
+            <Route path="/exp/scene">{() => <ExpSceneSandboxPage />}</Route>
             <Route>{() => <HomePage />}</Route>
           </Switch>
         </main>

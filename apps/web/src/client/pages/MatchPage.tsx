@@ -3,9 +3,9 @@ import { useEffect } from "react";
 import { AuctionArena } from "../components/AuctionArena.js";
 import { ChatTauntPanel } from "../components/ChatTauntPanel.js";
 import { ClosingSequenceOverlay } from "../components/ClosingSequenceOverlay.js";
-import { CollectionShowcase } from "../components/CollectionShowcase.js";
 import { PlayerStrip } from "../components/PlayerStrip.js";
 import { RoastPodium } from "../components/RoastPodium.js";
+import { SceneDisplay } from "../components/SceneDisplay.js";
 import { useGameStore } from "../store/useGameStore.js";
 
 export function MatchPage() {
@@ -104,10 +104,12 @@ export function MatchPage() {
                 {me ? `$${me.cash} · ${me.slotsUsed}/${me.maxSlots}` : ""}
               </span>
             </div>
-            <CollectionShowcase
+            <SceneDisplay
+              themeSlug={roomState.settings.themeSlug}
               bgR2Key={roomState.bgR2Key}
               ownedItems={me?.ownedItems ?? []}
               maxSlots={me?.maxSlots ?? roomState.settings.maxSlots}
+              seed={roomState.roomCode}
             />
           </section>
 
@@ -154,10 +156,12 @@ export function MatchPage() {
               </button>
             </div>
 
-            <CollectionShowcase
+            <SceneDisplay
+              themeSlug={roomState.settings.themeSlug}
               bgR2Key={roomState.bgR2Key}
               ownedItems={peekPlayer.ownedItems}
               maxSlots={peekPlayer.maxSlots}
+              seed={`${roomState.roomCode}-${peekPlayer.id}`}
             />
           </div>
         </div>
