@@ -10,6 +10,7 @@ export interface LiveSceneItemMeta {
   zone?: string;
   heightClass: HeightClass;
   physicalScale: number;
+  realSizeCm?: number;
   synergyTags: string[];
   r2Key: string;
   naturalWidth: number;

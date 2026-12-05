@@ -1,4 +1,5 @@
 import {
+  computeItemBoxNorm,
   computeMultiZoneSceneLayout,
   type PlacedSceneItem,
   type SpatialItemInput,
@@ -112,6 +113,7 @@ export function buildSpatialInputsForSlugs(
       zone: meta.zone,
       heightClass: meta.heightClass,
       physicalScale: meta.physicalScale,
+      realSizeCm: meta.realSizeCm,
       footprintW: meta.footprintWidthRatio,
       aspectRatio: meta.aspectRatio,
       synergyTags: meta.synergyTags,
@@ -193,10 +195,13 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
 
     const px = offsetX + nx * drawW;
     const py = offsetY + ny * drawH;
-    const aspect = Math.max(0.28, meta.aspectRatio);
-    const sizeRef = drawW * config.surface.baseItemWidthRatio * nScale;
-    const itemW = sizeRef * Math.sqrt(aspect);
-    const itemH = sizeRef / Math.sqrt(aspect);
+    const box = computeItemBoxNorm(
+      nScale,
+      meta.aspectRatio,
+      config.surface.baseItemWidthRatio,
+    );
+    const itemW = box.widthNorm * drawW;
+    const itemH = box.heightNorm * drawH;
     const baselineOffset = meta.baselineY * itemH;
     const liftFactor = Math.max(0.25, 1 - liftPx / 90);
 
