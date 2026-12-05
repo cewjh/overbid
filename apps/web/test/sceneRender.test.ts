@@ -1,4 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
+import { BREAKFAST_TABLE_CONFIG } from "../src/client/scene25d/breakfastConfig.js";
+import { LAKESIDE_CAMP_CONFIG } from "../src/client/scene25d/lakesideCampConfig.js";
+import {
+  getLiveScene25DConfig,
+  hasLiveScene25D,
+} from "../src/client/scene25d/registry.js";
+import { computeConfigPlacements } from "../src/client/scene25d/renderer.js";
 import { sendSceneRenderTraceToLangfuse } from "../src/server/judge/langfuse.js";
 import {
   FALLBACK_WORKERS_AI_MODEL,
@@ -614,5 +621,73 @@ describe("SceneRenderer Adapters", () => {
       failFetch as typeof fetch,
     );
     expect(failRes).toBe(false);
+  });
+});
+
+function isPointInQuad(
+  x: number,
+  y: number,
+  quad: {
+    topLeft: { x: number; y: number };
+    topRight: { x: number; y: number };
+    bottomRight: { x: number; y: number };
+    bottomLeft: { x: number; y: number };
+  },
+): boolean {
+  const poly = [quad.topLeft, quad.topRight, quad.bottomRight, quad.bottomLeft];
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const pi = poly[i];
+    const pj = poly[j];
+    if (!pi || !pj) continue;
+    const intersect =
+      pi.y > y !== pj.y > y &&
+      x < ((pj.x - pi.x) * (y - pi.y)) / (pj.y - pi.y + 1e-12) + pi.x;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+describe("LiveScene25D Multi-Zone Registry & Config Placements", () => {
+  it("registers both breakfast-table and lakeside-camp without cross-interference", () => {
+    expect(hasLiveScene25D("breakfast-table")).toBe(true);
+    expect(hasLiveScene25D("lakeside-camp")).toBe(true);
+    expect(getLiveScene25DConfig("breakfast-table")).toBe(
+      BREAKFAST_TABLE_CONFIG,
+    );
+    expect(getLiveScene25DConfig("lakeside-camp")).toBe(LAKESIDE_CAMP_CONFIG);
+  });
+
+  it("isolates lakeside-camp shore_ground vs lake_water zones and sorts global zIndex", () => {
+    const placed = computeConfigPlacements(
+      [
+        { id: "camp-1", slug: "canvas-aframe-tent" },
+        { id: "camp-2", slug: "stone-ring-campfire" },
+        { id: "camp-3", slug: "folding-director-chair" },
+        { id: "camp-4", slug: "enamel-coffee-kettle" },
+        { id: "lake-1", slug: "cedar-wood-canoe" },
+        { id: "lake-2", slug: "pink-flamingo-pool-float" },
+      ],
+      LAKESIDE_CAMP_CONFIG,
+      "lakeside-test",
+    );
+
+    expect(placed).toHaveLength(6);
+    const shoreQuad = LAKESIDE_CAMP_CONFIG.zones?.shore_ground?.tableQuad;
+    const lakeQuad = LAKESIDE_CAMP_CONFIG.zones?.lake_water?.tableQuad;
+    expect(shoreQuad).toBeDefined();
+    expect(lakeQuad).toBeDefined();
+    if (!shoreQuad || !lakeQuad) return;
+
+    for (const p of placed) {
+      if (p.id.startsWith("lake-")) {
+        expect(p.zone).toBe("lake_water");
+        expect(isPointInQuad(p.x, p.y, lakeQuad)).toBe(true);
+      } else {
+        expect(p.zone).toBe("shore_ground");
+        expect(isPointInQuad(p.x, p.y, shoreQuad)).toBe(true);
+      }
+    }
+    expect(placed.map((p) => p.zIndex)).toEqual([10, 11, 12, 13, 14, 15]);
   });
 });

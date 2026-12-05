@@ -5,67 +5,155 @@ import { LiveScene25D } from "../components/LiveScene25D.js";
 import { resolveAssetUrl } from "../lib/assetUrl.js";
 import { webPlatformAdapter } from "../platform/webAdapter.js";
 import { BREAKFAST_TABLE_CONFIG } from "../scene25d/breakfastConfig.js";
+import { LAKESIDE_CAMP_CONFIG } from "../scene25d/lakesideCampConfig.js";
+import { getLiveScene25DConfig } from "../scene25d/registry.js";
 import type { LiveScene25DStyleConfig } from "../scene25d/types.js";
 import { useGameStore } from "../store/useGameStore.js";
 
-const PRESETS: ReadonlyArray<{ id: string; label: string; slugs: string[] }> = [
-  { id: "hero", label: "1: Hero", slugs: ["sesame-simit-plate"] },
-  {
-    id: "reflow",
-    label: "2: Kola + Simit Reflow",
-    slugs: ["glass-cola-bottle", "sesame-simit-plate"],
+interface SandboxThemeProfile {
+  slug: string;
+  label: { tr: string; en: string };
+  title: { tr: string; en: string };
+  defaultSlugs: string[];
+  presets: ReadonlyArray<{ id: string; label: string; slugs: string[] }>;
+}
+
+const DEFAULT_PROFILE: SandboxThemeProfile = {
+  slug: "breakfast-table",
+  label: { tr: "Serpme Kahvaltı", en: "Breakfast Table" },
+  title: {
+    tr: "Serpme Kahvaltı Sofrası Sandbox",
+    en: "Turkish Breakfast 2.5D Sandbox",
   },
+  defaultSlugs: ["glass-cola-bottle", "sesame-simit-plate"],
+  presets: [
+    { id: "hero", label: "1: Hero", slugs: ["sesame-simit-plate"] },
+    {
+      id: "reflow",
+      label: "2: Kola + Simit Reflow",
+      slugs: ["glass-cola-bottle", "sesame-simit-plate"],
+    },
+    {
+      id: "synergy4",
+      label: "4: Uzun + Alçak + Sinerji",
+      slugs: [
+        "copper-tea-kettle",
+        "sesame-simit-plate",
+        "copper-pan-menemen",
+        "honey-kaymak-plate",
+      ],
+    },
+    {
+      id: "feast6",
+      label: "6: Tam Serpme Sofrası",
+      slugs: [
+        "copper-tea-kettle",
+        "fresh-orange-juice-carafe",
+        "sesame-simit-plate",
+        "copper-pan-menemen",
+        "artisan-cheese-platter",
+        "honey-kaymak-plate",
+      ],
+    },
+    { id: "clear", label: "Temizle", slugs: [] },
+  ],
+};
+
+const THEME_PROFILES: ReadonlyArray<SandboxThemeProfile> = [
+  DEFAULT_PROFILE,
   {
-    id: "synergy4",
-    label: "4: Uzun + Alçak + Sinerji",
-    slugs: [
-      "copper-tea-kettle",
-      "sesame-simit-plate",
-      "copper-pan-menemen",
-      "honey-kaymak-plate",
+    slug: "lakeside-camp",
+    label: { tr: "Gölde Kamp", en: "Lakeside Camp" },
+    title: {
+      tr: "Gölde Kamp 2.5D Çok Bölgeli Sandbox",
+      en: "Lakeside Camp Multi-Zone 2.5D Sandbox",
+    },
+    defaultSlugs: ["canvas-aframe-tent", "cedar-wood-canoe"],
+    presets: [
+      {
+        id: "camp-hero",
+        label: "1: Hero Çadır",
+        slugs: ["canvas-aframe-tent"],
+      },
+      {
+        id: "camp-two-zone",
+        label: "2: Çadır + Kano (Kara+Su)",
+        slugs: ["canvas-aframe-tent", "cedar-wood-canoe"],
+      },
+      {
+        id: "camp-4",
+        label: "4: Kamp Ateşi + Kıyı + Göl",
+        slugs: [
+          "canvas-aframe-tent",
+          "stone-ring-campfire",
+          "folding-director-chair",
+          "cedar-wood-canoe",
+        ],
+      },
+      {
+        id: "camp-6",
+        label: "6: Tam Göl Kampı",
+        slugs: [
+          "canvas-aframe-tent",
+          "wood-burning-camp-stove",
+          "stone-ring-campfire",
+          "enamel-coffee-kettle",
+          "cedar-wood-canoe",
+          "pink-flamingo-pool-float",
+        ],
+      },
+      { id: "clear", label: "Temizle", slugs: [] },
     ],
   },
-  {
-    id: "feast6",
-    label: "6: Tam Serpme Sofrası",
-    slugs: [
-      "copper-tea-kettle",
-      "fresh-orange-juice-carafe",
-      "sesame-simit-plate",
-      "copper-pan-menemen",
-      "artisan-cheese-platter",
-      "honey-kaymak-plate",
-    ],
-  },
-  { id: "clear", label: "Temizle", slugs: [] },
 ];
 
 export function ExpSceneSandboxPage() {
   const locale = useGameStore((s) => s.locale);
-  const [selectedSlugs, setSelectedSlugs] = useState<string[]>([
-    "glass-cola-bottle",
-    "sesame-simit-plate",
-  ]);
+  const [activeThemeSlug, setActiveThemeSlug] = useState("breakfast-table");
+  const activeProfile =
+    THEME_PROFILES.find((p) => p.slug === activeThemeSlug) ?? DEFAULT_PROFILE;
+  const activeConfig =
+    getLiveScene25DConfig(activeProfile.slug) ??
+    (activeProfile.slug === "lakeside-camp"
+      ? LAKESIDE_CAMP_CONFIG
+      : BREAKFAST_TABLE_CONFIG);
+
+  const [selectedSlugs, setSelectedSlugs] = useState<string[]>(
+    activeProfile.defaultSlugs,
+  );
   const [style, setStyle] = useState<LiveScene25DStyleConfig>(
-    BREAKFAST_TABLE_CONFIG.defaultStyle,
+    activeConfig.defaultStyle,
   );
   const [mobilePreview, setMobilePreview] = useState(false);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const allMetas = useMemo(
-    () => Object.values(BREAKFAST_TABLE_CONFIG.items),
-    [],
+    () => Object.values(activeConfig.items),
+    [activeConfig],
   );
+  const hasMultipleZones =
+    Boolean(activeConfig.zones) &&
+    Object.keys(activeConfig.zones ?? {}).length > 1;
+
+  function switchTheme(slug: string) {
+    const nextProfile = THEME_PROFILES.find((p) => p.slug === slug);
+    const nextConfig = getLiveScene25DConfig(slug);
+    if (!nextProfile || !nextConfig) return;
+    setActiveThemeSlug(slug);
+    setSelectedSlugs(nextProfile.defaultSlugs);
+    setStyle(nextConfig.defaultStyle);
+    setExportStatus(null);
+  }
 
   const ownedItems: OwnedItem[] = useMemo(
     () =>
       selectedSlugs.flatMap((slug, idx) => {
-        const meta = BREAKFAST_TABLE_CONFIG.items[slug];
+        const meta = activeConfig.items[slug];
         if (!meta) return [];
         const owned: OwnedItem = {
           item: {
-            id: `breakfast-table-${slug}`,
+            id: `${activeProfile.slug}-${slug}`,
             slug: meta.slug,
             name: meta.name,
             desc: meta.name,
@@ -90,7 +178,7 @@ export function ExpSceneSandboxPage() {
         };
         return [owned];
       }),
-    [selectedSlugs],
+    [selectedSlugs, activeConfig, activeProfile.slug],
   );
 
   function toggleSlug(slug: string) {
@@ -118,7 +206,7 @@ export function ExpSceneSandboxPage() {
         setExportStatus(`PNG export OK (${blob.size} bytes)`);
         webPlatformAdapter.downloadBlob(
           blob,
-          `breakfast-sandbox-${selectedSlugs.length}.png`,
+          `${activeProfile.slug}-sandbox-${selectedSlugs.length}.png`,
         );
       }, "image/png");
     } catch (err) {
@@ -136,13 +224,29 @@ export function ExpSceneSandboxPage() {
             POC · 2.5D Live Scene + Dynamic Reflow
           </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
-            {locale === "tr"
-              ? "Serpme Kahvaltı Sofrası Sandbox"
-              : "Turkish Breakfast 2.5D Sandbox"}
+            {activeProfile.title[locale]}
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-[10px] border border-hairline bg-surface p-1 gap-1">
+            {THEME_PROFILES.map((profile) => (
+              <button
+                key={profile.slug}
+                type="button"
+                aria-pressed={activeProfile.slug === profile.slug}
+                onClick={() => switchTheme(profile.slug)}
+                className={`rounded-[7px] px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  activeProfile.slug === profile.slug
+                    ? "bg-accent text-accent-fg"
+                    : "text-ink hover:bg-subtle"
+                }`}
+              >
+                {profile.label[locale]}
+              </button>
+            ))}
+          </div>
+
           <button
             type="button"
             onClick={() => setMobilePreview((v) => !v)}
@@ -177,7 +281,7 @@ export function ExpSceneSandboxPage() {
       )}
 
       <div className="flex flex-wrap gap-2">
-        {PRESETS.map((preset) => (
+        {activeProfile.presets.map((preset) => (
           <button
             key={preset.id}
             type="button"
@@ -199,8 +303,8 @@ export function ExpSceneSandboxPage() {
             }
           >
             <LiveScene25D
-              themeSlug="breakfast-table"
-              bgR2Key={BREAKFAST_TABLE_CONFIG.bgKey}
+              themeSlug={activeProfile.slug}
+              bgR2Key={activeConfig.bgKey}
               ownedItems={ownedItems}
               maxSlots={6}
               seed="sandbox"
@@ -219,7 +323,7 @@ export function ExpSceneSandboxPage() {
             </h2>
             <button
               type="button"
-              onClick={() => setStyle(BREAKFAST_TABLE_CONFIG.defaultStyle)}
+              onClick={() => setStyle(activeConfig.defaultStyle)}
               className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -267,13 +371,22 @@ export function ExpSceneSandboxPage() {
         <div className="flex items-center justify-between">
           <h2 className="font-display text-lg font-semibold text-ink">
             {locale === "tr"
-              ? `16 Kahvaltılık Eşya (${selectedSlugs.length}/6 seçili)`
-              : `16 Breakfast Items (${selectedSlugs.length}/6 selected)`}
+              ? `${allMetas.length} Eşya (${selectedSlugs.length}/6 seçili)`
+              : `${allMetas.length} Items (${selectedSlugs.length}/6 selected)`}
           </h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-2.5">
           {allMetas.map((meta) => {
             const active = selectedSlugs.includes(meta.slug);
+            const zoneLabel = hasMultipleZones
+              ? meta.zone === "lake_water"
+                ? locale === "tr"
+                  ? "Göl"
+                  : "Lake"
+                : locale === "tr"
+                  ? "Kıyı"
+                  : "Shore"
+              : null;
             return (
               <button
                 key={meta.slug}
@@ -297,6 +410,7 @@ export function ExpSceneSandboxPage() {
                   {meta.name[locale]}
                 </div>
                 <div className="mt-0.5 font-mono text-[10px] text-muted">
+                  {zoneLabel ? `${zoneLabel} · ` : ""}
                   {meta.heightClass}
                 </div>
               </button>

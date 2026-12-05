@@ -195,22 +195,23 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
 
     const px = offsetX + nx * drawW;
     const py = offsetY + ny * drawH;
+    const zoneId = placed.zone ?? meta.zone ?? config.defaultZone;
+    const activeSurface = (zoneId && config.zones?.[zoneId]) || config.surface;
     const box = computeItemBoxNorm(
       nScale,
       meta.aspectRatio,
-      config.surface.baseItemWidthRatio,
+      activeSurface.baseItemWidthRatio,
     );
     const itemW = box.widthNorm * drawW;
     const itemH = box.heightNorm * drawH;
     const baselineOffset = meta.baselineY * itemH;
     const liftFactor = Math.max(0.25, 1 - liftPx / 90);
+    const isWaterZone = zoneId?.includes("water") ?? false;
 
-    // Layer 1: Directional perspective cast shadow (upper-left window light -> forward-right shadow)
-    const shadowSprite = getOrBuildShadowSprite(
-      meta.slug,
-      img,
-      config.ambient.shadowRgb,
-    );
+    // Layer 1: Directional perspective cast shadow (upper-left sun/window light -> forward-right shadow)
+    const shadowSprite = isWaterZone
+      ? null
+      : getOrBuildShadowSprite(meta.slug, img, config.ambient.shadowRgb);
     if (shadowSprite && style.shadowOpacity > 0.005) {
       ctx.save();
       ctx.globalCompositeOperation = "multiply";
@@ -225,7 +226,10 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
     }
 
     // Layer 2: Contact Ambient Occlusion shadow directly under item base
-    if (style.contactAoOpacity > 0.005) {
+    const aoOpacity = isWaterZone
+      ? style.contactAoOpacity * 0.55
+      : style.contactAoOpacity;
+    if (aoOpacity > 0.005) {
       const rx = Math.max(8, itemW * meta.footprintWidthRatio * 0.52);
       const ry = Math.max(4, rx * 0.33);
       const [sr, sg, sb] = config.ambient.shadowRgb;
@@ -238,11 +242,11 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
       const grad = ctx.createRadialGradient(0, 0, rx * 0.12, 0, 0, rx);
       grad.addColorStop(
         0,
-        `rgba(${sr}, ${sg}, ${sb}, ${style.contactAoOpacity * liftFactor})`,
+        `rgba(${sr}, ${sg}, ${sb}, ${aoOpacity * liftFactor})`,
       );
       grad.addColorStop(
         0.55,
-        `rgba(${sr}, ${sg}, ${sb}, ${style.contactAoOpacity * 0.42 * liftFactor})`,
+        `rgba(${sr}, ${sg}, ${sb}, ${aoOpacity * 0.42 * liftFactor})`,
       );
       grad.addColorStop(1, `rgba(${sr}, ${sg}, ${sb}, 0)`);
       ctx.fillStyle = grad;

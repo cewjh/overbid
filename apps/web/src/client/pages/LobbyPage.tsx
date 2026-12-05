@@ -67,6 +67,14 @@ const FALLBACK_THEMES = [
     },
     bgR2Key: "exp-assets/themes/breakfast-table/bg.webp",
   },
+  {
+    slug: "lakeside-camp",
+    title: {
+      tr: "Gölde Kamp & Hayatta Kalma",
+      en: "Lakeside Wilderness Camp",
+    },
+    bgR2Key: "exp-assets/themes/lakeside-camp/bg.webp",
+  },
 ];
 
 export function LobbyPage({ roomCode }: { roomCode: string }) {
