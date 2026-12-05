@@ -42,9 +42,14 @@ describe("Overbid E2E HTTP & DO smoke", () => {
       createFallbackTheme("car-garage"),
       1700000000000,
     );
+    await seedThemeManifest(
+      env.DB,
+      createFallbackTheme("desert-island"),
+      1700000000000,
+    );
   });
 
-  it("serves all 5 seeded themes and provisions a WebSocket-ready room", async () => {
+  it("serves all 6 seeded themes and provisions a WebSocket-ready room", async () => {
     const healthRes = await SELF.fetch("http://localhost/api/health");
     expect(healthRes.status).toBe(200);
     expect(await healthRes.json()).toEqual({ ok: true, service: "overbid" });
@@ -62,6 +67,7 @@ describe("Overbid E2E HTTP & DO smoke", () => {
         "zombie-crew",
         "pizza-craft",
         "car-garage",
+        "desert-island",
       ]),
     );
 

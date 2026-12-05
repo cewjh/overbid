@@ -37,6 +37,14 @@ const FALLBACK_THEMES = [
     title: { tr: "Özel Garaj", en: "Private Garage" },
     bgR2Key: "themes/car-garage/bg.webp",
   },
+  {
+    slug: "desert-island",
+    title: {
+      tr: "Issız Ada Hayatta Kalma",
+      en: "Desert Island Survival",
+    },
+    bgR2Key: "themes/desert-island/bg.webp",
+  },
 ];
 
 export function HomePage() {
