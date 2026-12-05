@@ -5183,6 +5183,1757 @@
           "r2_key": "themes/pizza-craft/items/french-fries-mound.webp"
         }
       ]
+    },
+    {
+      "id": "theme-car-garage",
+      "slug": "car-garage",
+      "title": {
+        "tr": "Özel Garaj",
+        "en": "Private Garage"
+      },
+      "desc": {
+        "tr": "Boş özel garajını Türkiye yollarının günlük efsaneleri, tanıdık premium araçlar, ikonik süper sporlar ve garajı sabote eden absürt tekerlekli tuzaklarla doldur.",
+        "en": "Fill your empty private garage with everyday street legends, familiar luxury cruisers, iconic supercars, and absurd wheeled party traps."
+      },
+      "layout_mode": "scene_slots",
+      "aspect_ratio": "16:9",
+      "bg_r2_key": "themes/car-garage/bg.webp",
+      "items": [
+        {
+          "id": "car-garage-ferrari-488-gtb",
+          "slug": "ferrari-488-gtb",
+          "name": {
+            "tr": "Ferrari 488 GTB",
+            "en": "Ferrari 488 GTB"
+          },
+          "desc": {
+            "tr": "Rosso Corsa kırmızısı, çift turbo V8 kükremesi ve garajın vitrinini tek başına taşıyan İtalyan şaheseri.",
+            "en": "Rosso Corsa red twin-turbo V8 fury—an Italian centerpiece that turns the whole garage into a showroom."
+          },
+          "base_value": 94,
+          "slot_key": "bay_hero",
+          "scene_x": 34.0,
+          "scene_y": 42.0,
+          "scene_w": 26.0,
+          "z_index": 20,
+          "synergy_tags": ["supercar", "italian", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kırmızı İtalyan rüyası artık benim garajımda!"],
+              "en": ["The Rosso Corsa dream now parks in my garage!"]
+            },
+            "onOverpay": {
+              "tr": ["Biraz pahalıya geldi ama Ferrari pazarlığı yapılmaz."],
+              "en": ["Steep price, yet nobody haggles over a Ferrari."]
+            },
+            "onPass": {
+              "tr": ["V8 sesi güzel ama bütçeyi eritmeyelim."],
+              "en": ["Love the V8, can't torch my entire budget."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/ferrari-488-gtb.webp"
+        },
+        {
+          "id": "car-garage-lamborghini-huracan",
+          "slug": "lamborghini-huracan",
+          "name": {
+            "tr": "Lamborghini Huracán",
+            "en": "Lamborghini Huracán"
+          },
+          "desc": {
+            "tr": "Keskin hatlı sarı gövdesi ve atmosferik V10 çığlığıyla sokağın değil tüm mahallenin dikkatini çeker.",
+            "en": "Razor-edged yellow bodywork and a screaming V10 that wakes up three zip codes."
+          },
+          "base_value": 95,
+          "slot_key": "bay_hero",
+          "scene_x": 36.0,
+          "scene_y": 44.0,
+          "scene_w": 25.0,
+          "z_index": 22,
+          "synergy_tags": ["supercar", "italian", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Sarı boğa garaja indi, herkes kenara çekilsin!"],
+              "en": ["The yellow bull just landed in my bay—clear the lane!"]
+            },
+            "onOverpay": {
+              "tr": ["V10 senfonisi için cüzdanın dibini sıyırdık."],
+              "en": ["Scraped the wallet clean for that V10 symphony."]
+            },
+            "onPass": {
+              "tr": ["Bu kadar sarı dikkat çeker, pas geçiyorum."],
+              "en": ["Too loud in every way, I'll pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/lamborghini-huracan.webp"
+        },
+        {
+          "id": "car-garage-porsche-911-gt3",
+          "slug": "porsche-911-gt3",
+          "name": {
+            "tr": "Porsche 911 GT3",
+            "en": "Porsche 911 GT3"
+          },
+          "desc": {
+            "tr": "Dev arka kanadı ve pist şasisiyle garajda kahve içerken bile tur rekoru kırmaya hazır Alman mühendisliği.",
+            "en": "Swan-neck rear wing and track-bred flat-six precision—ready for a lap record even while parked."
+          },
+          "base_value": 90,
+          "slot_key": "bay_hero",
+          "scene_x": 32.0,
+          "scene_y": 40.0,
+          "scene_w": 26.0,
+          "z_index": 18,
+          "synergy_tags": ["supercar", "german", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Pist canavarı 911 GT3 koleksiyona yazıldı!"],
+              "en": ["Track weapon 911 GT3 locked into the collection!"]
+            },
+            "onOverpay": {
+              "tr": ["Alman hassasiyetine fazladan ödedik ama değer."],
+              "en": ["Overpaid for German precision, zero regrets."]
+            },
+            "onPass": {
+              "tr": ["Arka kanat fazla iddialı, kalsın."],
+              "en": ["That rear wing is a bit much for my budget."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/porsche-911-gt3.webp"
+        },
+        {
+          "id": "car-garage-rolls-royce-phantom",
+          "slug": "rolls-royce-phantom",
+          "name": {
+            "tr": "Rolls-Royce Phantom",
+            "en": "Rolls-Royce Phantom"
+          },
+          "desc": {
+            "tr": "Sessizliğiyle ün salmış, garaja kırmızı halı serdiren siyah İngiliz saray limuzini.",
+            "en": "Whisper-quiet obsidian black British palace on wheels that demands a red carpet in your garage."
+          },
+          "base_value": 96,
+          "slot_key": "bay_hero",
+          "scene_x": 38.0,
+          "scene_y": 45.0,
+          "scene_w": 24.0,
+          "z_index": 24,
+          "synergy_tags": ["luxury", "british"],
+          "anti_synergy_tags": ["commercial", "chaos", "daily"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Makam aracı değil, yürüyen malikane aldım!"],
+              "en": ["Didn't buy a car, bought a rolling estate!"]
+            },
+            "onOverpay": {
+              "tr": ["Şoför parası dahil değilse biraz tuzlu oldu."],
+              "en": ["Pricey if the chauffeur isn't included."]
+            },
+            "onPass": {
+              "tr": ["Bu garajın tavanı Phantom'a bile dar gelir."],
+              "en": ["Too stately for my garage vibe, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/rolls-royce-phantom.webp"
+        },
+        {
+          "id": "car-garage-mercedes-amg-g63",
+          "slug": "mercedes-amg-g63",
+          "name": {
+            "tr": "Mercedes-AMG G63",
+            "en": "Mercedes-AMG G63"
+          },
+          "desc": {
+            "tr": "Köpüşeli efsane hatları, yan egzozları ve kaldırım tanımayan heybetiyle garajın ağır abisi.",
+            "en": "Boxy satin-black legend with side-exit V8 exhausts and unmatched street presence."
+          },
+          "base_value": 88,
+          "slot_key": "bay_left",
+          "scene_x": 6.0,
+          "scene_y": 48.0,
+          "scene_w": 24.0,
+          "z_index": 16,
+          "synergy_tags": ["luxury", "german", "suv"],
+          "anti_synergy_tags": ["chaos", "slow"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["G63 garajın kapısından sığdıysa sorun yok!"],
+              "en": ["As long as the G63 clears the garage door, we win!"]
+            },
+            "onOverpay": {
+              "tr": ["Benzin istasyonuyla ortaklık kurmam gerekecek."],
+              "en": ["Guess I need to co-own a gas station now."]
+            },
+            "onPass": {
+              "tr": ["Küp gibi arazi tankına bütçe bağlayamam."],
+              "en": ["Skipping the V8 brick this round."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/mercedes-amg-g63.webp"
+        },
+        {
+          "id": "car-garage-bentley-continental-gt",
+          "slug": "bentley-continental-gt",
+          "name": {
+            "tr": "Bentley Continental GT",
+            "en": "Bentley Continental GT"
+          },
+          "desc": {
+            "tr": "İngiliz yarış yeşili kaportası ve el işçiliği grand tourer duruşuyla hem aristokrat hem seri.",
+            "en": "British Racing Green grand tourer blending bespoke aristocratic poise with effortless speed."
+          },
+          "base_value": 86,
+          "slot_key": "bay_hero",
+          "scene_x": 30.0,
+          "scene_y": 46.0,
+          "scene_w": 26.0,
+          "z_index": 26,
+          "synergy_tags": ["luxury", "british", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Yeşil Bentley ile garajın havası anında değişti!"],
+              "en": ["British Racing Green Bentley just elevated the room!"]
+            },
+            "onOverpay": {
+              "tr": ["Aristokrasi bedava değilmiş."],
+              "en": ["Turns out aristocracy isn't cheap."]
+            },
+            "onPass": {
+              "tr": ["Kravat takmadan binilmez buna, pas."],
+              "en": ["Too formal for my lineup, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/bentley-continental-gt.webp"
+        },
+        {
+          "id": "car-garage-aston-martin-db11",
+          "slug": "aston-martin-db11",
+          "name": {
+            "tr": "Aston Martin DB11",
+            "en": "Aston Martin DB11"
+          },
+          "desc": {
+            "tr": "Safir mavisi uzun kaputu ve ajan filmlerinden fırlamış zarif çizgileriyle İngiliz coupe ikonu.",
+            "en": "Sapphire-blue British grand tourer straight out of a spy thriller—sleek, poised, and potent."
+          },
+          "base_value": 85,
+          "slot_key": "bay_hero",
+          "scene_x": 34.0,
+          "scene_y": 42.0,
+          "scene_w": 26.0,
+          "z_index": 20,
+          "synergy_tags": ["luxury", "british", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Gizli ajan garajı tamamlandı!"],
+              "en": ["Secret-agent garage spec achieved!"]
+            },
+            "onOverpay": {
+              "tr": ["İngiliz zarafetine biraz fazla bastık."],
+              "en": ["Bid a touch heavy for that British poise."]
+            },
+            "onPass": {
+              "tr": ["Güzel coupe ama bütçeyi koruyalım."],
+              "en": ["Clean lines, tough price—passing."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/aston-martin-db11.webp"
+        },
+        {
+          "id": "car-garage-mclaren-720s",
+          "slug": "mclaren-720s",
+          "name": {
+            "tr": "McLaren 720S",
+            "en": "McLaren 720S"
+          },
+          "desc": {
+            "tr": "Papaya turuncusu aerodinamik gövdesi ve yukarı açılan kapılarıyla garajda uzay mekiği etkisi yaratır.",
+            "en": "Papaya orange carbon-tub hyper-aerodynamic coupe that looks like a spaceship at standstill."
+          },
+          "base_value": 92,
+          "slot_key": "bay_hero",
+          "scene_x": 36.0,
+          "scene_y": 44.0,
+          "scene_w": 25.0,
+          "z_index": 22,
+          "synergy_tags": ["supercar", "british", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Papaya turuncusu roketi kaptım!"],
+              "en": ["Snagged the Papaya rocket!"]
+            },
+            "onOverpay": {
+              "tr": ["Karbon fiberin kilosu altın fiyatına gelmiş."],
+              "en": ["Carbon fiber costs a fortune per gram."]
+            },
+            "onPass": {
+              "tr": ["Alçak burun bizim garajın tümseğine sürter."],
+              "en": ["Too low for my driveway lip, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/mclaren-720s.webp"
+        },
+        {
+          "id": "car-garage-audi-r8-v10",
+          "slug": "audi-r8-v10",
+          "name": {
+            "tr": "Audi R8 V10",
+            "en": "Audi R8 V10"
+          },
+          "desc": {
+            "tr": "İnci beyazı gövdesindeki siyah karbon yan kanatlarıyla günlük bile sürülebilen ortadan motorlu Alman süper sporu.",
+            "en": "Glacier-white mid-engine German supercar with black carbon sideblades—ferocious yet surprisingly civil."
+          },
+          "base_value": 84,
+          "slot_key": "bay_center",
+          "scene_x": 38.0,
+          "scene_y": 52.0,
+          "scene_w": 23.0,
+          "z_index": 28,
+          "synergy_tags": ["supercar", "german", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["R8 V10 garajın ortasına mühürlendi!"],
+              "en": ["R8 V10 locked dead center in the bay!"]
+            },
+            "onOverpay": {
+              "tr": ["Quattro çekişe biraz fazla güvenip bastık."],
+              "en": ["Overbid banking on that Quattro grip."]
+            },
+            "onPass": {
+              "tr": ["Güzel makine ama sıradaki tura saklanayım."],
+              "en": ["Sweet ride, saving chips for later."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/audi-r8-v10.webp"
+        },
+        {
+          "id": "car-garage-bmw-m4-competition",
+          "slug": "bmw-m4-competition",
+          "name": {
+            "tr": "BMW M4 Competition",
+            "en": "BMW M4 Competition"
+          },
+          "desc": {
+            "tr": "Zümrüt yeşili kaslı çamurlukları ve karbon tavanıyla hem otobanda hem garajda agresif duran Alman sporcusu.",
+            "en": "Isle of Man green twin-turbo German coupe with carbon roof and sharp track-day posture."
+          },
+          "base_value": 80,
+          "slot_key": "bay_center",
+          "scene_x": 42.0,
+          "scene_y": 48.0,
+          "scene_w": 22.0,
+          "z_index": 25,
+          "synergy_tags": ["german", "sport", "luxury"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["M4 Competition ile arka lastikleri ısıtıyoruz!"],
+              "en": ["M4 Competition secured—time to warm the rear tires!"]
+            },
+            "onOverpay": {
+              "tr": ["M rozeti bedavaya gelmiyor elbette."],
+              "en": ["The M badge never comes cheap."]
+            },
+            "onPass": {
+              "tr": ["Sinyal kolu opsiyonelmiş, pas geçiyorum."],
+              "en": ["Passing on the green machine this time."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/bmw-m4-competition.webp"
+        },
+        {
+          "id": "car-garage-mercedes-amg-gt",
+          "slug": "mercedes-amg-gt",
+          "name": {
+            "tr": "Mercedes-AMG GT",
+            "en": "Mercedes-AMG GT"
+          },
+          "desc": {
+            "tr": "Güneş sarısı bitmeyen uzun kaputu ve homurdanan ön-orta V8 motoruyla klasik spor coupe oranı.",
+            "en": "Solar-yellow long-hood V8 grand tourer with classic cab-back proportions and thunderous torque."
+          },
+          "base_value": 82,
+          "slot_key": "bay_center",
+          "scene_x": 34.0,
+          "scene_y": 56.0,
+          "scene_w": 24.0,
+          "z_index": 30,
+          "synergy_tags": ["supercar", "german", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Uzun kaputlu sarı AMG GT artık bende!"],
+              "en": ["Long-hood yellow AMG GT is all mine!"]
+            },
+            "onOverpay": {
+              "tr": ["O kaputun boyu kadar fiyat ödedik."],
+              "en": ["Paid by the foot for that endless hood."]
+            },
+            "onPass": {
+              "tr": ["Sarı spor araba kontenjanım dolu."],
+              "en": ["Pass—got enough flashy metal on my radar."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/mercedes-amg-gt.webp"
+        },
+        {
+          "id": "car-garage-range-rover-autobiography",
+          "slug": "range-rover-autobiography",
+          "name": {
+            "tr": "Range Rover Autobiography",
+            "en": "Range Rover Autobiography"
+          },
+          "desc": {
+            "tr": "Gece laciverti sade ve heybetli gövdesiyle hem şehrin en lüks valesine hem dağ evine yakışan amiral SUV.",
+            "en": "Midnight-navy flagship British SUV—effortless minimalist luxury from city valet to country estate."
+          },
+          "base_value": 78,
+          "slot_key": "bay_left",
+          "scene_x": 9.0,
+          "scene_y": 52.0,
+          "scene_w": 23.0,
+          "z_index": 19,
+          "synergy_tags": ["luxury", "british", "suv"],
+          "anti_synergy_tags": ["chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Amiral gemisi SUV garajın sol kanadına çekildi!"],
+              "en": ["Flagship SUV parked cleanly in the left bay!"]
+            },
+            "onOverpay": {
+              "tr": ["Lüks SUV'un vergisi gibi teklif verdik."],
+              "en": ["Overpaid like it's luxury road tax."]
+            },
+            "onPass": {
+              "tr": ["Büyük SUV yerine spor coupe kovalayacağım."],
+              "en": ["Skipping the big SUV for something lower."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/range-rover-autobiography.webp"
+        },
+        {
+          "id": "car-garage-ferrari-f40",
+          "slug": "ferrari-f40",
+          "name": {
+            "tr": "Ferrari F40",
+            "en": "Ferrari F40"
+          },
+          "desc": {
+            "tr": "Açılır farları, kaput yarıkları ve ikonik devasa kanadıyla 80'lerin poster efsanesi safkan Ferrari F40.",
+            "en": "Pop-up headlights, NACA ducts, and that towering wing—the analog 1980s poster supercar icon."
+          },
+          "base_value": 96,
+          "slot_key": "bay_hero",
+          "scene_x": 32.0,
+          "scene_y": 40.0,
+          "scene_w": 26.0,
+          "z_index": 18,
+          "synergy_tags": ["supercar", "italian", "classic", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "electric"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "Çocukluk posterim Ferrari F40 artık canlı canlı garajda!"
+              ],
+              "en": [
+                "My childhood bedroom poster Ferrari F40 is actually parked inside!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Koleksiyon değeri paha biçilemez diyip abarttık."],
+              "en": ["Called it priceless and bid accordingly."]
+            },
+            "onPass": {
+              "tr": ["F40'a elim gitmedi ama yüreğim kaldı."],
+              "en": ["Hurts to pass an F40, gotta protect my stack."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/ferrari-f40.webp"
+        },
+        {
+          "id": "car-garage-porsche-taycan-turbo-s",
+          "slug": "porsche-taycan-turbo-s",
+          "name": {
+            "tr": "Porsche Taycan Turbo S",
+            "en": "Porsche Taycan Turbo S"
+          },
+          "desc": {
+            "tr": "Buz mavisi sessiz şimşek: dört kapılı kullanışlılığı fırlatma kalkışlı elektrikli performansla birleştirir.",
+            "en": "Frozen ice-blue silent lightning combining four-door practicality with face-melting electric launch."
+          },
+          "base_value": 76,
+          "slot_key": "bay_right",
+          "scene_x": 68.0,
+          "scene_y": 48.0,
+          "scene_w": 24.0,
+          "z_index": 17,
+          "synergy_tags": ["luxury", "german", "electric", "sport"],
+          "anti_synergy_tags": ["chaos", "turkish_classic"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Sessiz ama roket gibi Taycan garajda!"],
+              "en": ["Silent electric rocket Taycan secured!"]
+            },
+            "onOverpay": {
+              "tr": ["Şarj istasyonu kurduracak kadar ödedik."],
+              "en": ["Paid enough to build a home fast-charger."]
+            },
+            "onPass": {
+              "tr": ["Ben hala benzin kokusu arıyorum, pas."],
+              "en": ["Still craving engine noise—passing."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/porsche-taycan-turbo-s.webp"
+        },
+        {
+          "id": "car-garage-nissan-gtr-r35",
+          "slug": "nissan-gtr-r35",
+          "name": {
+            "tr": "Nissan GT-R R35",
+            "en": "Nissan GT-R R35"
+          },
+          "desc": {
+            "tr": "Kraliyet mavisi gövdesi ve Godzilla lakabıyla süper sporları utandıran Japon dört çeker efsanesi.",
+            "en": "Bayside blue Japanese twin-turbo giant-slayer—Godzilla itself, ready to embarrass exotics."
+          },
+          "base_value": 68,
+          "slot_key": "bay_center",
+          "scene_x": 45.0,
+          "scene_y": 54.0,
+          "scene_w": 22.0,
+          "z_index": 29,
+          "synergy_tags": ["japanese", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Godzilla garaja giriş yaptı!"],
+              "en": ["Godzilla has entered the garage!"]
+            },
+            "onOverpay": {
+              "tr": ["Japon efsanesine biraz heyecanlı bastık."],
+              "en": ["Got carried away bidding on Godzilla."]
+            },
+            "onPass": {
+              "tr": ["R35 sert makine ama bütçe beklesin."],
+              "en": ["Respect the GT-R, holding my cash."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/nissan-gtr-r35.webp"
+        },
+        {
+          "id": "car-garage-ford-mustang-gt",
+          "slug": "ford-mustang-gt",
+          "name": {
+            "tr": "Ford Mustang GT",
+            "en": "Ford Mustang GT"
+          },
+          "desc": {
+            "tr": "Çift siyah yarış şeritli kırmızı Amerikan V8 kası; garaj çıkışında yanlamadan duramayan asi ruh.",
+            "en": "Crimson American V8 muscle coupe with twin black racing stripes—born to rumble out of every meet."
+          },
+          "base_value": 64,
+          "slot_key": "bay_center",
+          "scene_x": 38.0,
+          "scene_y": 52.0,
+          "scene_w": 23.0,
+          "z_index": 28,
+          "synergy_tags": ["american", "sport"],
+          "anti_synergy_tags": ["commercial", "chaos", "electric"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["V8 Amerikan kası garajı titretecek!"],
+              "en": ["American V8 muscle is going to rattle the rafters!"]
+            },
+            "onOverpay": {
+              "tr": ["Şeritlere aldanıp biraz fazla verdik."],
+              "en": ["Paid extra for the racing stripes."]
+            },
+            "onPass": {
+              "tr": ["Çıkışta kaldırıma çıkmayalım, pas."],
+              "en": ["I'll skip the Mustang before it finds a curb."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/ford-mustang-gt.webp"
+        },
+        {
+          "id": "car-garage-mercedes-e-class",
+          "slug": "mercedes-e-class",
+          "name": {
+            "tr": "Mercedes-Benz E-Serisi",
+            "en": "Mercedes-Benz E-Class"
+          },
+          "desc": {
+            "tr": "Krom çerçeveli panjuru ve oturaklı çizgileriyle her iş toplantısına da uzun yola da uyan klasik Alman sedani.",
+            "en": "Poised midnight-navy German executive sedan built for effortless highway miles and clean prestige."
+          },
+          "base_value": 66,
+          "slot_key": "bay_left",
+          "scene_x": 5.0,
+          "scene_y": 56.0,
+          "scene_w": 24.0,
+          "z_index": 23,
+          "synergy_tags": ["luxury", "german", "daily"],
+          "anti_synergy_tags": ["chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["E-Serisi ile garajda ciddiyet sağlandı!"],
+              "en": ["E-Class brings executive poise to the bay!"]
+            },
+            "onOverpay": {
+              "tr": ["Krom panjurun hatırına biraz fazla ödedik."],
+              "en": ["Paid a little extra for that three-pointed star."]
+            },
+            "onPass": {
+              "tr": ["Fazla ağırbaşlı, biraz daha heyecan arıyorum."],
+              "en": ["Too buttoned-up for my taste, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/mercedes-e-class.webp"
+        },
+        {
+          "id": "car-garage-bmw-3-series",
+          "slug": "bmw-3-series",
+          "name": {
+            "tr": "BMW 3 Serisi",
+            "en": "BMW 3 Series"
+          },
+          "desc": {
+            "tr": "Portimao mavisi sportif duruşuyla hem günlük işe gidişi hem viraj keyfini birleştiren dinamik sedan.",
+            "en": "Portimao blue compact sports sedan that nails both Monday commutes and weekend backroads."
+          },
+          "base_value": 62,
+          "slot_key": "bay_center",
+          "scene_x": 42.0,
+          "scene_y": 48.0,
+          "scene_w": 22.0,
+          "z_index": 25,
+          "synergy_tags": ["german", "sport", "daily"],
+          "anti_synergy_tags": ["chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["3 Serisi garajın en dengeli günlük sporcusu!"],
+              "en": ["3 Series—the sharpest daily driver in the bay!"]
+            },
+            "onOverpay": {
+              "tr": ["M tampon paketine biraz fazla çıktık."],
+              "en": ["Overbid for that sporty bumper trim."]
+            },
+            "onPass": {
+              "tr": ["İyi sedan ama başka sürprizler bekliyorum."],
+              "en": ["Solid daily, holding out for a wilder pick."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/bmw-3-series.webp"
+        },
+        {
+          "id": "car-garage-audi-a6-sedan",
+          "slug": "audi-a6-sedan",
+          "name": {
+            "tr": "Audi A6 Sedan",
+            "en": "Audi A6 Sedan"
+          },
+          "desc": {
+            "tr": "İnci beyazı keskin omuz çizgisi ve geniş panjuruyla garajın en temiz makam görünümlü Alman sedanı.",
+            "en": "Glacier-white German executive sedan with crisp shoulder creases and understated boardroom poise."
+          },
+          "base_value": 64,
+          "slot_key": "bay_left",
+          "scene_x": 12.0,
+          "scene_y": 45.0,
+          "scene_w": 22.0,
+          "z_index": 14,
+          "synergy_tags": ["luxury", "german", "daily"],
+          "anti_synergy_tags": ["chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Beyaz A6 ile garaj tertemiz parladı!"],
+              "en": ["Glacier-white A6 makes the garage shine!"]
+            },
+            "onOverpay": {
+              "tr": ["Executive konforu biraz pahalıya patladı."],
+              "en": ["Executive comfort cost a notch too much."]
+            },
+            "onPass": {
+              "tr": ["Passat varken A6'ya çıkmayayım, pas."],
+              "en": ["Skipping the A6 this round."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/audi-a6-sedan.webp"
+        },
+        {
+          "id": "car-garage-volvo-xc90",
+          "slug": "volvo-xc90",
+          "name": {
+            "tr": "Volvo XC90",
+            "en": "Volvo XC90"
+          },
+          "desc": {
+            "tr": "Koyu İskandinav mavisi gövdesi ve tank gibi sağlamlık hissiyle aile garajının en güvenli kalesi.",
+            "en": "Denim-blue Scandinavian luxury SUV built like a vault for calm, ultra-safe family cruising."
+          },
+          "base_value": 65,
+          "slot_key": "bay_left",
+          "scene_x": 6.0,
+          "scene_y": 48.0,
+          "scene_w": 24.0,
+          "z_index": 16,
+          "synergy_tags": ["luxury", "suv", "daily"],
+          "anti_synergy_tags": ["chaos", "turkish_classic"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Garajın en sağlam İskandinav kalesi bende!"],
+              "en": ["Safest Scandinavian fortress in the garage is mine!"]
+            },
+            "onOverpay": {
+              "tr": ["Güvenlik için bütçeden biraz kestik."],
+              "en": ["Paid a premium for peace of mind."]
+            },
+            "onPass": {
+              "tr": ["Çok güvenli ama biraz heyecan lazım, pas."],
+              "en": ["Sensible fortress, just not spicy enough."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/volvo-xc90.webp"
+        },
+        {
+          "id": "car-garage-tesla-model-s",
+          "slug": "tesla-model-s",
+          "name": {
+            "tr": "Tesla Model S",
+            "en": "Tesla Model S"
+          },
+          "desc": {
+            "tr": "Panjursuz kiraz kırmızısı aerodinamik gövdesi ve sessiz ivmelenmesiyle garajın teknoloji temsilcisi.",
+            "en": "Cherry-red grille-less electric fastback delivering silent tech-bro acceleration."
+          },
+          "base_value": 63,
+          "slot_key": "bay_right",
+          "scene_x": 71.0,
+          "scene_y": 53.0,
+          "scene_w": 23.0,
+          "z_index": 21,
+          "synergy_tags": ["american", "electric", "luxury"],
+          "anti_synergy_tags": ["chaos", "turkish_classic"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Elektrikli amiral gemisi fişe takıldı!"],
+              "en": ["Electric flagship plugged right into my bay!"]
+            },
+            "onOverpay": {
+              "tr": ["Yazılım güncellemesi ekstra sandık herhalde."],
+              "en": ["Bid like the self-driving subscription was included."]
+            },
+            "onPass": {
+              "tr": ["Kablo çekmekle uğraşamam, pas."],
+              "en": ["Not dealing with garage chargers today, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/tesla-model-s.webp"
+        },
+        {
+          "id": "car-garage-jeep-wrangler-rubicon",
+          "slug": "jeep-wrangler-rubicon",
+          "name": {
+            "tr": "Jeep Wrangler Rubicon",
+            "en": "Jeep Wrangler Rubicon"
+          },
+          "desc": {
+            "tr": "Kırmızı gövdesi, siyah çamurlukları ve dişli arazi lastikleriyle asfalt bitse de yoluna devam eder.",
+            "en": "Firecracker-red trail-rated 4x4 with chunky off-road rubber ready to climb boulders."
+          },
+          "base_value": 60,
+          "slot_key": "bay_left",
+          "scene_x": 9.0,
+          "scene_y": 52.0,
+          "scene_w": 23.0,
+          "z_index": 19,
+          "synergy_tags": ["american", "suv"],
+          "anti_synergy_tags": ["luxury", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Dağ bayır dinlemeyen Rubicon garajda!"],
+              "en": ["Trail-ready Rubicon locked in!"]
+            },
+            "onOverpay": {
+              "tr": ["Arazi lastikleri cüzdanı biraz tırtıkladı."],
+              "en": ["Chunky tires chewed up my budget."]
+            },
+            "onPass": {
+              "tr": ["Şehir garajına bu kadar çamur lastiği fazla."],
+              "en": ["Too knobby for a polished epoxy floor, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/jeep-wrangler-rubicon.webp"
+        },
+        {
+          "id": "car-garage-mini-cooper-s",
+          "slug": "mini-cooper-s",
+          "name": {
+            "tr": "Mini Cooper S",
+            "en": "Mini Cooper S"
+          },
+          "desc": {
+            "tr": "Beyaz tavanlı kırmızı gövdesi ve go-kart çevikliğiyle garajın en küçük ama en keyifli köşesini kapar.",
+            "en": "Chili-red with a crisp white roof—pocket-sized British go-kart agility for tight city streets."
+          },
+          "base_value": 54,
+          "slot_key": "bay_right",
+          "scene_x": 65.0,
+          "scene_y": 57.0,
+          "scene_w": 24.0,
+          "z_index": 27,
+          "synergy_tags": ["british", "sport", "daily"],
+          "anti_synergy_tags": ["commercial", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Küçük dev Mini Cooper S garaja sığdı!"],
+              "en": ["Pocket rocket Mini Cooper S fits right in!"]
+            },
+            "onOverpay": {
+              "tr": ["Boyu küçük ama etiketi büyük oldu."],
+              "en": ["Small car, surprisingly hefty final bid."]
+            },
+            "onPass": {
+              "tr": ["Biraz daha büyük bagaj lazım, pas."],
+              "en": ["Need more trunk space than this, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/mini-cooper-s.webp"
+        },
+        {
+          "id": "car-garage-vw-golf-gti",
+          "slug": "vw-golf-gti",
+          "name": {
+            "tr": "Volkswagen Golf GTI",
+            "en": "Volkswagen Golf GTI"
+          },
+          "desc": {
+            "tr": "Panjurundaki ince kırmızı çizgisi ve beyaz hatchback formuyla hot-hatch kültürünün altın standardı.",
+            "en": "Pure-white hot-hatch icon with the signature red grille stripe—daily practicality meets sharp fun."
+          },
+          "base_value": 58,
+          "slot_key": "bay_center",
+          "scene_x": 34.0,
+          "scene_y": 56.0,
+          "scene_w": 24.0,
+          "z_index": 30,
+          "synergy_tags": ["german", "sport", "daily"],
+          "anti_synergy_tags": ["commercial", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Hot-hatch efsanesi Golf GTI benim!"],
+              "en": ["Hot-hatch legend Golf GTI is mine!"]
+            },
+            "onOverpay": {
+              "tr": ["GTI rozeti görünce kendimi tutamadım."],
+              "en": ["Saw the red GTI stripe and kept bidding."]
+            },
+            "onPass": {
+              "tr": ["Hatchback yerine sedan kovalayacağım."],
+              "en": ["Holding out for a sedan or coupe."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/vw-golf-gti.webp"
+        },
+        {
+          "id": "car-garage-classic-vw-beetle",
+          "slug": "classic-vw-beetle",
+          "name": {
+            "tr": "Klasik VW Vosvos",
+            "en": "Classic VW Beetle"
+          },
+          "desc": {
+            "tr": "Turkuaz yuvarlak hatları, krom tamponları ve beyaz yanaklı lastikleriyle garaja nostalji ve gülümseme katar.",
+            "en": "Pastel-turquoise 1960s rounded icon with chrome bumpers and whitewall tires—pure vintage charm."
+          },
+          "base_value": 52,
+          "slot_key": "bay_right",
+          "scene_x": 72.0,
+          "scene_y": 44.0,
+          "scene_w": 22.0,
+          "z_index": 15,
+          "synergy_tags": ["german", "classic"],
+          "anti_synergy_tags": ["supercar", "chaos"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Nostaljik Vosvos garajın neşesi oldu!"],
+              "en": ["Vintage Beetle brings instant charm to the garage!"]
+            },
+            "onOverpay": {
+              "tr": ["Klasik sevdasına bütçeyi biraz açtık."],
+              "en": ["Vintage nostalgia made me stretch the bid."]
+            },
+            "onPass": {
+              "tr": ["Sevimli ama beygir gücü eksik, pas."],
+              "en": ["Adorable, just a bit short on horsepower."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/classic-vw-beetle.webp"
+        },
+        {
+          "id": "car-garage-togg-t10x",
+          "slug": "togg-t10x",
+          "name": {
+            "tr": "Togg T10X",
+            "en": "Togg T10X"
+          },
+          "desc": {
+            "tr": "Anadolu kırmızısı modern çizgileri ve elektrikli SUV gövdesiyle yerli garaj koleksiyonunun gururu.",
+            "en": "Anadolu-red modern Turkish electric SUV combining crisp geometric grille presence with daily comfort."
+          },
+          "base_value": 56,
+          "slot_key": "bay_center",
+          "scene_x": 45.0,
+          "scene_y": 54.0,
+          "scene_w": 22.0,
+          "z_index": 29,
+          "synergy_tags": ["turkish_classic", "electric", "suv", "daily"],
+          "anti_synergy_tags": ["chaos", "slow"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Anadolu kırmızısı Togg T10X garajda yerini aldı!"],
+              "en": ["Anadolu-red Togg T10X parked right in the bay!"]
+            },
+            "onOverpay": {
+              "tr": ["Yerli elektrikliye heyecanla fazla bastık."],
+              "en": ["Bid with pride—maybe a bit too much pride."]
+            },
+            "onPass": {
+              "tr": ["Şarj sırası beklemeyeyim şimdi, pas."],
+              "en": ["Skipping the electric SUV this round."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/togg-t10x.webp"
+        },
+        {
+          "id": "car-garage-vw-passat",
+          "slug": "vw-passat",
+          "name": {
+            "tr": "Volkswagen Passat",
+            "en": "Volkswagen Passat"
+          },
+          "desc": {
+            "tr": "Siyah gövdesi ve krom çıtalarıyla Türkiye yollarının tartışmasız 'aşiret paket' statü sembolü.",
+            "en": "Gloss-black D-segment executive sedan—an undisputed Turkish highway status symbol."
+          },
+          "base_value": 50,
+          "slot_key": "bay_center",
+          "scene_x": 38.0,
+          "scene_y": 52.0,
+          "scene_w": 23.0,
+          "z_index": 28,
+          "synergy_tags": ["german", "daily", "turkish_classic"],
+          "anti_synergy_tags": ["chaos", "supercar"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Siyah Passat garaja girdi, makam tamamlandı!"],
+              "en": ["Black Passat rolled in—instant highway prestige!"]
+            },
+            "onOverpay": {
+              "tr": ["İkinci el piyasası gibi yüksekten kapattık."],
+              "en": ["Paid peak used-market prices for this Passat."]
+            },
+            "onPass": {
+              "tr": ["Siyah Passat'a bütçe yetmedi, pas."],
+              "en": ["Passing on the black Passat today."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/vw-passat.webp"
+        },
+        {
+          "id": "car-garage-honda-civic-sedan",
+          "slug": "honda-civic-sedan",
+          "name": {
+            "tr": "Honda Civic Sedan",
+            "en": "Honda Civic Sedan"
+          },
+          "desc": {
+            "tr": "İnci beyazı akıcı tavan çizgisi ve keskin farlarıyla hem sorunsuz aile aracı hem gençlik rüyası.",
+            "en": "Pearl-white sleek compact Japanese sedan balancing bulletproof reliability with sporty fastback flair."
+          },
+          "base_value": 46,
+          "slot_key": "bay_right",
+          "scene_x": 68.0,
+          "scene_y": 48.0,
+          "scene_w": 24.0,
+          "z_index": 17,
+          "synergy_tags": ["japanese", "daily", "sport"],
+          "anti_synergy_tags": ["chaos", "luxury"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["VTEC ruhu garaja park etti!"],
+              "en": ["Civic reliability just parked in my corner!"]
+            },
+            "onOverpay": {
+              "tr": ["Temiz Japon sedana biraz bonkör davrandık."],
+              "en": ["Paid generously for clean Japanese engineering."]
+            },
+            "onPass": {
+              "tr": ["Sportif sedan var ama bir üst segmente bakayım."],
+              "en": ["Nice Civic, eyeing something fancier."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/honda-civic-sedan.webp"
+        },
+        {
+          "id": "car-garage-toyota-corolla-sedan",
+          "slug": "toyota-corolla-sedan",
+          "name": {
+            "tr": "Toyota Corolla Sedan",
+            "en": "Toyota Corolla Sedan"
+          },
+          "desc": {
+            "tr": "Şampanya bronzu rengiyle 500 bin kilometre devirse bile sanayi yüzü göstermeyen ölümsüz aile sedani.",
+            "en": "Champagne-bronze eternal family sedan that runs smoothly long after every rival hits the shop."
+          },
+          "base_value": 44,
+          "slot_key": "bay_right",
+          "scene_x": 71.0,
+          "scene_y": 53.0,
+          "scene_w": 23.0,
+          "z_index": 21,
+          "synergy_tags": ["japanese", "daily"],
+          "anti_synergy_tags": ["chaos", "supercar"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Ölümsüz Corolla garajın sigortası oldu!"],
+              "en": ["Bulletproof Corolla is my garage insurance policy!"]
+            },
+            "onOverpay": {
+              "tr": ["Sorunsuzluk primini biraz fazla ödedik."],
+              "en": ["Paid a bit extra for immortal reliability."]
+            },
+            "onPass": {
+              "tr": ["Çok mantıklı ama ben biraz risk istiyorum."],
+              "en": ["Too sensible for an auction party, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/toyota-corolla-sedan.webp"
+        },
+        {
+          "id": "car-garage-fiat-egea-sedan",
+          "slug": "fiat-egea-sedan",
+          "name": {
+            "tr": "Fiat Egea Sedan",
+            "en": "Fiat Egea Sedan"
+          },
+          "desc": {
+            "tr": "Düz beyaz gövdesi ve geniş bagajıyla Türkiye yollarının mutlak hakimi; garajda şirket aracı havası estirir.",
+            "en": "Crisp white Turkish-built everyday sedan—unbeatable trunk space, pure fleet-king practicality."
+          },
+          "base_value": 38,
+          "slot_key": "bay_right",
+          "scene_x": 65.0,
+          "scene_y": 57.0,
+          "scene_w": 24.0,
+          "z_index": 27,
+          "synergy_tags": ["italian", "daily", "turkish_classic"],
+          "anti_synergy_tags": ["supercar", "luxury"],
+          "trap_score": 10,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Yolların gerçek kralı beyaz Egea geldi!"],
+              "en": ["The true king of Turkish asphalt—white Egea!"]
+            },
+            "onOverpay": {
+              "tr": ["Filo kiralama fiyatının üstüne çıktık galiba."],
+              "en": ["Think I just paid above fleet-lease rates."]
+            },
+            "onPass": {
+              "tr": ["Şirket otoparkına çevirmeyelim garajı, pas."],
+              "en": ["Not turning my garage into an office lot, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/fiat-egea-sedan.webp"
+        },
+        {
+          "id": "car-garage-renault-megane-sedan",
+          "slug": "renault-megane-sedan",
+          "name": {
+            "tr": "Renault Megane Sedan",
+            "en": "Renault Megane Sedan"
+          },
+          "desc": {
+            "tr": "Kozmos mavisi şık C-imzalı farlarıyla Türkiye uzun yollarının en tanıdık konforlu aile sedanlarından biri.",
+            "en": "Cosmos-blue European family sedan with signature C-shaped lights—a familiar highway staple."
+          },
+          "base_value": 42,
+          "slot_key": "bay_right",
+          "scene_x": 72.0,
+          "scene_y": 44.0,
+          "scene_w": 22.0,
+          "z_index": 15,
+          "synergy_tags": ["daily", "turkish_classic"],
+          "anti_synergy_tags": ["supercar", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Mavi Megane garajın düzenli koltuğuna oturdu!"],
+              "en": ["Cosmos-blue Megane settled neatly into the bay!"]
+            },
+            "onOverpay": {
+              "tr": ["Uzun yol konforuna bir tık fazla verdik."],
+              "en": ["Paid a tick above sticker for highway comfort."]
+            },
+            "onPass": {
+              "tr": ["Makul araç ama daha iddialı bir parça bekliyorum."],
+              "en": ["Clean cruiser, saving up for fireworks."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/renault-megane-sedan.webp"
+        },
+        {
+          "id": "car-garage-renault-clio-hatchback",
+          "slug": "renault-clio-hatchback",
+          "name": {
+            "tr": "Renault Clio",
+            "en": "Renault Clio"
+          },
+          "desc": {
+            "tr": "Turuncu-kırmızı canlı rengi ve her dar sokağa sığan boyutlarıyla şehir içi park ustası.",
+            "en": "Vibrant orange-red subcompact hatchback that squeezes into every tight city curb without a scratch."
+          },
+          "base_value": 36,
+          "slot_key": "bay_right",
+          "scene_x": 68.0,
+          "scene_y": 48.0,
+          "scene_w": 24.0,
+          "z_index": 17,
+          "synergy_tags": ["daily"],
+          "anti_synergy_tags": ["supercar", "luxury"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Şehir faresi Clio garajın köşesine sığdı!"],
+              "en": ["Agile Clio tucked neatly into the corner!"]
+            },
+            "onOverpay": {
+              "tr": ["Küçük sınıfa biraz büyük bütçe harcadık."],
+              "en": ["Big bid for a nimble city hatch."]
+            },
+            "onPass": {
+              "tr": ["Garajda yer var, daha büyüğünü alayım."],
+              "en": ["Got plenty of garage space, passing on the mini."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/renault-clio-hatchback.webp"
+        },
+        {
+          "id": "car-garage-skoda-octavia",
+          "slug": "skoda-octavia",
+          "name": {
+            "tr": "Skoda Octavia",
+            "en": "Skoda Octavia"
+          },
+          "desc": {
+            "tr": "Yarış mavisi gövdesi ve dev bagaj kapağıyla garajdaki her bavulu tek seferde yutan akılcı aile otomobili.",
+            "en": "Race-blue European liftback famous for swallowing mountain-sized luggage with calm composure."
+          },
+          "base_value": 45,
+          "slot_key": "bay_left",
+          "scene_x": 5.0,
+          "scene_y": 56.0,
+          "scene_w": 24.0,
+          "z_index": 23,
+          "synergy_tags": ["daily", "german"],
+          "anti_synergy_tags": ["supercar", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Dev bagajlı Octavia garaja girdi!"],
+              "en": ["Cavernous Octavia rolled right into my bay!"]
+            },
+            "onOverpay": {
+              "tr": ["Akıllı seçim diye diye keseyi açtık."],
+              "en": ["Called it smart and kept raising the paddle."]
+            },
+            "onPass": {
+              "tr": ["İyi aile arabası ama kalp atışımı hızlandırmadı."],
+              "en": ["Practical pick, just doesn't race the pulse."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/skoda-octavia.webp"
+        },
+        {
+          "id": "car-garage-hyundai-tucson",
+          "slug": "hyundai-tucson",
+          "name": {
+            "tr": "Hyundai Tucson",
+            "en": "Hyundai Tucson"
+          },
+          "desc": {
+            "tr": "Koyu yeşil-teal köşeli panjur tasarımı ve yüksek sürüşüyle modern aile SUV'larının sevilen yüzü.",
+            "en": "Deep forest-teal compact crossover with sharp faceted bodywork and everyday family versatility."
+          },
+          "base_value": 48,
+          "slot_key": "bay_left",
+          "scene_x": 12.0,
+          "scene_y": 45.0,
+          "scene_w": 22.0,
+          "z_index": 14,
+          "synergy_tags": ["suv", "daily"],
+          "anti_synergy_tags": ["chaos", "turkish_classic"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Modern şehir SUV'u Tucson artık garajda!"],
+              "en": ["Modern crossover Tucson parked in the bay!"]
+            },
+            "onOverpay": {
+              "tr": ["Crossover furyasına kapılıp fazla bastık."],
+              "en": ["Caught in crossover fever and overpaid."]
+            },
+            "onPass": {
+              "tr": ["SUV alacaksam daha heybetlisine bakarım."],
+              "en": ["Passing—waiting for a heavier SUV."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/hyundai-tucson.webp"
+        },
+        {
+          "id": "car-garage-ford-focus-hatchback",
+          "slug": "ford-focus-hatchback",
+          "name": {
+            "tr": "Ford Focus Hatchback",
+            "en": "Ford Focus Hatchback"
+          },
+          "desc": {
+            "tr": "Kobalt mavisi dinamik hatları ve keskin direksiyonuyla virajları seven çevik beş kapılı hatchback.",
+            "en": "Cobalt-blue five-door hatch celebrated for crisp steering feel and nimble everyday handling."
+          },
+          "base_value": 40,
+          "slot_key": "bay_right",
+          "scene_x": 71.0,
+          "scene_y": 53.0,
+          "scene_w": 23.0,
+          "z_index": 21,
+          "synergy_tags": ["daily", "american"],
+          "anti_synergy_tags": ["luxury", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Viraj ustası Focus garaja yerleşti!"],
+              "en": ["Sharp-handling Focus tucked into my lineup!"]
+            },
+            "onOverpay": {
+              "tr": ["Mavi hatchback için biraz fazla ısrar ettik."],
+              "en": ["Pushed a little too hard for a daily hatch."]
+            },
+            "onPass": {
+              "tr": ["Focus güzel ama bütçeyi yıldıza saklıyorum."],
+              "en": ["Good hatch, saving cash for a star car."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/ford-focus-hatchback.webp"
+        },
+        {
+          "id": "car-garage-fiat-doblo",
+          "slug": "fiat-doblo",
+          "name": {
+            "tr": "Fiat Doblo",
+            "en": "Fiat Doblo"
+          },
+          "desc": {
+            "tr": "Yüksek tavanı, sürgülü kapısı ve sarsılmaz 'enişte arabası' unvanıyla pikniğe de nakliyeye de hazır beyaz efsane.",
+            "en": "Crisp white high-roof sliding-door MPV—Turkey's legendary family hauler ready for picnics or cargo."
+          },
+          "base_value": 34,
+          "slot_key": "bay_utility",
+          "scene_x": 18.0,
+          "scene_y": 62.0,
+          "scene_w": 22.0,
+          "z_index": 32,
+          "synergy_tags": ["commercial", "daily", "turkish_classic"],
+          "anti_synergy_tags": ["supercar", "luxury"],
+          "trap_score": 18,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Eniştenin gözbebeği beyaz Doblo garajda!"],
+              "en": ["The undisputed family-hauler Doblo is all mine!"]
+            },
+            "onOverpay": {
+              "tr": ["Tavan yüksekliği kadar fiyat da yükseldi."],
+              "en": ["Price rose nearly as tall as that roofline."]
+            },
+            "onPass": {
+              "tr": ["Garajda ticariye yer yok, pas!"],
+              "en": ["Keeping commercial vans out of my lounge, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/fiat-doblo.webp"
+        },
+        {
+          "id": "car-garage-ford-transit-van",
+          "slug": "ford-transit-van",
+          "name": {
+            "tr": "Ford Transit Panelvan",
+            "en": "Ford Transit Cargo Van"
+          },
+          "desc": {
+            "tr": "Kocaman penceresiz beyaz kasasıyla süper spor garajını anında kargo aktarma merkezine çeviren işçi panelvan.",
+            "en": "Tall windowless white cargo panel van that instantly turns a luxury garage into a delivery depot."
+          },
+          "base_value": 32,
+          "slot_key": "bay_utility",
+          "scene_x": 56.0,
+          "scene_y": 62.0,
+          "scene_w": 22.0,
+          "z_index": 34,
+          "synergy_tags": ["commercial", "daily"],
+          "anti_synergy_tags": ["supercar", "luxury", "sport"],
+          "trap_score": 15,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Nakliye filosu kurmaya Transit ile başladık!"],
+              "en": ["Started my logistics empire with a Transit van!"]
+            },
+            "onOverpay": {
+              "tr": ["Boş kasa için fazla nakit saydık."],
+              "en": ["Paid a lot for an empty steel cargo box."]
+            },
+            "onPass": {
+              "tr": ["Koli taşımayacağım, pas geçiyorum."],
+              "en": ["Not hauling parcels tonight, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/ford-transit-van.webp"
+        },
+        {
+          "id": "car-garage-tofas-sahin",
+          "slug": "tofas-sahin",
+          "name": {
+            "tr": "Tofaş Şahin",
+            "en": "Tofaş Şahin"
+          },
+          "desc": {
+            "tr": "Düz beyaz köşeli gövdesi ve arkadan itişli sade ruhuyla 90'lar Türkiye sokaklarının ölümsüz halk kahramanı.",
+            "en": "Boxy white 1990s rear-wheel-drive Turkish street icon—simple, nostalgic, and ready to slide."
+          },
+          "base_value": 40,
+          "slot_key": "bay_center",
+          "scene_x": 42.0,
+          "scene_y": 48.0,
+          "scene_w": 22.0,
+          "z_index": 25,
+          "synergy_tags": ["turkish_classic", "classic", "daily"],
+          "anti_synergy_tags": ["luxury", "electric"],
+          "trap_score": 15,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Beyaz Şahin garajın başköşesine çekildi!"],
+              "en": ["White Şahin claimed the spot of honor!"]
+            },
+            "onOverpay": {
+              "tr": ["Klasik Şahin piyasası uçmuş, biraz tuzlu oldu."],
+              "en": ["Retro Şahin market prices hit hard!"]
+            },
+            "onPass": {
+              "tr": ["Güzel nostalji ama lüks garaj bozulmasın."],
+              "en": ["Love the nostalgia, passing for luxury."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/tofas-sahin.webp"
+        },
+        {
+          "id": "car-garage-tofas-dogan-slx",
+          "slug": "tofas-dogan-slx",
+          "name": {
+            "tr": "Tofaş Doğan SLX",
+            "en": "Tofaş Doğan SLX"
+          },
+          "desc": {
+            "tr": "Bordo metalik rengi, sis farları ve 5 kollu jantlarıyla döneminin en havalı yerli sedani Tofaş Doğan SLX.",
+            "en": "Metallic burgundy 1990s Turkish boxy sedan rocking fog lamps and period-correct five-spoke alloys."
+          },
+          "base_value": 44,
+          "slot_key": "bay_center",
+          "scene_x": 34.0,
+          "scene_y": 56.0,
+          "scene_w": 24.0,
+          "z_index": 30,
+          "synergy_tags": ["turkish_classic", "classic", "daily"],
+          "anti_synergy_tags": ["luxury", "electric"],
+          "trap_score": 12,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Bordo Doğan SLX garaja ağırlığını koydu!"],
+              "en": ["Burgundy Doğan SLX brings 90s swagger to the bay!"]
+            },
+            "onOverpay": {
+              "tr": ["SLX etiketine biraz fazla kaptırdık."],
+              "en": ["Overbid chasing that SLX badge."]
+            },
+            "onPass": {
+              "tr": ["Şahin/Doğan kontenjanını boş bırakıyorum."],
+              "en": ["Skipping the 90s retro sedan this round."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/tofas-dogan-slx.webp"
+        },
+        {
+          "id": "car-garage-renault-12-toros",
+          "slug": "renault-12-toros",
+          "name": {
+            "tr": "Renault 12 Toros",
+            "en": "Renault 12 Toros"
+          },
+          "desc": {
+            "tr": "Krem beyazı station gövdesi, tavan barı ve dağ bayır tanımayan yüksek süspansiyonuyla Anadolu'nun zırhlı tankı.",
+            "en": "Cream-white vintage station wagon with roof rack and mountain-goat clearance—Turkey's indestructible legend."
+          },
+          "base_value": 36,
+          "slot_key": "bay_utility",
+          "scene_x": 74.0,
+          "scene_y": 60.0,
+          "scene_w": 21.0,
+          "z_index": 36,
+          "synergy_tags": ["turkish_classic", "classic", "commercial"],
+          "anti_synergy_tags": ["luxury", "electric", "supercar"],
+          "trap_score": 14,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Toros garaja girdi, artık bozuk yol korkumuz yok!"],
+              "en": ["Toros parked inside—dirt roads stand no chance!"]
+            },
+            "onOverpay": {
+              "tr": ["Çeyrek asırlık efsaneye biraz yüksek teklif verdik."],
+              "en": ["Paid steep collector money for a mountain goat."]
+            },
+            "onPass": {
+              "tr": ["Köy yolu yok burada, asfaltlık araç bakayım."],
+              "en": ["No mountain trails inside a clean garage, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/renault-12-toros.webp"
+        },
+        {
+          "id": "car-garage-pink-kids-power-car",
+          "slug": "pink-kids-power-car",
+          "name": {
+            "tr": "Pembe Akülü Çocuk Arabası",
+            "en": "Pink Kids Battery Car"
+          },
+          "desc": {
+            "tr": "Süper sporların yanına park edildiğinde bütün garajın karizmasını sıfırlayan parlak pembe plastik akülü oyuncak araba.",
+            "en": "Bubblegum-pink molded plastic toddler ride-on that instantly destroys the prestige of every supercar beside it."
+          },
+          "base_value": 12,
+          "slot_key": "bay_utility",
+          "scene_x": 8.0,
+          "scene_y": 64.0,
+          "scene_w": 21.0,
+          "z_index": 33,
+          "synergy_tags": ["chaos", "electric", "slow"],
+          "anti_synergy_tags": ["supercar", "luxury", "sport", "german"],
+          "trap_score": 92,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Elektrikli mi elektrikli, hem de park derdi yok!"],
+              "en": ["Technically electric, zero parking tickets!"]
+            },
+            "onOverpay": {
+              "tr": ["Oyuncak arabaya yetişkin parası ödedik..."],
+              "en": ["Paid grown-up money for a toddler toy..."]
+            },
+            "onPass": {
+              "tr": ["Bu pembe tuzağa kimse düşmesin, pas!"],
+              "en": ["Hard pass on the pink plastic trap!"]
+            }
+          },
+          "r2_key": "themes/car-garage/items/pink-kids-power-car.webp"
+        },
+        {
+          "id": "car-garage-rusted-junkyard-chassis",
+          "slug": "rusted-junkyard-chassis",
+          "name": {
+            "tr": "Paslı Hurda Araç Şasisi",
+            "en": "Rusted Junkyard Car Shell"
+          },
+          "desc": {
+            "tr": "Kaputu, camları ve umudu eksik; patlak lastikler üstünde duran, garaj epoksisine pas akıtan hurda araba iskeleti.",
+            "en": "Hoodless, glassless oxidized orange car shell on flat mismatched tires—leaking rust onto the showroom epoxy."
+          },
+          "base_value": 10,
+          "slot_key": "bay_utility",
+          "scene_x": 18.0,
+          "scene_y": 62.0,
+          "scene_w": 22.0,
+          "z_index": 32,
+          "synergy_tags": ["chaos", "slow"],
+          "anti_synergy_tags": ["luxury", "supercar", "daily", "sport"],
+          "trap_score": 95,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Restorasyon projesi diyip kendimi kandırıyorum!"],
+              "en": ["Calling it a 'restoration project' to cope!"]
+            },
+            "onOverpay": {
+              "tr": ["Hurda demire koleksiyon parası verdik!"],
+              "en": ["Paid collector prices for literal scrap iron!"]
+            },
+            "onPass": {
+              "tr": ["Garajı paslandıracak halim yok, pas!"],
+              "en": ["Not letting that rust bucket near my floor, pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/rusted-junkyard-chassis.webp"
+        },
+        {
+          "id": "car-garage-yellow-tow-truck",
+          "slug": "yellow-tow-truck",
+          "name": {
+            "tr": "Sarı Oto Çekici Kamyon",
+            "en": "Yellow Flatbed Tow Truck"
+          },
+          "desc": {
+            "tr": "Tepesinde sarı tepe lambasıyla lüks garaja girdiğinde sanki birinin arabası hacizle çekilecekmiş hissi veren oto çekici.",
+            "en": "Safety-yellow flatbed tow truck with amber strobe that makes every rival think their supercar is getting repossessed."
+          },
+          "base_value": 24,
+          "slot_key": "bay_utility",
+          "scene_x": 56.0,
+          "scene_y": 62.0,
+          "scene_w": 22.0,
+          "z_index": 34,
+          "synergy_tags": ["commercial", "chaos"],
+          "anti_synergy_tags": ["supercar", "luxury"],
+          "trap_score": 74,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Çekici bende, yolda kalan rakipleri toplarım!"],
+              "en": ["Tow truck secured—ready to haul broken rivals!"]
+            },
+            "onOverpay": {
+              "tr": ["Araba yerine kurtarıcıya servet yatırdık."],
+              "en": ["Spent a fortune on the tow rig instead of a car."]
+            },
+            "onPass": {
+              "tr": ["Garajı sanayi sitesine çevirmeyelim, pas."],
+              "en": ["Keep the tow yard outside—pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/yellow-tow-truck.webp"
+        },
+        {
+          "id": "car-garage-ride-on-lawn-tractor",
+          "slug": "ride-on-lawn-tractor",
+          "name": {
+            "tr": "Çim Biçme Traktörü",
+            "en": "Ride-On Lawn Tractor"
+          },
+          "desc": {
+            "tr": "Yeşil-sarı kaportası ve çim lastikleriyle Formula pistine yanlışlıkla girmiş gibi duran binilebilir bahçe çim biçme traktörü.",
+            "en": "Green-and-yellow backyard lawnmower tractor looking hilariously lost among luxury coupes."
+          },
+          "base_value": 18,
+          "slot_key": "bay_utility",
+          "scene_x": 74.0,
+          "scene_y": 60.0,
+          "scene_w": 21.0,
+          "z_index": 36,
+          "synergy_tags": ["chaos", "slow"],
+          "anti_synergy_tags": ["supercar", "luxury", "sport"],
+          "trap_score": 84,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Pazar sabahı çimleri biçmeye hazırım!"],
+              "en": ["Ready to mow the showroom epoxy on Sunday!"]
+            },
+            "onOverpay": {
+              "tr": ["Bahçe aletine spor araba parası bastık."],
+              "en": ["Overbid on literal yard equipment."]
+            },
+            "onPass": {
+              "tr": ["Garajda çim yok ki biçeyim, pas!"],
+              "en": ["Zero grass inside this garage—hard pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/ride-on-lawn-tractor.webp"
+        },
+        {
+          "id": "car-garage-village-patpat-cart",
+          "slug": "village-patpat-cart",
+          "name": {
+            "tr": "Üç Tekerlekli Köy Patpatı",
+            "en": "Three-Wheel Farm Patpat"
+          },
+          "desc": {
+            "tr": "Açıkta dizel motoru, gidon direksiyonu ve ahşap kasasıyla lüks garajı köy meydanına çeviren gürültülü üç tekerlekli patpat.",
+            "en": "Exposed diesel engine, wide handlebars, and wooden cargo bed—turns a luxury garage into a village square."
+          },
+          "base_value": 16,
+          "slot_key": "bay_utility",
+          "scene_x": 8.0,
+          "scene_y": 64.0,
+          "scene_w": 21.0,
+          "z_index": 33,
+          "synergy_tags": ["chaos", "turkish_classic", "slow", "commercial"],
+          "anti_synergy_tags": ["luxury", "supercar", "electric"],
+          "trap_score": 86,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Patpat sesiyle bütün Ferrari'leri bastırdım!"],
+              "en": [
+                "Drowned out every Ferrari with single-cylinder diesel clatter!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Ahşap kasaya biraz fazla kıymet biçtik."],
+              "en": ["Overvalued a wooden-bed farm tiller."]
+            },
+            "onPass": {
+              "tr": ["Sesi kulak tırmalar, pas geçiyorum."],
+              "en": ["Too loud and way too slow—pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/village-patpat-cart.webp"
+        },
+        {
+          "id": "car-garage-resort-golf-cart",
+          "slug": "resort-golf-cart",
+          "name": {
+            "tr": "Tatil Köyü Golf Arabası",
+            "en": "Resort Golf Cart"
+          },
+          "desc": {
+            "tr": "Açık yanları ve düz tavanıyla otoyolda değil tatil köyü havuz kenarında gezmeye uygun yavaş elektrikli golf arabası.",
+            "en": "Open-sided cream golf buggy meant for resort fairways, completely out of place in a speed-obsessed garage."
+          },
+          "base_value": 22,
+          "slot_key": "bay_utility",
+          "scene_x": 18.0,
+          "scene_y": 62.0,
+          "scene_w": 22.0,
+          "z_index": 32,
+          "synergy_tags": ["chaos", "electric", "slow"],
+          "anti_synergy_tags": ["supercar", "sport", "turkish_classic"],
+          "trap_score": 76,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Otoparkta yürümek yok, golf arabası bende!"],
+              "en": ["Zero walking across my garage—golf cart secured!"]
+            },
+            "onOverpay": {
+              "tr": ["Beş yıldızlı resort tarifesinden ödedik."],
+              "en": ["Paid five-star resort prices for a buggy."]
+            },
+            "onPass": {
+              "tr": ["Kapısı bile yok bunun, pas!"],
+              "en": ["Not even any doors on this thing—pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/resort-golf-cart.webp"
+        },
+        {
+          "id": "car-garage-fairground-bumper-car",
+          "slug": "fairground-bumper-car",
+          "name": {
+            "tr": "Lunapark Çarpışan Arabası",
+            "en": "Fairground Bumper Car"
+          },
+          "desc": {
+            "tr": "Kalın siyah lastik tamponu ve arkasındaki uzun elektrik direğiyle trafiğe çıkması imkansız retro lunapark çarpışan arabası.",
+            "en": "Thick rubber crash ring and tall rear power pole—impossible to drive on roads, hilarious to park indoors."
+          },
+          "base_value": 14,
+          "slot_key": "bay_utility",
+          "scene_x": 56.0,
+          "scene_y": 62.0,
+          "scene_w": 22.0,
+          "z_index": 34,
+          "synergy_tags": ["chaos", "electric", "slow"],
+          "anti_synergy_tags": ["luxury", "daily", "suv"],
+          "trap_score": 90,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Garaj içi çarpışma serbest!"],
+              "en": ["Indoor bumper-car chaos unlocked!"]
+            },
+            "onOverpay": {
+              "tr": ["Üç dakikalık jeton parasına servet ödedik."],
+              "en": ["Paid a fortune for a three-minute carnival ride."]
+            },
+            "onPass": {
+              "tr": ["Tavan teli yok, çalışmaz bile—pas!"],
+              "en": ["No electrified ceiling grid here, pass!"]
+            }
+          },
+          "r2_key": "themes/car-garage/items/fairground-bumper-car.webp"
+        },
+        {
+          "id": "car-garage-warehouse-forklift",
+          "slug": "warehouse-forklift",
+          "name": {
+            "tr": "Sarı Depo Forklifti",
+            "en": "Yellow Warehouse Forklift"
+          },
+          "desc": {
+            "tr": "Sarı gövdesi, siyah koruma kafesi ve ön çatallarıyla arabaları sürmek yerine palet gibi istiflemeye gelen depo forklifti.",
+            "en": "Safety-yellow counterbalance forklift with overhead roll cage—here to stack your rivals' cars like pallets."
+          },
+          "base_value": 26,
+          "slot_key": "bay_utility",
+          "scene_x": 74.0,
+          "scene_y": 60.0,
+          "scene_w": 21.0,
+          "z_index": 36,
+          "synergy_tags": ["commercial", "chaos", "slow"],
+          "anti_synergy_tags": ["supercar", "luxury", "sport"],
+          "trap_score": 70,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Rakiplerin arabalarını üst üste dizeceğim!"],
+              "en": ["Forklift acquired—time to stack everyone else's cars!"]
+            },
+            "onOverpay": {
+              "tr": ["Depo ekipmanına fazla bütçe ayırdık."],
+              "en": ["Spent way too much on warehouse machinery."]
+            },
+            "onPass": {
+              "tr": ["Palet kaldıracak halim yok, pas!"],
+              "en": ["No pallets to lift tonight—pass."]
+            }
+          },
+          "r2_key": "themes/car-garage/items/warehouse-forklift.webp"
+        }
+      ]
     }
   ]
 }
