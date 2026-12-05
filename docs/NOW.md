@@ -13,6 +13,9 @@
 7. **Live 2.5D Scene Engine + Two Real-Time Themes (`breakfast-table` & `lakeside-camp`, 16 items each):** Shipped `sceneLayout.ts` PBD multi-zone compositor, Safari-native `octx.shadowBlur` cast shadows, water wave reflections (`isWaterZone`), 6-slot visual inventory strip, and `RoastPodium` `Canlı Sahne | Ürün Vitrini` (+ `AI Sahne`) toggle.
 8. **2.5D Scene Quality Gate & Skill:** Added pure TS `sceneQuality.ts` evaluator, Tier 1 screenshot regressions (`sceneQuality.test.ts`), Tier 2 150-combo per-theme sweep (`sceneQualityGate.test.ts`), and [`.agents/skills/scene-25d-quality/SKILL.md`](../.agents/skills/scene-25d-quality/SKILL.md).
 
+## Active Plan (Local Branch — Awaiting Approval)
+- **`cigkofte-durum` & `layered_stack` Engine Mode:** Documented in [`docs/plans/active/theme-cigkofte-durum.md`](./plans/active/theme-cigkofte-durum.md) on local branch `exp/cigkofte-layered-scene` (zero push, zero remote R2/D1 writes).
+
 ## Next, in Order
 1. Add GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) in repo settings to activate automated GitHub Actions deploys (`.github/workflows/deploy.yml`).
 2. Monitor Workers AI (`flux-2-klein-4b` → `flux-1-schnell`) / Gemini / `fal.ai` final AI scene renders across live 8-theme matches.

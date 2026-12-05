@@ -4,6 +4,7 @@ import {
   type PlacedSceneItem,
   type SpatialItemInput,
 } from "@overbid/game-core";
+import { drawGlossySauceDrizzle } from "./drizzle.js";
 import type {
   LiveScene25DStyleConfig,
   LiveSceneItemMeta,
@@ -28,13 +29,13 @@ const shadowSpriteCache = new Map<string, CachedShadowSprite>();
 const gradedSpriteCache = new Map<string, HTMLCanvasElement>();
 
 function getOrBuildShadowSprite(
-  slug: string,
+  cacheKey: string,
   img: HTMLImageElement,
   shadowRgb: readonly [number, number, number],
   blurPx: number,
 ): CachedShadowSprite | null {
   const roundedBlur = Math.max(0, Math.round(blurPx));
-  const key = `${slug}:${shadowRgb.join(",")}:${roundedBlur}`;
+  const key = `${cacheKey}:${shadowRgb.join(",")}:${roundedBlur}`;
   const cached = shadowSpriteCache.get(key);
   if (cached) return cached;
 
@@ -88,12 +89,12 @@ function getOrBuildShadowSprite(
 }
 
 function getOrBuildGradedSprite(
-  slug: string,
+  cacheKey: string,
   img: HTMLImageElement,
   ambientRgb: readonly [number, number, number],
   style: LiveScene25DStyleConfig,
 ): HTMLCanvasElement | null {
-  const key = `${slug}:${ambientRgb.join(",")}:${style.warmTintAlpha.toFixed(2)}:${style.brightness.toFixed(2)}:${style.contrast.toFixed(2)}:${style.saturate.toFixed(2)}`;
+  const key = `${cacheKey}:${ambientRgb.join(",")}:${style.warmTintAlpha.toFixed(2)}:${style.brightness.toFixed(2)}:${style.contrast.toFixed(2)}:${style.saturate.toFixed(2)}`;
   const cached = gradedSpriteCache.get(key);
   if (cached) return cached;
 
@@ -150,6 +151,11 @@ export function buildSpatialInputsForSlugs(
       footprintW: meta.footprintWidthRatio,
       aspectRatio: meta.aspectRatio,
       synergyTags: meta.synergyTags,
+      layerBand: meta.layerBand,
+      scatterCount: meta.scatterCount,
+      maxRotationDeg: meta.maxRotationDeg,
+      allowFlipX: meta.allowFlipX,
+      baselineY: meta.baselineY,
     });
   }
   return out;
@@ -216,8 +222,7 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
 
   for (const placed of ordered) {
     const meta: LiveSceneItemMeta | undefined = config.items[placed.slug];
-    const img = itemImages.get(placed.slug);
-    if (!meta || !img || img.width === 0 || img.height === 0) continue;
+    if (!meta) continue;
 
     const anim = animStates?.get(placed.id);
     const nx = anim?.x ?? placed.x;
@@ -226,10 +231,34 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
     const liftPx = anim?.liftPx ?? 0;
     const alpha = anim?.alpha ?? 1;
 
-    const px = offsetX + nx * drawW;
-    const py = offsetY + ny * drawH;
     const zoneId = placed.zone ?? meta.zone ?? config.defaultZone;
     const activeSurface = (zoneId && config.zones?.[zoneId]) || config.surface;
+    const isLayeredZone = activeSurface.layoutMode === "layered_stack";
+    const band = placed.layerBand ?? meta.layerBand;
+
+    if (isLayeredZone && band === "sauce") {
+      if (meta.drizzleStyle) {
+        drawGlossySauceDrizzle({
+          ctx,
+          surface: activeSurface,
+          placed,
+          drizzle: meta.drizzleStyle,
+          offsetX,
+          offsetY,
+          drawW,
+          drawH,
+          alpha,
+        });
+      }
+      continue;
+    }
+
+    const img = itemImages.get(placed.slug);
+    if (!img || img.width === 0 || img.height === 0) continue;
+
+    const cacheKey = `${config.themeSlug}:${meta.slug}`;
+    const px = offsetX + nx * drawW;
+    const py = offsetY + ny * drawH;
     const box = computeItemBoxNorm(
       nScale,
       meta.aspectRatio,
@@ -241,11 +270,86 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
     const liftFactor = Math.max(0.25, 1 - liftPx / 90);
     const isWaterZone = zoneId?.includes("water") ?? false;
 
+    const graded =
+      getOrBuildGradedSprite(cacheKey, img, config.ambient.ambientRgb, style) ??
+      img;
+
+    if (isLayeredZone) {
+      const rotationRad = ((placed.rotationDeg ?? 0) * Math.PI) / 180;
+      const flipSign = placed.flipX ? -1 : 1;
+      const pivotY = py - baselineOffset + itemH * 0.5 - liftPx;
+
+      // Pass 1: Safari-safe pre-blurred micro cast shadow for stacked depth
+      const shadowSprite = getOrBuildShadowSprite(
+        cacheKey,
+        img,
+        config.ambient.shadowRgb,
+        Math.max(2, Math.round(style.shadowBlurPx * 0.65)),
+      );
+      if (shadowSprite && style.shadowOpacity > 0.005) {
+        const padW = itemW * shadowSprite.padRatioX;
+        const padH = itemH * shadowSprite.padRatioY;
+        const shiftX = Math.max(2, itemW * 0.035) + liftPx * 0.28;
+        const shiftY = Math.max(2, itemH * 0.045) + liftPx * 0.14;
+        ctx.save();
+        ctx.globalCompositeOperation = "multiply";
+        ctx.globalAlpha = style.shadowOpacity * 0.72 * liftFactor * alpha;
+        ctx.translate(px + shiftX, py - baselineOffset + itemH * 0.5 + shiftY);
+        ctx.rotate(rotationRad);
+        ctx.scale(flipSign, 1);
+        ctx.drawImage(
+          shadowSprite.canvas,
+          -itemW * 0.5 - padW,
+          -itemH * 0.5 - padH,
+          itemW + padW * 2,
+          itemH + padH * 2,
+        );
+        ctx.restore();
+      }
+
+      // Pass 2: Tight contact AO ellipse beneath piece
+      if (style.contactAoOpacity > 0.005) {
+        const rx = Math.max(6, itemW * 0.44);
+        const ry = Math.max(4, itemH * 0.38);
+        const [sr, sg, sb] = config.ambient.shadowRgb;
+        ctx.save();
+        ctx.globalCompositeOperation = "multiply";
+        ctx.globalAlpha = alpha;
+        ctx.translate(px, py - baselineOffset + itemH * 0.53);
+        ctx.rotate(rotationRad);
+        ctx.scale(1, ry / rx);
+        const grad = ctx.createRadialGradient(0, 0, rx * 0.14, 0, 0, rx);
+        grad.addColorStop(
+          0,
+          `rgba(${sr}, ${sg}, ${sb}, ${style.contactAoOpacity * 0.55 * liftFactor})`,
+        );
+        grad.addColorStop(
+          0.6,
+          `rgba(${sr}, ${sg}, ${sb}, ${style.contactAoOpacity * 0.22 * liftFactor})`,
+        );
+        grad.addColorStop(1, `rgba(${sr}, ${sg}, ${sb}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(px, pivotY);
+      ctx.rotate(rotationRad);
+      ctx.scale(flipSign, 1);
+      ctx.drawImage(graded, -itemW * 0.5, -itemH * 0.5, itemW, itemH);
+      ctx.restore();
+      continue;
+    }
+
     // Layer 1: Directional perspective cast shadow (Safari-safe pre-blurred silhouette)
     const shadowSprite = isWaterZone
       ? null
       : getOrBuildShadowSprite(
-          meta.slug,
+          cacheKey,
           img,
           config.ambient.shadowRgb,
           style.shadowBlurPx,
@@ -300,14 +404,6 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
     }
 
     // Layer 3: Color & light harmonized item sprite (+ subtle water reflection on water zones)
-    const graded =
-      getOrBuildGradedSprite(
-        meta.slug,
-        img,
-        config.ambient.ambientRgb,
-        style,
-      ) ?? img;
-
     if (isWaterZone && liftPx < 16) {
       const strips = 6;
       const srcW = graded.width;

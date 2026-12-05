@@ -52,6 +52,8 @@ describe("Registered 2.5D Live Scenes — Multi-Theme Quality Gate", () => {
         OUT_OF_ZONE: 0,
         VIEWPORT_CLIP: 0,
         SPARSE_SCATTER: 0,
+        LAYER_ORDER_VIOLATION: 0,
+        EXACT_CENTER_STACK: 0,
       };
       const samples: SceneQualityViolation[] = [];
       let failedTrials = 0;
@@ -86,6 +88,10 @@ describe("Registered 2.5D Live Scenes — Multi-Theme Quality Gate", () => {
               aspectRatio: meta.aspectRatio,
               baselineY: meta.baselineY,
               synergyTags: meta.synergyTags,
+              layerBand: meta.layerBand,
+              scatterCount: meta.scatterCount,
+              maxRotationDeg: meta.maxRotationDeg,
+              allowFlipX: meta.allowFlipX,
             },
           ];
         });

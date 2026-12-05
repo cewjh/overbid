@@ -105,6 +105,68 @@ const THEME_PROFILES: ReadonlyArray<SandboxThemeProfile> = [
       { id: "clear", label: "Temizle", slugs: [] },
     ],
   },
+  {
+    slug: "cigkofte-durum",
+    label: { tr: "Çiğköfte Dürüm", en: "Cigkofte Wrap" },
+    title: {
+      tr: "Efsane Çiğköfte Dürüm Katmanlı Sandbox",
+      en: "Legendary Cigkofte Wrap Layered 2.5D Sandbox",
+    },
+    defaultSlugs: [
+      "gobek-marul-leaves",
+      "hand-kneaded-cigkofte",
+      "sliced-vine-tomatoes",
+      "crimson-radish-slices",
+      "pomegranate-molasses-drizzle",
+    ],
+    presets: [
+      {
+        id: "cigkofte-only",
+        label: "1: Sadece Çiğköfte",
+        slugs: ["hand-kneaded-cigkofte"],
+      },
+      {
+        id: "tomato-radish-weave",
+        label: "2: Domates + Turp Harman",
+        slugs: ["sliced-vine-tomatoes", "crimson-radish-slices"],
+      },
+      {
+        id: "classic-wrap-5",
+        label: "4: Marul + Çiğköfte + Domates + Turp + Nar Ekşisi",
+        slugs: [
+          "gobek-marul-leaves",
+          "hand-kneaded-cigkofte",
+          "sliced-vine-tomatoes",
+          "crimson-radish-slices",
+          "pomegranate-molasses-drizzle",
+        ],
+      },
+      {
+        id: "legendary-6",
+        label: "6: Tam Efsane Dürüm + Ayran",
+        slugs: [
+          "gobek-marul-leaves",
+          "hand-kneaded-cigkofte",
+          "sliced-vine-tomatoes",
+          "crunchy-gherkin-pickles",
+          "pomegranate-molasses-drizzle",
+          "copper-cup-frothy-ayran",
+        ],
+      },
+      {
+        id: "trap-combo",
+        label: "Tuzak: Çikolata & Bütün Soğan",
+        slugs: [
+          "hand-kneaded-cigkofte",
+          "whole-unpeeled-raw-onion",
+          "chocolate-spread-spoon",
+          "ketchup-mayo-squeeze",
+          "warm-flat-soda-bottle",
+        ],
+      },
+      { id: "clear", label: "Temizle", slugs: [] },
+    ],
+  },
 ];
 
 export function ExpSceneSandboxPage() {
@@ -383,9 +445,17 @@ export function ExpSceneSandboxPage() {
                 ? locale === "tr"
                   ? "Göl"
                   : "Lake"
-                : locale === "tr"
-                  ? "Kıyı"
-                  : "Shore"
+                : meta.zone === "wrap_interior"
+                  ? locale === "tr"
+                    ? "Lavaş"
+                    : "Wrap"
+                  : meta.zone === "counter_side"
+                    ? locale === "tr"
+                      ? "Tezgah"
+                      : "Counter"
+                    : locale === "tr"
+                      ? "Kıyı"
+                      : "Shore"
               : null;
             return (
               <button
@@ -411,7 +481,7 @@ export function ExpSceneSandboxPage() {
                 </div>
                 <div className="mt-0.5 font-mono text-[10px] text-muted">
                   {zoneLabel ? `${zoneLabel} · ` : ""}
-                  {meta.heightClass}
+                  {meta.layerBand ?? meta.heightClass}
                 </div>
               </button>
             );

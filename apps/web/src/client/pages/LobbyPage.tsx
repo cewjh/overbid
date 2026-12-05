@@ -75,6 +75,14 @@ const FALLBACK_THEMES = [
     },
     bgR2Key: "exp-assets/themes/lakeside-camp/bg.webp",
   },
+  {
+    slug: "cigkofte-durum",
+    title: {
+      tr: "Efsane Çiğköfte Dürüm",
+      en: "Legendary Cigkofte Wrap",
+    },
+    bgR2Key: "exp-assets/themes/cigkofte-durum/bg.webp",
+  },
 ];
 
 export function LobbyPage({ roomCode }: { roomCode: string }) {

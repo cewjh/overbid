@@ -1,16 +1,24 @@
+import { computeLayeredStackLayout, type LayerBand } from "./layeredLayout.js";
+import {
+  applyTopHeadroomGuard,
+  clamp,
+  computeItemBoxNorm,
+  computeRelativeItemScale,
+  computeViewportSafetyFactor,
+  fnv1a32,
+  lerp,
+  mapQuadUV,
+  mulberry32,
+  type QuadPoint,
+  type TableQuad,
+} from "./polygonGeometry.js";
+
+export * from "./layeredLayout.js";
+export * from "./polygonGeometry.js";
+
 export type HeightClass = "tall" | "medium" | "low";
 
-export interface QuadPoint {
-  x: number;
-  y: number;
-}
-
-export interface TableQuad {
-  topLeft: QuadPoint;
-  topRight: QuadPoint;
-  bottomRight: QuadPoint;
-  bottomLeft: QuadPoint;
-}
+export type SurfaceLayoutMode = "scatter" | "layered_stack";
 
 export interface PerspectiveSurface {
   tableQuad: TableQuad;
@@ -18,6 +26,8 @@ export interface PerspectiveSurface {
   nearScale: number;
   baseItemWidthRatio: number;
   referenceSizeCm?: number;
+  layoutMode?: SurfaceLayoutMode;
+  boundaryPolygon?: readonly QuadPoint[];
 }
 
 export interface SpatialItemInput {
@@ -30,6 +40,11 @@ export interface SpatialItemInput {
   footprintW: number;
   aspectRatio?: number;
   synergyTags: string[];
+  layerBand?: LayerBand;
+  scatterCount?: number;
+  maxRotationDeg?: number;
+  allowFlipX?: boolean;
+  baselineY?: number;
 }
 
 export interface PlacedSceneItem {
@@ -43,59 +58,10 @@ export interface PlacedSceneItem {
   depthV: number;
   u: number;
   v: number;
-}
-
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t;
-}
-
-function clamp(val: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, val));
-}
-
-function fnv1a32(str: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < str.length; i += 1) {
-    hash ^= str.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return hash >>> 0;
-}
-
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-export function mapQuadUV(
-  surface: PerspectiveSurface,
-  u: number,
-  v: number,
-): QuadPoint {
-  const { topLeft, topRight, bottomRight, bottomLeft } = surface.tableQuad;
-  const topX = lerp(topLeft.x, topRight.x, u);
-  const topY = lerp(topLeft.y, topRight.y, u);
-  const botX = lerp(bottomLeft.x, bottomRight.x, u);
-  const botY = lerp(bottomLeft.y, bottomRight.y, u);
-  return {
-    x: lerp(topX, botX, v),
-    y: lerp(topY, botY, v),
-  };
-}
-
-export function getCompositionEnvelopeU(
-  count: number,
-): readonly [number, number] {
-  if (count <= 1) return [0.5, 0.5];
-  if (count === 2) return [0.34, 0.66];
-  if (count === 3) return [0.24, 0.76];
-  if (count === 4) return [0.18, 0.82];
-  return [0.1, 0.9];
+  rotationDeg?: number;
+  flipX?: boolean;
+  pieceIndex?: number;
+  layerBand?: LayerBand;
 }
 
 function countSharedSynergies(
@@ -111,34 +77,14 @@ function countSharedSynergies(
   return count;
 }
 
-export function computeRelativeItemScale(
-  item: Pick<SpatialItemInput, "physicalScale" | "realSizeCm">,
-  referenceSizeCm = 22,
-): number {
-  if (item.realSizeCm !== undefined && item.realSizeCm > 0) {
-    const ratio = item.realSizeCm / Math.max(1, referenceSizeCm);
-    return clamp(ratio ** 0.85, 0.4, 1.75);
-  }
-  return item.physicalScale;
-}
-
-export function computeItemBoxNorm(
-  scale: number,
-  aspectRatio: number,
-  baseItemWidthRatio: number,
-): { widthNorm: number; heightNorm: number } {
-  const aspect = Math.max(0.28, aspectRatio);
-  const maxDimW = baseItemWidthRatio * scale;
-  if (aspect >= 1) {
-    return {
-      widthNorm: maxDimW,
-      heightNorm: (maxDimW / aspect) * (16 / 9),
-    };
-  }
-  return {
-    widthNorm: maxDimW * aspect,
-    heightNorm: maxDimW * (16 / 9),
-  };
+export function getCompositionEnvelopeU(
+  count: number,
+): readonly [number, number] {
+  if (count <= 1) return [0.5, 0.5];
+  if (count === 2) return [0.34, 0.66];
+  if (count === 3) return [0.24, 0.76];
+  if (count === 4) return [0.18, 0.82];
+  return [0.1, 0.9];
 }
 
 export function computeRenderedRadii(
@@ -280,63 +226,6 @@ function sweepRectUnionArea(rects: readonly CoreBox[]): number {
     total += dx * covered;
   }
   return total;
-}
-
-function computeViewportSafetyFactor(
-  x: number,
-  y: number,
-  scale: number,
-  aspectRatio: number,
-  baseItemWidthRatio: number,
-): number {
-  const box = computeItemBoxNorm(scale, aspectRatio, baseItemWidthRatio);
-  let factor = 1;
-  const topH = box.heightNorm * 0.94;
-  if (topH > 0 && y - topH < 0.04) {
-    factor = Math.min(factor, Math.max(0.48, (y - 0.04) / topH));
-  }
-  const botH = box.heightNorm * 0.07;
-  if (botH > 0 && y + botH > 0.98) {
-    factor = Math.min(factor, Math.max(0.55, (0.98 - y) / botH));
-  }
-  const halfW = box.widthNorm * 0.5;
-  if (halfW > 0 && x - halfW < 0.015) {
-    factor = Math.min(factor, Math.max(0.55, (x - 0.015) / halfW));
-  }
-  if (halfW > 0 && x + halfW > 0.985) {
-    factor = Math.min(factor, Math.max(0.55, (0.985 - x) / halfW));
-  }
-  return factor;
-}
-
-function applyTopHeadroomGuard(
-  placed: PlacedSceneItem[],
-  items: readonly SpatialItemInput[],
-  surface: PerspectiveSurface,
-): void {
-  const aspectById = new Map<string, number>();
-  for (const it of items) {
-    aspectById.set(it.id, Math.max(0.28, it.aspectRatio ?? 1.0));
-  }
-  let minFactor = 1;
-  for (const entry of placed) {
-    const aspect = aspectById.get(entry.id) ?? 1.0;
-    const factor = computeViewportSafetyFactor(
-      entry.x,
-      entry.y,
-      entry.scale,
-      aspect,
-      surface.baseItemWidthRatio,
-    );
-    if (factor < minFactor) {
-      minFactor = factor;
-    }
-  }
-  if (minFactor < 1) {
-    for (const entry of placed) {
-      entry.scale *= minFactor;
-    }
-  }
 }
 
 interface Particle {
@@ -660,12 +549,8 @@ function runPbdPass(
       pi.item.aspectRatio ?? 1.0,
       surface.baseItemWidthRatio,
     );
-    if (factorI < headroomFactor) {
-      headroomFactor = factorI;
-    }
-    if (factorI < viewportClipFactor) {
-      viewportClipFactor = factorI;
-    }
+    if (factorI < headroomFactor) headroomFactor = factorI;
+    if (factorI < viewportClipFactor) viewportClipFactor = factorI;
     coreEntries.push(
       computeCoreBoxAt(ptI.x, ptI.y, scaleI, pi.item, surface).core,
     );
@@ -682,9 +567,7 @@ function runPbdPass(
         (ptJ.x - ptI.x) / minRx,
         (ptJ.y - ptI.y) / minRy,
       );
-      if (normDist < minNormDist) {
-        minNormDist = normDist;
-      }
+      if (normDist < minNormDist) minNormDist = normDist;
     }
   }
 
@@ -706,9 +589,7 @@ function runPbdPass(
         const interArea = interW * interH;
         const minArea = Math.max(1e-8, Math.min(cA.area, cB.area));
         const pairOverlap = interArea / minArea;
-        if (pairOverlap > maxPairOverlap) {
-          maxPairOverlap = pairOverlap;
-        }
+        if (pairOverlap > maxPairOverlap) maxPairOverlap = pairOverlap;
         if (cB.y > cA.y) {
           occluders.push({
             x1: ix1,
@@ -724,9 +605,7 @@ function runPbdPass(
       }
     }
     const vis = Math.max(0, 1 - sweepRectUnionArea(occluders) / cA.area);
-    if (vis < minVisibleRatio) {
-      minVisibleRatio = vis;
-    }
+    if (vis < minVisibleRatio) minVisibleRatio = vis;
   }
 
   return {
@@ -746,6 +625,9 @@ export function computeDynamicSceneLayout(
 ): PlacedSceneItem[] {
   const first = items[0];
   if (!first) return [];
+  if (surface.layoutMode === "layered_stack") {
+    return computeLayeredStackLayout(items, surface, seed);
+  }
 
   const quadSpanX = Math.max(
     0.25,
@@ -883,8 +765,23 @@ export function computeMultiZoneSceneLayout(
     }
   }
 
+  const hasLayeredZone = Array.from(buckets.keys()).some(
+    (zId) => (zones[zId] ?? fallbackSurface).layoutMode === "layered_stack",
+  );
+
+  // Deterministic zone ordering: layered_stack zones first (by zoneId), then scatter zones (by zoneId)
+  const orderedZoneIds = Array.from(buckets.keys()).sort((a, b) => {
+    const modeA =
+      (zones[a] ?? fallbackSurface).layoutMode === "layered_stack" ? 0 : 1;
+    const modeB =
+      (zones[b] ?? fallbackSurface).layoutMode === "layered_stack" ? 0 : 1;
+    return modeA - modeB || a.localeCompare(b);
+  });
+
   const merged: PlacedSceneItem[] = [];
-  for (const [zoneId, zoneItems] of buckets.entries()) {
+  for (const zoneId of orderedZoneIds) {
+    const zoneItems = buckets.get(zoneId);
+    if (!zoneItems) continue;
     const surface = zones[zoneId] ?? fallbackSurface;
     const placed = computeDynamicSceneLayout(
       zoneItems,
@@ -896,7 +793,9 @@ export function computeMultiZoneSceneLayout(
     }
   }
 
-  merged.sort((a, b) => a.y - b.y || a.id.localeCompare(b.id));
+  if (!hasLayeredZone) {
+    merged.sort((a, b) => a.y - b.y || a.id.localeCompare(b.id));
+  }
   return merged.map((entry, idx) => ({
     ...entry,
     zIndex: 10 + idx,

@@ -3,8 +3,10 @@ import {
   computeAutoFitZoom,
   computeDynamicSceneLayout,
   computeItemBoxNorm,
+  computeLayeredStackLayout,
   computeMultiZoneSceneLayout,
   computeRelativeItemScale,
+  LAYER_BAND_PRIORITY,
   mapQuadUV,
   type PerspectiveSurface,
   type SpatialItemInput,
@@ -610,5 +612,291 @@ describe("computeDynamicSceneLayout & computeMultiZoneSceneLayout", () => {
     const bl = mapQuadUV(SAMPLE_SURFACE, 0, 1);
     expect(bl.x).toBeCloseTo(SAMPLE_SURFACE.tableQuad.bottomLeft.x, 6);
     expect(bl.y).toBeCloseTo(SAMPLE_SURFACE.tableQuad.bottomLeft.y, 6);
+  });
+});
+
+describe("computeLayeredStackLayout", () => {
+  const WRAP_SURFACE: PerspectiveSurface = {
+    layoutMode: "layered_stack",
+    tableQuad: {
+      topLeft: { x: 0.1, y: 0.34 },
+      topRight: { x: 0.64, y: 0.32 },
+      bottomRight: { x: 0.66, y: 0.72 },
+      bottomLeft: { x: 0.08, y: 0.74 },
+    },
+    farScale: 0.94,
+    nearScale: 1.04,
+    baseItemWidthRatio: 0.135,
+    referenceSizeCm: 11,
+  };
+
+  const COUNTER_SURFACE: PerspectiveSurface = {
+    layoutMode: "scatter",
+    tableQuad: {
+      topLeft: { x: 0.72, y: 0.28 },
+      topRight: { x: 0.94, y: 0.28 },
+      bottomRight: { x: 0.94, y: 0.84 },
+      bottomLeft: { x: 0.72, y: 0.84 },
+    },
+    farScale: 0.9,
+    nearScale: 1.02,
+    baseItemWidthRatio: 0.145,
+    referenceSizeCm: 14,
+  };
+
+  const MARUL: SpatialItemInput = {
+    id: "marul",
+    slug: "gobek-marul-leaves",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 1.15,
+    realSizeCm: 14,
+    footprintW: 0.78,
+    aspectRatio: 1.4,
+    synergyTags: ["greens", "fresh"],
+    layerBand: "base_bed",
+    scatterCount: 3,
+    maxRotationDeg: 18,
+    allowFlipX: true,
+  };
+
+  const CIGKOFTE: SpatialItemInput = {
+    id: "cigkofte",
+    slug: "hand-kneaded-cigkofte",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 1.0,
+    realSizeCm: 11,
+    footprintW: 0.75,
+    aspectRatio: 1.35,
+    synergyTags: ["core", "classic"],
+    layerBand: "core",
+    scatterCount: 3,
+    maxRotationDeg: 10,
+    allowFlipX: true,
+  };
+
+  const TOMATO: SpatialItemInput = {
+    id: "tomato",
+    slug: "sliced-vine-tomatoes",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 0.72,
+    realSizeCm: 7,
+    footprintW: 0.74,
+    aspectRatio: 1.25,
+    synergyTags: ["fresh", "topping"],
+    layerBand: "topping",
+    scatterCount: 3,
+    maxRotationDeg: 32,
+    allowFlipX: true,
+  };
+
+  const RADISH: SpatialItemInput = {
+    id: "radish",
+    slug: "crimson-radish-slices",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 0.6,
+    realSizeCm: 5.5,
+    footprintW: 0.7,
+    aspectRatio: 1.2,
+    synergyTags: ["crunch", "topping"],
+    layerBand: "topping",
+    scatterCount: 3,
+    maxRotationDeg: 35,
+    allowFlipX: true,
+  };
+
+  const PICKLE: SpatialItemInput = {
+    id: "pickle",
+    slug: "crunchy-gherkin-pickles",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 0.64,
+    realSizeCm: 6,
+    footprintW: 0.72,
+    aspectRatio: 1.25,
+    synergyTags: ["crunch", "topping"],
+    layerBand: "topping",
+    scatterCount: 3,
+    maxRotationDeg: 35,
+    allowFlipX: true,
+  };
+
+  const CHIPS: SpatialItemInput = {
+    id: "chips",
+    slug: "spicy-tortilla-chips",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 0.74,
+    realSizeCm: 7.5,
+    footprintW: 0.76,
+    aspectRatio: 1.2,
+    synergyTags: ["crunch", "spicy"],
+    layerBand: "topping",
+    scatterCount: 4,
+    maxRotationDeg: 42,
+    allowFlipX: true,
+  };
+
+  const CABBAGE: SpatialItemInput = {
+    id: "cabbage",
+    slug: "pomegranate-red-cabbage",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 0.72,
+    realSizeCm: 7,
+    footprintW: 0.74,
+    aspectRatio: 1.25,
+    synergyTags: ["tangy", "topping"],
+    layerBand: "topping",
+    scatterCount: 3,
+    maxRotationDeg: 25,
+    allowFlipX: true,
+  };
+
+  const ONION: SpatialItemInput = {
+    id: "onion",
+    slug: "whole-unpeeled-raw-onion",
+    zone: "wrap_interior",
+    heightClass: "medium",
+    physicalScale: 0.92,
+    realSizeCm: 10,
+    footprintW: 0.75,
+    aspectRatio: 0.95,
+    synergyTags: ["trap"],
+    layerBand: "topping",
+    scatterCount: 1,
+    maxRotationDeg: 12,
+    allowFlipX: false,
+  };
+
+  const NAR_EKSI: SpatialItemInput = {
+    id: "nar",
+    slug: "pomegranate-molasses-drizzle",
+    zone: "wrap_interior",
+    heightClass: "tall",
+    physicalScale: 1.0,
+    realSizeCm: 14,
+    footprintW: 0.45,
+    aspectRatio: 0.45,
+    synergyTags: ["glaze"],
+    layerBand: "sauce",
+    scatterCount: 1,
+    maxRotationDeg: 0,
+    allowFlipX: false,
+  };
+
+  const AYRAN: SpatialItemInput = {
+    id: "ayran",
+    slug: "copper-cup-frothy-ayran",
+    zone: "counter_side",
+    heightClass: "medium",
+    physicalScale: 1.0,
+    realSizeCm: 14,
+    footprintW: 0.74,
+    aspectRatio: 0.88,
+    synergyTags: ["drink", "classic"],
+  };
+
+  it("is strictly deterministic for identical matchSeed strings", () => {
+    const inputs = [MARUL, CIGKOFTE, TOMATO, RADISH, NAR_EKSI];
+    const a = computeLayeredStackLayout(inputs, WRAP_SURFACE, "durum-seed-42");
+    const b = computeLayeredStackLayout(inputs, WRAP_SURFACE, "durum-seed-42");
+    expect(a).toEqual(b);
+    expect(a.length).toBe(3 + 3 + 3 + 3 + 1);
+  });
+
+  it("weaves tomato and radish slices with alternating zIndex order", () => {
+    const placed = computeLayeredStackLayout(
+      [TOMATO, RADISH],
+      WRAP_SURFACE,
+      "weave-test",
+    );
+    expect(placed).toHaveLength(6);
+    const ordered = placed.slice().sort((a, b) => a.zIndex - b.zIndex);
+    expect(ordered.map((p) => p.pieceIndex)).toEqual([0, 0, 1, 1, 2, 2]);
+    for (const pairIdx of [0, 2, 4]) {
+      const pairSlugs = ordered
+        .slice(pairIdx, pairIdx + 2)
+        .map((p) => p.slug)
+        .sort();
+      expect(pairSlugs).toEqual([
+        "crimson-radish-slices",
+        "sliced-vine-tomatoes",
+      ]);
+    }
+    for (const p of ordered) {
+      expect(p.id).toMatch(/#p[0-2]$/);
+      expect(Math.abs(p.rotationDeg ?? 0)).toBeLessThanOrEqual(35);
+      expect(typeof p.flipX).toBe("boolean");
+    }
+  });
+
+  it("keeps all wrap_interior pieces inside WRAP_SURFACE and counter_side on COUNTER_SURFACE with strict band ordering", () => {
+    const placed = computeMultiZoneSceneLayout(
+      [MARUL, CIGKOFTE, TOMATO, RADISH, NAR_EKSI, AYRAN],
+      { wrap_interior: WRAP_SURFACE, counter_side: COUNTER_SURFACE },
+      "wrap_interior",
+      "hybrid-wrap",
+    );
+    expect(placed).toHaveLength(14);
+    const wrapPlaced = placed.filter((p) => p.zone === "wrap_interior");
+    const counterPlaced = placed.filter((p) => p.zone === "counter_side");
+    expect(wrapPlaced).toHaveLength(13);
+    expect(counterPlaced).toHaveLength(1);
+
+    for (const wp of wrapPlaced) {
+      expect(isInsideQuad(wp.x, wp.y, WRAP_SURFACE)).toBe(true);
+    }
+    for (const cp of counterPlaced) {
+      expect(isInsideQuad(cp.x, cp.y, COUNTER_SURFACE)).toBe(true);
+    }
+
+    for (let i = 1; i < wrapPlaced.length; i += 1) {
+      const prev = wrapPlaced[i - 1];
+      const curr = wrapPlaced[i];
+      if (!prev || !curr) continue;
+      const pPrev = LAYER_BAND_PRIORITY[prev.layerBand ?? "topping"];
+      const pCurr = LAYER_BAND_PRIORITY[curr.layerBand ?? "topping"];
+      expect(pPrev).toBeLessThanOrEqual(pCurr);
+      expect(prev.zIndex).toBeLessThan(curr.zIndex);
+    }
+  });
+
+  it("places 100% of pieces inside tableQuad in a dense 6-item topping auction", () => {
+    const denseSix = [TOMATO, RADISH, PICKLE, CHIPS, CABBAGE, ONION];
+    const placed = computeLayeredStackLayout(
+      denseSix,
+      WRAP_SURFACE,
+      "dense-6-toppings",
+    );
+    expect(placed).toHaveLength(3 + 3 + 3 + 4 + 3 + 1);
+    for (const p of placed) {
+      expect(isInsideQuad(p.x, p.y, WRAP_SURFACE)).toBe(true);
+    }
+  });
+
+  it("produces identical hybrid zone zIndex ordering regardless of item acquisition order", () => {
+    const zones = {
+      wrap_interior: WRAP_SURFACE,
+      counter_side: COUNTER_SURFACE,
+    };
+    const firstOrder = computeMultiZoneSceneLayout(
+      [AYRAN, CIGKOFTE, TOMATO, NAR_EKSI],
+      zones,
+      "wrap_interior",
+      "hybrid-order-check",
+    );
+    const reversedOrder = computeMultiZoneSceneLayout(
+      [CIGKOFTE, TOMATO, NAR_EKSI, AYRAN],
+      zones,
+      "wrap_interior",
+      "hybrid-order-check",
+    );
+    expect(firstOrder.map((p) => [p.id, p.zone, p.zIndex])).toEqual(
+      reversedOrder.map((p) => [p.id, p.zone, p.zIndex]),
+    );
   });
 });

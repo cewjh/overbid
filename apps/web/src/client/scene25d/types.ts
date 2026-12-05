@@ -1,8 +1,20 @@
 import type {
   HeightClass,
+  LayerBand,
   LocalizedText,
   PerspectiveSurface,
 } from "@overbid/game-core";
+
+export interface DrizzleStyleConfig {
+  bodyColors: [string, string, string];
+  secondaryBodyColors?: [string, string, string];
+  shadowRgba: string;
+  highlightRgba: string;
+  secondaryHighlightRgba?: string;
+  strokeWidthRatio?: number;
+  passes?: number;
+  bodyAlpha?: number;
+}
 
 export interface LiveSceneItemMeta {
   slug: string;
@@ -13,11 +25,17 @@ export interface LiveSceneItemMeta {
   realSizeCm?: number;
   synergyTags: string[];
   r2Key: string;
+  sceneR2Key?: string;
   naturalWidth: number;
   naturalHeight: number;
   aspectRatio: number;
   baselineY: number;
   footprintWidthRatio: number;
+  layerBand?: LayerBand;
+  scatterCount?: number;
+  maxRotationDeg?: number;
+  allowFlipX?: boolean;
+  drizzleStyle?: DrizzleStyleConfig;
 }
 
 export interface LiveSceneAmbientProfile {

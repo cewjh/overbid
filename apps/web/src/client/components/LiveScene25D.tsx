@@ -141,6 +141,8 @@ export function LiveScene25D({
 
   useEffect(() => {
     if (!config) return;
+    setItemImages(new Map());
+    animStatesRef.current.clear();
     let active = true;
     const bgUrl = resolveAssetUrl(config.bgKey || bgR2Key);
     void loadCorsImage(bgUrl).then((img) => {
@@ -169,7 +171,9 @@ export function LiveScene25D({
       missing.map(async (entry) => {
         const meta = config.items[entry.slug];
         if (!meta) return null;
-        const img = await loadCorsImage(resolveAssetUrl(meta.r2Key));
+        const img = await loadCorsImage(
+          resolveAssetUrl(meta.sceneR2Key ?? meta.r2Key),
+        );
         return img ? ([entry.slug, img] as const) : null;
       }),
     ).then((loaded) => {

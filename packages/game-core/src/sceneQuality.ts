@@ -1,5 +1,10 @@
 import {
   computeItemBoxNorm,
+  computeVisualBoxCorners,
+  getSurfaceBoundaryPolygon,
+  isPointInPolygon,
+  LAYER_BAND_PRIORITY,
+  type LayerBand,
   type PerspectiveSurface,
   type PlacedSceneItem,
   type SpatialItemInput,
@@ -25,7 +30,9 @@ export type SceneQualityViolationCode =
   | "SCALE_INVERSION"
   | "OUT_OF_ZONE"
   | "VIEWPORT_CLIP"
-  | "SPARSE_SCATTER";
+  | "SPARSE_SCATTER"
+  | "LAYER_ORDER_VIOLATION"
+  | "EXACT_CENTER_STACK";
 
 export interface SceneQualityViolation {
   code: SceneQualityViolationCode;
@@ -43,6 +50,7 @@ export interface SceneQualityThresholds {
   scaleGapTrigger: number;
   minScaleDominanceRatio: number;
   maxNearestNormDist: number;
+  minSameBandCenterDistRatio: number;
 }
 
 export const DEFAULT_SCENE_QUALITY_THRESHOLDS: SceneQualityThresholds = {
@@ -51,6 +59,7 @@ export const DEFAULT_SCENE_QUALITY_THRESHOLDS: SceneQualityThresholds = {
   scaleGapTrigger: 1.12,
   minScaleDominanceRatio: 0.96,
   maxNearestNormDist: 2.35,
+  minSameBandCenterDistRatio: 0.25,
 };
 
 export interface SceneQualityReport {
@@ -169,19 +178,7 @@ function isPointInsideSurface(
   y: number,
   surface: PerspectiveSurface,
 ): boolean {
-  const { topLeft, topRight, bottomRight, bottomLeft } = surface.tableQuad;
-  const poly = [topLeft, topRight, bottomRight, bottomLeft];
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const pi = poly[i];
-    const pj = poly[j];
-    if (!pi || !pj) continue;
-    const intersect =
-      pi.y > y !== pj.y > y &&
-      x < ((pj.x - pi.x) * (y - pi.y)) / (pj.y - pi.y + 1e-12) + pi.x;
-    if (intersect) inside = !inside;
-  }
-  return inside;
+  return isPointInPolygon(x, y, getSurfaceBoundaryPolygon(surface));
 }
 
 function computeFootprintRadiiFromRect(
@@ -216,8 +213,10 @@ export function evaluateSceneQuality(
   };
   const violations: SceneQualityViolation[] = [];
   const itemById = new Map<string, SceneQualityItemInput>();
+  const itemBySlug = new Map<string, SceneQualityItemInput>();
   for (const it of items) {
     itemById.set(it.id, it);
+    itemBySlug.set(it.slug, it);
   }
 
   const fallbackSurface = zones[defaultZone] ?? Object.values(zones)[0];
@@ -232,6 +231,8 @@ export function evaluateSceneQuality(
         OUT_OF_ZONE: 0,
         VIEWPORT_CLIP: 0,
         SPARSE_SCATTER: 0,
+        LAYER_ORDER_VIOLATION: 0,
+        EXACT_CENTER_STACK: 0,
       },
     };
   }
@@ -247,7 +248,11 @@ export function evaluateSceneQuality(
 
   const evaluated: EvaluatedEntry[] = [];
   for (const p of placed) {
-    const item = itemById.get(p.id);
+    const baseId = p.id.includes("#p")
+      ? p.id.slice(0, p.id.lastIndexOf("#p"))
+      : p.id;
+    const item =
+      itemById.get(p.id) ?? itemById.get(baseId) ?? itemBySlug.get(p.slug);
     if (!item) continue;
     const zoneCandidate = p.zone ?? item.zone ?? defaultZone;
     const zone = zones[zoneCandidate] ? zoneCandidate : defaultZone;
@@ -276,6 +281,30 @@ export function evaluateSceneQuality(
     }
 
     const r = entry.rect;
+    const band = entry.placed.layerBand ?? entry.item.layerBand;
+    if (entry.surface.layoutMode === "layered_stack" && band !== "sauce") {
+      const poly = getSurfaceBoundaryPolygon(entry.surface);
+      const corners = computeVisualBoxCorners(
+        entry.placed.x,
+        entry.placed.y,
+        r.width,
+        r.height,
+        entry.item.baselineY ?? 0.93,
+        entry.placed.rotationDeg ?? 0,
+        0.08,
+      );
+      const spilled = corners.find((c) => !isPointInPolygon(c.x, c.y, poly));
+      if (spilled) {
+        violations.push({
+          code: "OUT_OF_ZONE",
+          itemSlug: entry.item.slug,
+          zone: entry.zone,
+          measured: Number(spilled.x.toFixed(4)),
+          threshold: Number(spilled.y.toFixed(4)),
+          message: `${entry.item.slug} visual corner (${spilled.x.toFixed(3)}, ${spilled.y.toFixed(3)}) spills outside ${entry.zone} boundaryPolygon`,
+        });
+      }
+    }
     if (r.x1 < 0.01 || r.x2 > 0.99 || r.y1 < 0.025 || r.y2 > 0.985) {
       const worstMargin = Math.min(
         r.x1 - 0.01,
@@ -294,15 +323,19 @@ export function evaluateSceneQuality(
     }
   }
 
-  // Occlusion (all front-z items combined per target item)
-  for (let i = 0; i < evaluated.length; i += 1) {
-    const a = evaluated[i];
+  const scatterEntries = evaluated.filter(
+    (entry) => entry.surface.layoutMode !== "layered_stack",
+  );
+
+  // Occlusion (all front-z items combined per target item in scatter zones)
+  for (let i = 0; i < scatterEntries.length; i += 1) {
+    const a = scatterEntries[i];
     if (!a || a.core.area <= 1e-8) continue;
 
     const occluders: SceneRect[] = [];
-    for (let j = 0; j < evaluated.length; j += 1) {
+    for (let j = 0; j < scatterEntries.length; j += 1) {
       if (i === j) continue;
-      const b = evaluated[j];
+      const b = scatterEntries[j];
       if (!b) continue;
       const bIsInFront =
         b.placed.zIndex > a.placed.zIndex ||
@@ -326,12 +359,12 @@ export function evaluateSceneQuality(
     }
   }
 
-  // Pairwise overlap & same-zone real-world scale consistency
-  for (let i = 0; i < evaluated.length; i += 1) {
-    const a = evaluated[i];
+  // Pairwise overlap & same-zone real-world scale consistency (scatter zones)
+  for (let i = 0; i < scatterEntries.length; i += 1) {
+    const a = scatterEntries[i];
     if (!a) continue;
-    for (let j = i + 1; j < evaluated.length; j += 1) {
-      const b = evaluated[j];
+    for (let j = i + 1; j < scatterEntries.length; j += 1) {
+      const b = scatterEntries[j];
       if (!b) continue;
 
       const minArea = Math.min(a.core.area, b.core.area);
@@ -384,7 +417,7 @@ export function evaluateSceneQuality(
     }
   }
 
-  // Per-zone cohesion check (no scatter into distant corners)
+  // Per-zone cohesion check (scatter zones) & band/center checks (layered_stack zones)
   const byZone = new Map<string, EvaluatedEntry[]>();
   for (const e of evaluated) {
     const arr = byZone.get(e.zone);
@@ -396,6 +429,75 @@ export function evaluateSceneQuality(
   }
   for (const [zone, zoneEntries] of byZone.entries()) {
     if (zoneEntries.length < 2) continue;
+    const isLayered = zoneEntries[0]?.surface.layoutMode === "layered_stack";
+    if (isLayered) {
+      for (let i = 0; i < zoneEntries.length; i += 1) {
+        const a = zoneEntries[i];
+        if (!a) continue;
+        const bandA: LayerBand =
+          a.placed.layerBand ?? a.item.layerBand ?? "topping";
+        const prioA = LAYER_BAND_PRIORITY[bandA];
+
+        for (let j = i + 1; j < zoneEntries.length; j += 1) {
+          const b = zoneEntries[j];
+          if (!b) continue;
+          const bandB: LayerBand =
+            b.placed.layerBand ?? b.item.layerBand ?? "topping";
+          const prioB = LAYER_BAND_PRIORITY[bandB];
+
+          if (prioA < prioB && a.placed.zIndex >= b.placed.zIndex) {
+            violations.push({
+              code: "LAYER_ORDER_VIOLATION",
+              itemSlug: a.item.slug,
+              otherSlug: b.item.slug,
+              zone,
+              measured: a.placed.zIndex,
+              threshold: b.placed.zIndex,
+              message: `${a.item.slug} (${bandA}, z=${a.placed.zIndex}) must render below ${b.item.slug} (${bandB}, z=${b.placed.zIndex}) in ${zone}`,
+            });
+          } else if (prioB < prioA && b.placed.zIndex >= a.placed.zIndex) {
+            violations.push({
+              code: "LAYER_ORDER_VIOLATION",
+              itemSlug: b.item.slug,
+              otherSlug: a.item.slug,
+              zone,
+              measured: b.placed.zIndex,
+              threshold: a.placed.zIndex,
+              message: `${b.item.slug} (${bandB}, z=${b.placed.zIndex}) must render below ${a.item.slug} (${bandA}, z=${a.placed.zIndex}) in ${zone}`,
+            });
+          }
+
+          if (bandA === bandB && bandA !== "sauce") {
+            const cxA = (a.rect.x1 + a.rect.x2) * 0.5;
+            const cyA = (a.rect.y1 + a.rect.y2) * 0.5;
+            const cxB = (b.rect.x1 + b.rect.x2) * 0.5;
+            const cyB = (b.rect.y1 + b.rect.y2) * 0.5;
+            const dist16x9 = Math.hypot((cxB - cxA) * 16, (cyB - cyA) * 9);
+            const refDim = Math.max(
+              1e-4,
+              Math.min(
+                visualMaxDimension16x9(a.rect),
+                visualMaxDimension16x9(b.rect),
+              ),
+            );
+            const ratio = dist16x9 / refDim;
+            if (ratio < cfg.minSameBandCenterDistRatio) {
+              violations.push({
+                code: "EXACT_CENTER_STACK",
+                itemSlug: a.item.slug,
+                otherSlug: b.item.slug,
+                zone,
+                measured: Number(ratio.toFixed(3)),
+                threshold: cfg.minSameBandCenterDistRatio,
+                message: `${a.item.slug} and ${b.item.slug} centerDistRatio=${ratio.toFixed(3)} < ${cfg.minSameBandCenterDistRatio} in band ${bandA}`,
+              });
+            }
+          }
+        }
+      }
+      continue;
+    }
+
     for (let i = 0; i < zoneEntries.length; i += 1) {
       const a = zoneEntries[i];
       if (!a) continue;
@@ -434,6 +536,8 @@ export function evaluateSceneQuality(
     OUT_OF_ZONE: 0,
     VIEWPORT_CLIP: 0,
     SPARSE_SCATTER: 0,
+    LAYER_ORDER_VIOLATION: 0,
+    EXACT_CENTER_STACK: 0,
   };
   for (const v of violations) {
     summary[v.code] += 1;

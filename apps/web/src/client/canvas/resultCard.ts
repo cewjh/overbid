@@ -6,7 +6,7 @@ import type {
   RenderedSceneRecord,
 } from "@overbid/game-core";
 import { resolveAssetUrl } from "../lib/assetUrl.js";
-import { getLiveScene25DConfig } from "../scene25d/registry.js";
+import { listLiveScene25DConfigs } from "../scene25d/registry.js";
 import {
   computeConfigPlacements,
   drawLiveScene25DFrame,
@@ -220,13 +220,17 @@ export async function renderResultCardPng(
     )
     .slice(0, 2);
 
-  // Preload bg + item + AI scene assets (local same-origin or R2 with crossOrigin="anonymous")
+  // Preload bg + item + live scene + AI scene assets (local same-origin or R2 with crossOrigin="anonymous")
+  const liveConfig = listLiveScene25DConfigs().find((cfg) =>
+    bgR2Key.includes(cfg.themeSlug),
+  );
   const bgImg = await loadImageWithCors(resolveAssetUrl(bgR2Key));
   const itemImageMap = new Map<string, HTMLImageElement>();
   const itemSlugImageMap = new Map<string, HTMLImageElement>();
   const aiSceneImageMap = new Map<string, HTMLImageElement>();
   const uniqueKeys = new Set<string>();
   const slugByKey = new Map<string, string>();
+  const sceneKeyBySlug = new Map<string, string>();
   for (const entry of rankedPlayers) {
     const aiRec = renderedScenes[entry.player.id];
     if (aiRec?.status === "ready" && aiRec.r2Key) {
@@ -235,6 +239,11 @@ export async function renderResultCardPng(
     for (const owned of entry.player.ownedItems) {
       uniqueKeys.add(owned.item.r2Key);
       slugByKey.set(owned.item.r2Key, owned.item.slug);
+      const sceneKey = liveConfig?.items[owned.item.slug]?.sceneR2Key;
+      if (sceneKey) {
+        uniqueKeys.add(sceneKey);
+        sceneKeyBySlug.set(owned.item.slug, sceneKey);
+      }
     }
   }
   await Promise.all(
@@ -246,13 +255,17 @@ export async function renderResultCardPng(
       } else {
         itemImageMap.set(key, img);
         const slug = slugByKey.get(key);
-        if (slug) itemSlugImageMap.set(slug, img);
+        if (slug && !sceneKeyBySlug.has(slug)) {
+          itemSlugImageMap.set(slug, img);
+        }
+        for (const [scSlug, scKey] of sceneKeyBySlug.entries()) {
+          if (scKey === key) {
+            itemSlugImageMap.set(scSlug, img);
+          }
+        }
       }
     }),
   );
-  const liveConfig = bgR2Key.includes("breakfast-table")
-    ? getLiveScene25DConfig("breakfast-table")
-    : undefined;
 
   // Draw side-by-side player cards
   const cardWidth = 534;

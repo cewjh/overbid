@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  computeHorizontalChord,
+  computeLayeredStackLayout,
   computeMultiZoneSceneLayout,
+  computePolygonArea16x9,
+  computePolygonCentroid,
+  computeVerticalChord,
+  computeVisualBoxCorners,
+  isPointInPolygon,
   type PerspectiveSurface,
   type PlacedSceneItem,
+  type QuadPoint,
 } from "../src/sceneLayout.js";
 import {
   computeUnionArea,
@@ -427,6 +435,628 @@ describe("Lakeside live screenshot regressions — quality gate", () => {
       );
       expect(report.violations).toEqual([]);
       expect(report.pass).toBe(true);
+    }
+  });
+});
+
+describe("Layered-Stack Quality Gate (band order & EXACT_CENTER_STACK)", () => {
+  const WRAP_SURFACE: PerspectiveSurface = {
+    layoutMode: "layered_stack",
+    tableQuad: {
+      topLeft: { x: 0.1, y: 0.34 },
+      topRight: { x: 0.64, y: 0.32 },
+      bottomRight: { x: 0.66, y: 0.72 },
+      bottomLeft: { x: 0.08, y: 0.74 },
+    },
+    farScale: 0.94,
+    nearScale: 1.04,
+    baseItemWidthRatio: 0.135,
+    referenceSizeCm: 11,
+  };
+
+  const WRAP_ZONES = { wrap_interior: WRAP_SURFACE };
+
+  const MARUL: SceneQualityItemInput = {
+    id: "marul",
+    slug: "gobek-marul-leaves",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 1.15,
+    realSizeCm: 14,
+    footprintW: 0.78,
+    aspectRatio: 1.4,
+    baselineY: 0.92,
+    synergyTags: ["greens"],
+    layerBand: "base_bed",
+    scatterCount: 3,
+  };
+
+  const CIGKOFTE: SceneQualityItemInput = {
+    id: "cigkofte",
+    slug: "hand-kneaded-cigkofte",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 1.0,
+    realSizeCm: 11,
+    footprintW: 0.75,
+    aspectRatio: 1.35,
+    baselineY: 0.92,
+    synergyTags: ["core"],
+    layerBand: "core",
+    scatterCount: 3,
+  };
+
+  const TOMATO: SceneQualityItemInput = {
+    id: "tomato",
+    slug: "sliced-vine-tomatoes",
+    zone: "wrap_interior",
+    heightClass: "low",
+    physicalScale: 0.72,
+    realSizeCm: 7,
+    footprintW: 0.74,
+    aspectRatio: 1.25,
+    baselineY: 0.92,
+    synergyTags: ["topping"],
+    layerBand: "topping",
+    scatterCount: 3,
+  };
+
+  const NAR: SceneQualityItemInput = {
+    id: "nar",
+    slug: "pomegranate-molasses-drizzle",
+    zone: "wrap_interior",
+    heightClass: "tall",
+    physicalScale: 1.0,
+    realSizeCm: 14,
+    footprintW: 0.45,
+    aspectRatio: 0.45,
+    baselineY: 0.94,
+    synergyTags: ["glaze"],
+    layerBand: "sauce",
+    scatterCount: 1,
+  };
+
+  const CHILI: SceneQualityItemInput = {
+    id: "chili",
+    slug: "urfa-hot-chili-sauce",
+    zone: "wrap_interior",
+    heightClass: "tall",
+    physicalScale: 1.0,
+    realSizeCm: 14,
+    footprintW: 0.45,
+    aspectRatio: 0.45,
+    baselineY: 0.94,
+    synergyTags: ["glaze"],
+    layerBand: "sauce",
+    scatterCount: 1,
+  };
+
+  it("passes stacked base_bed + core + topping + multiple sauces with zero violations", () => {
+    const items = [MARUL, CIGKOFTE, TOMATO, NAR, CHILI];
+    const placed = computeLayeredStackLayout(items, WRAP_SURFACE, "qa-stack");
+    const report = evaluateSceneQuality(
+      placed,
+      items,
+      WRAP_ZONES,
+      "wrap_interior",
+    );
+    expect(report.violations).toEqual([]);
+    expect(report.pass).toBe(true);
+  });
+
+  it("flags LAYER_ORDER_VIOLATION when base_bed renders at higher zIndex than topping", () => {
+    const placed: PlacedSceneItem[] = [
+      {
+        id: MARUL.id,
+        slug: MARUL.slug,
+        zone: "wrap_interior",
+        x: 0.35,
+        y: 0.55,
+        scale: 1.1,
+        zIndex: 20,
+        depthV: 0.5,
+        u: 0.5,
+        v: 0.5,
+        layerBand: "base_bed",
+      },
+      {
+        id: TOMATO.id,
+        slug: TOMATO.slug,
+        zone: "wrap_interior",
+        x: 0.4,
+        y: 0.55,
+        scale: 0.7,
+        zIndex: 10,
+        depthV: 0.5,
+        u: 0.58,
+        v: 0.5,
+        layerBand: "topping",
+      },
+    ];
+    const report = evaluateSceneQuality(
+      placed,
+      [MARUL, TOMATO],
+      WRAP_ZONES,
+      "wrap_interior",
+    );
+    expect(report.pass).toBe(false);
+    expect(report.summary.LAYER_ORDER_VIOLATION).toBeGreaterThanOrEqual(1);
+  });
+
+  it("flags EXACT_CENTER_STACK for same-band center burial while allowing cross-band center stacking", () => {
+    const sameBandPlaced: PlacedSceneItem[] = [
+      {
+        id: `${TOMATO.id}#p0`,
+        slug: TOMATO.slug,
+        zone: "wrap_interior",
+        x: 0.36,
+        y: 0.54,
+        scale: 0.72,
+        zIndex: 10,
+        depthV: 0.5,
+        u: 0.5,
+        v: 0.5,
+        layerBand: "topping",
+      },
+      {
+        id: `${TOMATO.id}#p1`,
+        slug: TOMATO.slug,
+        zone: "wrap_interior",
+        x: 0.362,
+        y: 0.541,
+        scale: 0.72,
+        zIndex: 11,
+        depthV: 0.5,
+        u: 0.5,
+        v: 0.5,
+        layerBand: "topping",
+      },
+    ];
+    const badReport = evaluateSceneQuality(
+      sameBandPlaced,
+      [TOMATO],
+      WRAP_ZONES,
+      "wrap_interior",
+    );
+    expect(badReport.pass).toBe(false);
+    expect(badReport.summary.EXACT_CENTER_STACK).toBe(1);
+
+    const crossBandPlaced: PlacedSceneItem[] = [
+      {
+        id: MARUL.id,
+        slug: MARUL.slug,
+        zone: "wrap_interior",
+        x: 0.36,
+        y: 0.54,
+        scale: 1.1,
+        zIndex: 10,
+        depthV: 0.5,
+        u: 0.5,
+        v: 0.5,
+        layerBand: "base_bed",
+      },
+      {
+        id: CIGKOFTE.id,
+        slug: CIGKOFTE.slug,
+        zone: "wrap_interior",
+        x: 0.361,
+        y: 0.541,
+        scale: 1.0,
+        zIndex: 11,
+        depthV: 0.5,
+        u: 0.5,
+        v: 0.5,
+        layerBand: "core",
+      },
+    ];
+    const goodReport = evaluateSceneQuality(
+      crossBandPlaced,
+      [MARUL, CIGKOFTE],
+      WRAP_ZONES,
+      "wrap_interior",
+    );
+    expect(goodReport.violations).toEqual([]);
+    expect(goodReport.pass).toBe(true);
+  });
+
+  it("prevents EXACT_CENTER_STACK between tall onion and flat radish across 150 seeds", () => {
+    const ONION: SceneQualityItemInput = {
+      id: "onion",
+      slug: "whole-unpeeled-raw-onion",
+      zone: "wrap_interior",
+      heightClass: "medium",
+      physicalScale: 0.92,
+      realSizeCm: 10,
+      footprintW: 0.746,
+      aspectRatio: 0.8366,
+      baselineY: 0.934,
+      synergyTags: ["trap"],
+      layerBand: "topping",
+      scatterCount: 1,
+    };
+    const RADISH: SceneQualityItemInput = {
+      id: "radish",
+      slug: "crimson-radish-slices",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 0.6,
+      realSizeCm: 5.5,
+      footprintW: 0.384,
+      aspectRatio: 1.6718,
+      baselineY: 0.927,
+      synergyTags: ["crunch", "fresh", "topping"],
+      layerBand: "topping",
+      scatterCount: 3,
+    };
+    for (let i = 0; i < 150; i += 1) {
+      const items = [ONION, RADISH, TOMATO];
+      const placed = computeLayeredStackLayout(
+        items,
+        WRAP_SURFACE,
+        `cigkofte-durum-gate-${i}:wrap_interior`,
+      );
+      const report = evaluateSceneQuality(
+        placed,
+        items,
+        WRAP_ZONES,
+        "wrap_interior",
+      );
+      expect(report.violations).toEqual([]);
+      expect(report.pass).toBe(true);
+    }
+  });
+
+  it("keeps dual wide cigkofte base_bed spreads completely inside the lavash horizontal rim across 50 seeds", () => {
+    const DUAL_WRAP_SURFACE: PerspectiveSurface = {
+      layoutMode: "layered_stack",
+      tableQuad: {
+        topLeft: { x: 0.35, y: 0.46 },
+        topRight: { x: 0.65, y: 0.45 },
+        bottomRight: { x: 0.66, y: 0.72 },
+        bottomLeft: { x: 0.34, y: 0.73 },
+      },
+      farScale: 0.94,
+      nearScale: 1.04,
+      baseItemWidthRatio: 0.175,
+      referenceSizeCm: 14,
+    };
+    const CLASSIC_SPREAD: SceneQualityItemInput = {
+      id: "classic-cigkofte",
+      slug: "hand-kneaded-cigkofte",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 1.75,
+      realSizeCm: 27,
+      footprintW: 0.821,
+      aspectRatio: 3.0968,
+      baselineY: 0.92,
+      synergyTags: ["core", "classic", "savory"],
+      layerBand: "base_bed",
+      scatterCount: 1,
+      maxRotationDeg: 4,
+      allowFlipX: true,
+    };
+    const ISOT_SPREAD: SceneQualityItemInput = {
+      id: "isot-cigkofte",
+      slug: "extra-spicy-isot-cigkofte",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 1.75,
+      realSizeCm: 27,
+      footprintW: 0.844,
+      aspectRatio: 3.1373,
+      baselineY: 0.915,
+      synergyTags: ["core", "spicy", "savory"],
+      layerBand: "base_bed",
+      scatterCount: 1,
+      maxRotationDeg: 4,
+      allowFlipX: true,
+    };
+    const items = [CLASSIC_SPREAD, ISOT_SPREAD];
+    for (let i = 0; i < 50; i += 1) {
+      const placed = computeLayeredStackLayout(
+        items,
+        DUAL_WRAP_SURFACE,
+        `dual-cigkofte-${i}`,
+      );
+      const report = evaluateSceneQuality(
+        placed,
+        items,
+        { wrap_interior: DUAL_WRAP_SURFACE },
+        "wrap_interior",
+      );
+      expect(report.violations).toEqual([]);
+      expect(report.pass).toBe(true);
+    }
+  });
+
+  it("computes freeform polygon containment, chords, Shoelace area, centroid, and rotated visual corners", () => {
+    const diamond: QuadPoint[] = [
+      { x: 0.5, y: 0.3 },
+      { x: 0.7, y: 0.5 },
+      { x: 0.5, y: 0.7 },
+      { x: 0.3, y: 0.5 },
+    ];
+    expect(isPointInPolygon(0.5, 0.5, diamond)).toBe(true);
+    expect(isPointInPolygon(0.32, 0.32, diamond)).toBe(false);
+
+    const centroid = computePolygonCentroid(diamond);
+    expect(centroid.x).toBeCloseTo(0.5, 5);
+    expect(centroid.y).toBeCloseTo(0.5, 5);
+
+    const area = computePolygonArea16x9(diamond);
+    // Diagonals: 0.4 * 16 = 6.4, 0.4 * 9 = 3.6 => area = 0.5 * 6.4 * 3.6 = 11.52
+    expect(area).toBeCloseTo(11.52, 3);
+
+    const hChord = computeHorizontalChord(diamond, 0.4);
+    expect(hChord?.minX).toBeCloseTo(0.4, 4);
+    expect(hChord?.maxX).toBeCloseTo(0.6, 4);
+
+    const vChord = computeVerticalChord(diamond, 0.6);
+    expect(vChord?.minY).toBeCloseTo(0.4, 4);
+    expect(vChord?.maxY).toBeCloseTo(0.6, 4);
+
+    const corners = computeVisualBoxCorners(0.5, 0.5, 0.2, 0.2, 0.5, 45, 0);
+    expect(corners).toHaveLength(4);
+    // Corner offsets rotate outward from cardinal axes
+    expect(Math.abs(corners[0].x - 0.5)).toBeGreaterThan(0);
+  });
+
+  it("flags 4-corner OUT_OF_ZONE on rotated layered_stack items outside boundaryPolygon while preserving scatter tall props", () => {
+    const irregularOval: QuadPoint[] = [
+      { x: 0.5, y: 0.3 },
+      { x: 0.65, y: 0.38 },
+      { x: 0.66, y: 0.55 },
+      { x: 0.5, y: 0.7 },
+      { x: 0.34, y: 0.55 },
+      { x: 0.35, y: 0.38 },
+    ];
+    const polyBoxQuad = {
+      topLeft: { x: 0.34, y: 0.3 },
+      topRight: { x: 0.66, y: 0.3 },
+      bottomRight: { x: 0.66, y: 0.7 },
+      bottomLeft: { x: 0.34, y: 0.7 },
+    };
+    const layeredPolySurface: PerspectiveSurface = {
+      layoutMode: "layered_stack",
+      tableQuad: polyBoxQuad,
+      boundaryPolygon: irregularOval,
+      farScale: 1,
+      nearScale: 1,
+      baseItemWidthRatio: 0.2,
+      referenceSizeCm: 14,
+    };
+    const wideItem: SceneQualityItemInput = {
+      id: "wide-corner-test",
+      slug: "wide-corner-test",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 1.4,
+      realSizeCm: 20,
+      footprintW: 0.8,
+      aspectRatio: 2.2,
+      baselineY: 0.92,
+      synergyTags: ["core"],
+      layerBand: "base_bed",
+    };
+    // Anchor (0.5, 0.66) is inside irregularOval, but horizontal span extends corners outside pinched bottom
+    const badPlacement: PlacedSceneItem = {
+      id: "wide-corner-test",
+      slug: "wide-corner-test",
+      zone: "wrap_interior",
+      x: 0.5,
+      y: 0.66,
+      scale: 1.4,
+      zIndex: 10,
+      depthV: 0.9,
+      u: 0.5,
+      v: 0.9,
+      rotationDeg: 18,
+      layerBand: "base_bed",
+    };
+    const layeredReport = evaluateSceneQuality(
+      [badPlacement],
+      [wideItem],
+      { wrap_interior: layeredPolySurface },
+      "wrap_interior",
+    );
+    expect(layeredReport.violations.some((v) => v.code === "OUT_OF_ZONE")).toBe(
+      true,
+    );
+
+    // Same irregular polygon under scatter mode: tall prop anchored inside does NOT trigger 4-corner spill
+    const scatterPolySurface: PerspectiveSurface = {
+      ...layeredPolySurface,
+      layoutMode: "scatter",
+    };
+    const tallProp: SceneQualityItemInput = {
+      id: "tall-tent-test",
+      slug: "tall-tent-test",
+      zone: "shore",
+      heightClass: "tall",
+      physicalScale: 1.0,
+      realSizeCm: 45,
+      footprintW: 0.7,
+      aspectRatio: 0.75,
+      baselineY: 0.94,
+      synergyTags: ["camp"],
+    };
+    const scatterPlacement: PlacedSceneItem = {
+      id: "tall-tent-test",
+      slug: "tall-tent-test",
+      zone: "shore",
+      x: 0.5,
+      y: 0.36,
+      scale: 1.0,
+      zIndex: 12,
+      depthV: 0.15,
+      u: 0.5,
+      v: 0.15,
+    };
+    const scatterReport = evaluateSceneQuality(
+      [scatterPlacement],
+      [tallProp],
+      { shore: scatterPolySurface },
+      "shore",
+    );
+    expect(scatterReport.violations.some((v) => v.code === "OUT_OF_ZONE")).toBe(
+      false,
+    );
+  });
+
+  it("keeps 1, 2 spreads, and 6-item full wrap strictly inside extracted lavash boundaryPolygon across 100 seeds", () => {
+    const LAVASH_POLYGON: QuadPoint[] = [
+      { x: 0.3206, y: 0.4503 },
+      { x: 0.3477, y: 0.3767 },
+      { x: 0.385, y: 0.3297 },
+      { x: 0.4233, y: 0.3047 },
+      { x: 0.4601, y: 0.2977 },
+      { x: 0.4943, y: 0.308 },
+      { x: 0.5251, y: 0.3289 },
+      { x: 0.5588, y: 0.3502 },
+      { x: 0.6047, y: 0.3794 },
+      { x: 0.6475, y: 0.4467 },
+      { x: 0.6537, y: 0.5441 },
+      { x: 0.6191, y: 0.6226 },
+      { x: 0.5717, y: 0.6616 },
+      { x: 0.5293, y: 0.6748 },
+      { x: 0.4937, y: 0.6748 },
+      { x: 0.4602, y: 0.6906 },
+      { x: 0.4149, y: 0.7133 },
+      { x: 0.3647, y: 0.6953 },
+      { x: 0.3255, y: 0.6324 },
+      { x: 0.3103, y: 0.5416 },
+    ];
+    const EXTRACTED_WRAP_SURFACE: PerspectiveSurface = {
+      layoutMode: "layered_stack",
+      tableQuad: {
+        topLeft: { x: 0.3103, y: 0.2977 },
+        topRight: { x: 0.6537, y: 0.2977 },
+        bottomRight: { x: 0.6537, y: 0.7133 },
+        bottomLeft: { x: 0.3103, y: 0.7133 },
+      },
+      boundaryPolygon: LAVASH_POLYGON,
+      farScale: 0.94,
+      nearScale: 1.04,
+      baseItemWidthRatio: 0.175,
+      referenceSizeCm: 14,
+    };
+    const CLASSIC_SPREAD: SceneQualityItemInput = {
+      id: "classic-cigkofte",
+      slug: "hand-kneaded-cigkofte",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 1.75,
+      realSizeCm: 25,
+      footprintW: 0.744,
+      aspectRatio: 2.2,
+      baselineY: 0.913,
+      synergyTags: ["core", "classic", "savory"],
+      layerBand: "base_bed",
+      scatterCount: 1,
+      maxRotationDeg: 4,
+      allowFlipX: true,
+    };
+    const ISOT_SPREAD: SceneQualityItemInput = {
+      id: "isot-cigkofte",
+      slug: "extra-spicy-isot-cigkofte",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 1.75,
+      realSizeCm: 25,
+      footprintW: 0.768,
+      aspectRatio: 2.2651,
+      baselineY: 0.919,
+      synergyTags: ["core", "spicy", "savory"],
+      layerBand: "base_bed",
+      scatterCount: 1,
+      maxRotationDeg: 4,
+      allowFlipX: true,
+    };
+    const LETTUCE: SceneQualityItemInput = {
+      id: "lettuce",
+      slug: "gobek-marul-leaves",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 0.85,
+      realSizeCm: 9,
+      footprintW: 0.608,
+      aspectRatio: 1.07,
+      baselineY: 0.925,
+      synergyTags: ["fresh"],
+      layerBand: "topping",
+      scatterCount: 2,
+      maxRotationDeg: 22,
+      allowFlipX: true,
+    };
+    const TOMATO: SceneQualityItemInput = {
+      id: "tomato",
+      slug: "sliced-vine-tomatoes",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 0.75,
+      realSizeCm: 7,
+      footprintW: 0.559,
+      aspectRatio: 1.2635,
+      baselineY: 0.93,
+      synergyTags: ["fresh"],
+      layerBand: "topping",
+      scatterCount: 3,
+      maxRotationDeg: 35,
+      allowFlipX: true,
+    };
+    const PICKLES: SceneQualityItemInput = {
+      id: "pickles",
+      slug: "crunchy-gherkin-pickles",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 0.65,
+      realSizeCm: 6,
+      footprintW: 0.823,
+      aspectRatio: 1.2152,
+      baselineY: 0.922,
+      synergyTags: ["crunchy"],
+      layerBand: "topping",
+      scatterCount: 3,
+      maxRotationDeg: 30,
+      allowFlipX: true,
+    };
+    const SAUCE: SceneQualityItemInput = {
+      id: "nar-eksisi",
+      slug: "pomegranate-molasses-drizzle",
+      zone: "wrap_interior",
+      heightClass: "low",
+      physicalScale: 1.0,
+      realSizeCm: 14,
+      footprintW: 0.387,
+      aspectRatio: 0.9328,
+      baselineY: 0.931,
+      synergyTags: ["sauce"],
+      layerBand: "sauce",
+      scatterCount: 1,
+    };
+
+    const combos = [
+      [CLASSIC_SPREAD],
+      [CLASSIC_SPREAD, ISOT_SPREAD],
+      [CLASSIC_SPREAD, ISOT_SPREAD, LETTUCE, TOMATO, PICKLES, SAUCE],
+    ];
+    for (const combo of combos) {
+      for (let seedIdx = 0; seedIdx < 100; seedIdx += 1) {
+        const placed = computeLayeredStackLayout(
+          combo,
+          EXTRACTED_WRAP_SURFACE,
+          `poly-lavash-${combo.length}-${seedIdx}`,
+        );
+        const report = evaluateSceneQuality(
+          placed,
+          combo,
+          { wrap_interior: EXTRACTED_WRAP_SURFACE },
+          "wrap_interior",
+        );
+        expect(report.violations).toEqual([]);
+        expect(report.pass).toBe(true);
+      }
     }
   });
 });
