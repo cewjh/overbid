@@ -32,6 +32,11 @@ const FALLBACK_THEMES = [
     },
     bgR2Key: "themes/pizza-craft/bg.webp",
   },
+  {
+    slug: "car-garage",
+    title: { tr: "Özel Garaj", en: "Private Garage" },
+    bgR2Key: "themes/car-garage/bg.webp",
+  },
 ];
 
 export function HomePage() {
@@ -275,7 +280,7 @@ export function HomePage() {
             <span className="block text-sm font-semibold text-ink mb-2.5">
               {translate(locale, "lobby.theme")}
             </span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {displayThemes.map((theme) => {
                 const active = selectedTheme === theme.slug;
                 return (

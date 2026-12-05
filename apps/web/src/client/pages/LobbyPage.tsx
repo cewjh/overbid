@@ -47,6 +47,11 @@ const FALLBACK_THEMES = [
     },
     bgR2Key: "themes/pizza-craft/bg.webp",
   },
+  {
+    slug: "car-garage",
+    title: { tr: "Özel Garaj", en: "Private Garage" },
+    bgR2Key: "themes/car-garage/bg.webp",
+  },
 ];
 
 export function LobbyPage({ roomCode }: { roomCode: string }) {
