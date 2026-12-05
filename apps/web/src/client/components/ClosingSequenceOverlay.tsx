@@ -3,12 +3,11 @@ import { ArrowRight, CheckCircle2, Gavel, Sparkles } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { soundManager } from "../audio/soundManager.js";
+import { resolveAssetUrl } from "../lib/assetUrl.js";
 import {
   type ClosingSequenceState,
   useGameStore,
 } from "../store/useGameStore.js";
-
-const ASSETS_BASE = "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev";
 
 interface ClosingSequenceOverlayProps {
   sequence: ClosingSequenceState;
@@ -352,7 +351,7 @@ export function ClosingSequenceOverlay({
                     {activeClaim.price}
                   </span>
                   <img
-                    src={`${ASSETS_BASE}/${activeClaim.item.r2Key}`}
+                    src={resolveAssetUrl(activeClaim.item.r2Key)}
                     alt={activeClaim.item.name[locale]}
                     className="h-28 sm:h-32 w-auto object-contain niche-cutout"
                   />
@@ -407,7 +406,7 @@ export function ClosingSequenceOverlay({
                 className="rounded-[10px] border border-hairline bg-niche p-3 text-center space-y-1.5"
               >
                 <img
-                  src={`${ASSETS_BASE}/${claim.item.r2Key}`}
+                  src={resolveAssetUrl(claim.item.r2Key)}
                   alt={claim.item.name[locale]}
                   className="mx-auto h-16 w-auto object-contain niche-cutout"
                 />
@@ -430,7 +429,7 @@ export function ClosingSequenceOverlay({
                 className="inline-flex items-center gap-2 rounded-[8px] border border-hairline bg-canvas px-2.5 py-1.5 text-xs"
               >
                 <img
-                  src={`${ASSETS_BASE}/${claim.item.r2Key}`}
+                  src={resolveAssetUrl(claim.item.r2Key)}
                   alt=""
                   aria-hidden="true"
                   className="h-6 w-6 object-contain niche-cutout"

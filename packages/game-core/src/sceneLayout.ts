@@ -577,7 +577,7 @@ function runPbdPass(
           const interArea = (ix2 - ix1) * (iy2 - iy1);
           const minCoreArea = Math.max(1e-6, Math.min(boxI.area, boxJ.area));
           const overlapRatio = interArea / minCoreArea;
-          if (overlapRatio > 0.2) {
+          if (overlapRatio > 0.08) {
             const penX = ix2 - ix1;
             const penY = iy2 - iy1;
             const centerI = (boxI.x1 + boxI.x2) * 0.5;
@@ -592,7 +592,7 @@ function runPbdPass(
                   : -1;
             const sameBand = pi.item.heightClass === pj.item.heightClass;
             if (!sameBand || penX <= penY * 1.65) {
-              const pushU = clamp((penX * 0.36) / quadSpanX, 0.008, 0.042);
+              const pushU = clamp((penX * 0.44) / quadSpanX, 0.01, 0.048);
               pi.u -= pushU * xDir;
               pj.u += pushU * xDir;
             }

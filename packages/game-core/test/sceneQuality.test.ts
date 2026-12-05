@@ -403,4 +403,30 @@ describe("Lakeside live screenshot regressions — quality gate", () => {
     expect(report.violations).toEqual([]);
     expect(report.pass).toBe(true);
   });
+
+  it("Live E2E 3-item shore set (mattress + tent + lantern) keeps lantern >= 85% visible and low pair overlap", () => {
+    const items = [
+      requireItem("deflated-blue-air-mattress"),
+      requireItem("canvas-aframe-tent"),
+      requireItem("brass-hurricane-lantern"),
+    ];
+    for (let i = 0; i < 30; i += 1) {
+      const seed = `JBZWCE-player-${i}`;
+      const placed = computeMultiZoneSceneLayout(
+        items,
+        LAKESIDE_ZONES,
+        "shore_ground",
+        seed,
+      );
+      const report = evaluateSceneQuality(
+        placed,
+        items,
+        LAKESIDE_ZONES,
+        "shore_ground",
+        { minVisibleRatio: 0.85, maxPairOverlapRatio: 0.15 },
+      );
+      expect(report.violations).toEqual([]);
+      expect(report.pass).toBe(true);
+    }
+  });
 });
