@@ -1,13 +1,14 @@
 # NOW — Current Workspace State
 
-- **Last updated:** 2026-12-02
-- **Current milestone:** Overbid v2 + 4th Playable Theme (`pizza-craft`) — `https://overbid.cewjh-i.workers.dev` (4 themes, 142 total items).
+- **Last updated:** 2026-12-05
+- **Current milestone:** Overbid v2 + 5th Playable Theme (`car-garage`) — `https://overbid.cewjh-i.workers.dev` (5 themes, 190 total items).
 
-## Shipped in v2 (Tasks 1–4)
+## Shipped in v2 (Tasks 1–5)
 1. **Collection Showcase & AI Final Scene (`task-1`):** Removed `slot_key` item overwrite mechanic; added unified `CollectionShowcase` grid (item tags hidden from UI) and simplified host ON/OFF `AiSceneSettings` (`top_k: 2` default: renders top 2 ranked players across 2P and 3+ matches, backed by extensible policy/entitlement resolver, `GameRoomDO` `ctx.waitUntil`, R2 `matches/{matchId}/scene-{playerId}.{ext}`, D1 snapshot, and `scene_render_update` WS push).
 2. **Theme Asset Production Skill (`task-2`):** Packaged verified 4×4 DSLR photography sheet generation, memory-safe BiRefNet alpha cutout + dark-bg quality audit, R2 CORS upload, and idempotent D1 seeding into `.agents/skills/theme-asset-production/SKILL.md`.
 3. **Editorial Auction House UI/UX (`task-3`):** Ground-up redesign with dual selectable UI themes — **`gallery` (Light Editorial Auction Catalog, default)** and **`salon` (Dark Night Auction Salon)** — `Playfair Display` + `Plus Jakarta Sans` + `JetBrains Mono`, progressive-disclosure Lobby drawer, keyboard shortcuts (`1`/`2`/`3`/`P`) + collapsible chat in Match, theme-aware `<canvas>` PNG export, and accessibility hardening.
 4. **Pizza Craft Theme (`pizza-craft`, 48 items):** Added bilingual 4th theme (`Usta İşi Pizza: Taş Fırın Atölyesi` / `Pizza Craft: Stone Oven Atelier`) with 49 DSLR WebP assets uploaded to R2, D1 seeded across 4 themes (`142` items total), and 2×2 theme selector grid shipped live in `HomePage.tsx` and `LobbyPage.tsx`.
+5. **Private Garage Theme (`car-garage`, 48 vehicles):** Added bilingual 5th theme (`Özel Garaj` / `Private Garage`) with 49 DSLR WebP assets uploaded to R2, D1 seeded across 5 themes (`190` items total), and 5-theme responsive selector grid (`grid-cols-2 sm:grid-cols-3` on `HomePage`, `grid-cols-2` on `LobbyPage`) shipped live.
 
 ## Next, in Order
 1. Add GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) in repo settings to activate automated GitHub Actions deploys (`.github/workflows/deploy.yml`).
@@ -18,5 +19,5 @@
 - **Stack:** Monorepo `pnpm workspaces`; Live runtime TS (`React 19 + Vite + Tailwind v4 + Motion + Zustand + Howler.js` + `@cloudflare/vite-plugin` + `Hono` + `PartyServer` DO/SQLite + `Drizzle/D1` + `R2` + `Vercel AI SDK + Zod + CF AI Gateway + Langfuse OTLP`); Offline pipeline & evals Python 3.13 + `uv` + `Pydantic v2` + `google-genai` + `rembg` + `Pillow` + `DeepEval` + `Langfuse`.
 
 ## Standing Context (Read Only When Needed)
-- Archived Plans: [`docs/plans/archive/overbid-mvp.md`](./plans/archive/overbid-mvp.md), [`docs/plans/archive/task-1-showcase-and-ai-scene.md`](./plans/archive/task-1-showcase-and-ai-scene.md), [`docs/plans/archive/task-2-theme-asset-skill.md`](./plans/archive/task-2-theme-asset-skill.md), [`docs/plans/archive/task-3-ui-ux-redesign.md`](./plans/archive/task-3-ui-ux-redesign.md), [`docs/plans/archive/theme-pizza.md`](./plans/archive/theme-pizza.md)
+- Archived Plans: [`docs/plans/archive/overbid-mvp.md`](./plans/archive/overbid-mvp.md), [`docs/plans/archive/task-1-showcase-and-ai-scene.md`](./plans/archive/task-1-showcase-and-ai-scene.md), [`docs/plans/archive/task-2-theme-asset-skill.md`](./plans/archive/task-2-theme-asset-skill.md), [`docs/plans/archive/task-3-ui-ux-redesign.md`](./plans/archive/task-3-ui-ux-redesign.md), [`docs/plans/archive/theme-pizza.md`](./plans/archive/theme-pizza.md), [`docs/plans/archive/theme-car-garage.md`](./plans/archive/theme-car-garage.md)
 - Architecture & Invariants: [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) | [`docs/INVARIANTS.md`](./INVARIANTS.md)
