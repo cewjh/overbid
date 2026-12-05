@@ -1,7 +1,7 @@
 # Experimental Plan — Turkish Breakfast Feast (`breakfast-table`) & Real-Time 2.5D Live Scene Engine
 
-- **Status:** Ready for Visual Review — local branch `exp/breakfast-live-scene`
-- **Milestone Target:** Local-only POC validating zero-extra-cost real-time 2.5D compositing + Dynamic Reflow
+- **Status:** Shipped to Production — `main`
+- **Milestone Target:** Zero-extra-cost real-time 2.5D compositing + Dynamic Reflow (`breakfast-table` & `lakeside-camp`)
 - **Depends On:** None (strictly isolated from production themes, remote R2, and remote D1)
 
 > **Fresh-Session Required Reading Order:**

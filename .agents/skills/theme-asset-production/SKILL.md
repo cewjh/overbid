@@ -20,7 +20,7 @@ Follow all 6 stages strictly whenever creating a new `overbid` auction theme or 
    - `pnpm biome check --write tools/pipeline/output/themes.json`
 
 ## Stage 2 — Photorealistic `16:9` Base Scene (`bg.webp`)
-1. Generate the `16:9` setting backdrop using real architectural/interior DSLR photography prompts (`references/prompt-templates.md`). Ban 2D vector art, illustrations, 3D CGI toy gloss, and cluttered foreground props.
+1. Generate the `16:9` setting backdrop using real architectural/interior DSLR photography prompts (`references/prompt-templates.md`). For interactive 2.5D live scene themes, lock the camera pitch (`35°–40°`) and perspective consistent with surface zones. Ban 2D vector art, illustrations, 3D CGI toy gloss, and cluttered foreground props.
 2. Visually inspect the generated image via `read_file`, then convert with `overbid_pipeline.process_assets.process_background_image(src, dest, max_width=1280)` (`<= 280 KB`) into `tools/pipeline/raw_assets/r2/themes/<slug>/bg.webp`.
 
 ## Stage 3 — `4×4` Studio Contact Sheets (`#888C94` Neutral Mid-Gray)
@@ -49,5 +49,5 @@ Follow all 6 stages strictly whenever creating a new `overbid` auction theme or 
      - `NO_D1_WARNING=true pnpm --filter @overbid/web exec wrangler d1 execute overbid-db --file=drizzle/seed_mvp_themes.sql --local`
      - `NO_D1_WARNING=true pnpm --filter @overbid/web exec wrangler d1 execute overbid-db --file=drizzle/seed_mvp_themes.sql --remote`
    - Verify remote row counts: `pnpm --filter @overbid/web exec wrangler d1 execute overbid-db --command="SELECT slug, (SELECT COUNT(*) FROM items WHERE theme_id = themes.id) AS item_count FROM themes;" --remote`
-4. **UI Theme Grid & Fallback Check:** `/api/themes` loads themes dynamically from D1, while `apps/web/src/client/pages/HomePage.tsx` and `apps/web/src/client/pages/LobbyPage.tsx` keep a static `FALLBACK_THEMES` list for initial/offline render. When adding a 4th+ theme, add it to `FALLBACK_THEMES` and check responsive theme-card grid wrapping in both pages.
+4. **UI Theme Grid, 2.5D Gate & Fallback Check:** `/api/themes` loads themes dynamically from D1, while `apps/web/src/client/pages/HomePage.tsx` and `apps/web/src/client/pages/LobbyPage.tsx` keep a static `FALLBACK_THEMES` list for initial/offline render. Add new themes to `FALLBACK_THEMES`, verify responsive theme-card wrapping, and for 2.5D live scene themes measure `realSizeCm`/`baselineY`/`aspectRatio` and pass `.agents/skills/scene-25d-quality/SKILL.md` quality checks before shipping.
 5. Keep `tools/pipeline/raw_assets/` gitignored and never commit `.dev.vars`, `.env`, or raw sheets.

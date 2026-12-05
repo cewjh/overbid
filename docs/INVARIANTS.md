@@ -34,6 +34,8 @@ These rules apply across every phase and commit. Anything that can be enforced m
 - Generate all MVP theme and item/character visuals via the copyright-free internal `image-generator` + `rembg`/WebP pipeline with a unified per-theme art style (never scrape or mix third-party internet images).
 - Serve all R2 theme/item WebP assets with explicit CORS headers (`Access-Control-Allow-Origin`) and load them with `crossOrigin = "anonymous"` in the Canvas result-card compositor.
 - NEVER use `html2canvas` or `html-to-image` for result card PNG exports; render directly on HTML5 Canvas from the shared `%` coordinate + `z_index` manifest.
+- NEVER use `ctx.filter` for Canvas shadows; use Safari-compatible Canvas `shadowBlur` (`shadowOffsetX` offscreen sprite) so Safari/iOS renders soft shadows consistently.
+- Every 2.5D scene engine or theme config change must pass the deterministic `evaluateSceneQuality` unit/regression gate (Tier 1) and `sceneQualityGate` registry sweep (Tier 2).
 
 ## 6. Harness & Plan Hygiene
 

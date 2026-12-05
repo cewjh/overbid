@@ -1,27 +1,26 @@
 # NOW — Current Workspace State
 
-- **Last updated:** 2026-12-05
-- **Current milestone:** Overbid v2 + 6th Playable Theme (`desert-island`) — `https://overbid.cewjh-i.workers.dev` (6 themes, 238 total items).
+- **Last updated:** 2026-12-06
+- **Current milestone:** Overbid v2 + Live 2.5D Scene Engine (`breakfast-table` & `lakeside-camp`) — `https://overbid.cewjh-i.workers.dev` (8 themes, 270 total items).
 
-## Shipped in v2 (Tasks 1–6)
-1. **Collection Showcase & AI Final Scene (`task-1`):** Removed `slot_key` item overwrite mechanic; added unified `CollectionShowcase` grid (item tags hidden from UI) and simplified host ON/OFF `AiSceneSettings` (`top_k: 2` default: renders top 2 ranked players across 2P and 3+ matches, backed by extensible policy/entitlement resolver, `GameRoomDO` `ctx.waitUntil`, R2 `matches/{matchId}/scene-{playerId}.{ext}`, D1 snapshot, and `scene_render_update` WS push).
-2. **Theme Asset Production Skill (`task-2`):** Packaged verified 4×4 DSLR photography sheet generation, memory-safe BiRefNet alpha cutout + dark-bg quality audit, R2 CORS upload, and idempotent D1 seeding into `.agents/skills/theme-asset-production/SKILL.md`.
-3. **Editorial Auction House UI/UX (`task-3`):** Ground-up redesign with dual selectable UI themes — **`gallery` (Light Editorial Auction Catalog, default)** and **`salon` (Dark Night Auction Salon)** — `Playfair Display` + `Plus Jakarta Sans` + `JetBrains Mono`, progressive-disclosure Lobby drawer, keyboard shortcuts (`1`/`2`/`3`/`P`) + collapsible chat in Match, theme-aware `<canvas>` PNG export, and accessibility hardening.
-4. **Pizza Craft Theme (`pizza-craft`, 48 items):** Added bilingual 4th theme (`Usta İşi Pizza: Taş Fırın Atölyesi` / `Pizza Craft: Stone Oven Atelier`) with 49 DSLR WebP assets uploaded to R2, D1 seeded across 4 themes (`142` items total), and 2×2 theme selector grid shipped live in `HomePage.tsx` and `LobbyPage.tsx`.
-5. **Private Garage Theme (`car-garage`, 48 vehicles):** Added bilingual 5th theme (`Özel Garaj` / `Private Garage`) with 49 DSLR WebP assets uploaded to R2, D1 seeded across 5 themes (`190` items total), and 5-theme responsive selector grid (`grid-cols-2 sm:grid-cols-3` on `HomePage`, `grid-cols-2` on `LobbyPage`) shipped live.
-6. **Desert Island Survival Theme (`desert-island`, 48 items):** Added bilingual 6th theme (`Issız Ada Hayatta Kalma` / `Desert Island Survival`, items-only with 4 absurd traps) with 49 DSLR WebP assets uploaded to R2, D1 seeded across 6 themes (`238` items total), and 6-theme `FALLBACK_THEMES` + exact symmetric `3×2` / `2×3` UI grids shipped live.
-
-## Active Experimental Plan (Ready for Visual Review)
-- **Live 2.5D Scene POC (`breakfast-table`):** Local-only POC verified on branch `exp/breakfast-live-scene` per [`docs/plans/active/exp-breakfast-live-scene.md`](./plans/active/exp-breakfast-live-scene.md) (zero push, zero remote R2/D1 writes). Awaiting user Keep/Tune/Rollback sign-off.
+## Shipped in v2 (Tasks 1–8)
+1. **Collection Showcase & AI Final Scene (`task-1`):** Unified `CollectionShowcase` grid (tags hidden) and host ON/OFF `AiSceneSettings` (`top_k: 2` default via `GameRoomDO` `ctx.waitUntil`, R2 snapshot, and `scene_render_update` WS push).
+2. **Theme Asset Production Skill (`task-2`):** Packaged 4×4 DSLR sheet generation, BiRefNet alpha cutout + dark-bg audit, R2 CORS upload, and D1 seeding into [`.agents/skills/theme-asset-production/SKILL.md`](../.agents/skills/theme-asset-production/SKILL.md).
+3. **Editorial Auction House UI/UX (`task-3`):** Dual `gallery` / `salon` UI themes, `Playfair Display` + `Plus Jakarta Sans` + `JetBrains Mono`, Lobby settings drawer, shortcuts (`1`/`2`/`3`/`P`), and `<canvas>` PNG export.
+4. **Pizza Craft (`pizza-craft`, 48 items):** Added bilingual 4th theme (49 R2 WebP assets) and responsive theme selector grids.
+5. **Private Garage (`car-garage`, 48 vehicles):** Added bilingual 5th theme (49 R2 WebP assets) to live `HomePage.tsx` & `LobbyPage.tsx` selectors.
+6. **Desert Island Survival (`desert-island`, 48 items):** Added bilingual 6th theme (49 R2 WebP assets, 4 traps) to D1 & `FALLBACK_THEMES`.
+7. **Live 2.5D Scene Engine + Two Real-Time Themes (`breakfast-table` & `lakeside-camp`, 16 items each):** Shipped `sceneLayout.ts` PBD multi-zone compositor, Safari-native `octx.shadowBlur` cast shadows, water wave reflections (`isWaterZone`), 6-slot visual inventory strip, and `RoastPodium` `Canlı Sahne | Ürün Vitrini` (+ `AI Sahne`) toggle.
+8. **2.5D Scene Quality Gate & Skill:** Added pure TS `sceneQuality.ts` evaluator, Tier 1 screenshot regressions (`sceneQuality.test.ts`), Tier 2 150-combo per-theme sweep (`sceneQualityGate.test.ts`), and [`.agents/skills/scene-25d-quality/SKILL.md`](../.agents/skills/scene-25d-quality/SKILL.md).
 
 ## Next, in Order
 1. Add GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) in repo settings to activate automated GitHub Actions deploys (`.github/workflows/deploy.yml`).
-2. **AI Final Scene Render (`SCENE_RENDER_PROVIDER = "auto"`):** Defaults to free Cloudflare Workers AI (`flux-2-klein-4b` → `flux-1-schnell`, 10,000 free Neurons/day), falling back to paid Gemini (`gemini-2.5-flash-image`), then `fal.ai` (`FAL_KEY`), and fail-open Collection Showcase.
+2. Monitor Workers AI (`flux-2-klein-4b` → `flux-1-schnell`) / Gemini / `fal.ai` final AI scene renders across live 8-theme matches.
 
 ## Locked Decisions
-- **Repo:** `cewjh/overbid` (`main`, strict `.gitignore` + secret scan).
-- **Stack:** Monorepo `pnpm workspaces`; Live runtime TS (`React 19 + Vite + Tailwind v4 + Motion + Zustand + Howler.js` + `@cloudflare/vite-plugin` + `Hono` + `PartyServer` DO/SQLite + `Drizzle/D1` + `R2` + `Vercel AI SDK + Zod + CF AI Gateway + Langfuse OTLP`); Offline pipeline & evals Python 3.13 + `uv` + `Pydantic v2` + `google-genai` + `rembg` + `Pillow` + `DeepEval` + `Langfuse`.
+- **Repo:** `cewjh/overbid` (`main`, strict `.gitignore` + pre-commit secret scan).
+- **Stack:** Monorepo `pnpm workspaces`; Live runtime TS (`React 19 + Vite + Tailwind v4 + Motion + Zustand + Howler.js` + `@cloudflare/vite-plugin` + `Hono` + `PartyServer` DO/SQLite + `Drizzle/D1` + `R2` + `Vercel AI SDK + Zod + CF AI Gateway + Langfuse OTLP`); Offline pipeline Python 3.13 + `uv` + `google-genai` + `rembg` + `DeepEval` + `Langfuse`.
 
 ## Standing Context (Read Only When Needed)
-- Archived Plans: [`docs/plans/archive/overbid-mvp.md`](./plans/archive/overbid-mvp.md), [`docs/plans/archive/task-1-showcase-and-ai-scene.md`](./plans/archive/task-1-showcase-and-ai-scene.md), [`docs/plans/archive/task-2-theme-asset-skill.md`](./plans/archive/task-2-theme-asset-skill.md), [`docs/plans/archive/task-3-ui-ux-redesign.md`](./plans/archive/task-3-ui-ux-redesign.md), [`docs/plans/archive/theme-pizza.md`](./plans/archive/theme-pizza.md), [`docs/plans/archive/theme-car-garage.md`](./plans/archive/theme-car-garage.md), [`docs/plans/archive/theme-desert-island.md`](./plans/archive/theme-desert-island.md)
+- Archived Plans: [`overbid-mvp.md`](./plans/archive/overbid-mvp.md), [`task-1-showcase-and-ai-scene.md`](./plans/archive/task-1-showcase-and-ai-scene.md), [`task-2-theme-asset-skill.md`](./plans/archive/task-2-theme-asset-skill.md), [`task-3-ui-ux-redesign.md`](./plans/archive/task-3-ui-ux-redesign.md), [`theme-pizza.md`](./plans/archive/theme-pizza.md), [`theme-car-garage.md`](./plans/archive/theme-car-garage.md), [`theme-desert-island.md`](./plans/archive/theme-desert-island.md), [`exp-breakfast-live-scene.md`](./plans/archive/exp-breakfast-live-scene.md), [`scene-quality-testing.md`](./plans/archive/scene-quality-testing.md)
 - Architecture & Invariants: [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) | [`docs/INVARIANTS.md`](./INVARIANTS.md)

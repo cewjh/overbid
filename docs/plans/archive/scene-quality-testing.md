@@ -1,6 +1,6 @@
 # Scene Quality Testing Plan — 2.5D Composite Geometry, Visibility & Multi-Theme Gate
 
-- **Status:** Verified Green — local branch `exp/breakfast-live-scene`
+- **Status:** Shipped to Production — `main`
 - **Milestone Target:** Deterministic pre-commit & Vitest visual quality gates catching occlusion, scale inversion, overlap, zone escapes, and viewport clipping before any code or assets are pushed.
 - **Depends On:** [`packages/game-core/src/sceneLayout.ts`](../../../packages/game-core/src/sceneLayout.ts)
 

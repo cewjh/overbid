@@ -18,3 +18,6 @@ description: Pure TypeScript boundary and deterministic auction state machine te
    - `scene_slots` replacement deducts both prices while updating the slot; `ordered_slots` appends without replacement.
 4. **Utility AI Bot Coverage:**
    - Verify `accountant`, `shark`, and `bluffer` across `$20` and `$100` budgets always return legal actions in `< 1 ms`.
+5. **2.5D Scene Layout & Quality Gate Coverage:**
+   - Keep `sceneLayout.ts` and `sceneQuality.ts` strictly pure TypeScript (covered by the static import boundary check).
+   - Verify deterministic PBD reflow (`computeDynamicSceneLayout`), multi-zone containment, and screenshot-derived `evaluateSceneQuality` regression cases (`OCCLUDED_ITEM`, `SEVERE_OVERLAP`, `SCALE_INVERSION`, `OUT_OF_ZONE`, `VIEWPORT_CLIP`, `SPARSE_SCATTER`) in `test/sceneQuality.test.ts`.
