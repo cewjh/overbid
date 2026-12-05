@@ -22,6 +22,7 @@ export interface PerspectiveSurface {
 export interface SpatialItemInput {
   id: string;
   slug: string;
+  zone?: string;
   heightClass: HeightClass;
   physicalScale: number;
   footprintW: number;
@@ -32,6 +33,7 @@ export interface SpatialItemInput {
 export interface PlacedSceneItem {
   id: string;
   slug: string;
+  zone?: string;
   x: number;
   y: number;
   scale: number;
@@ -88,6 +90,16 @@ export function mapQuadUV(
     x: lerp(topX, botX, v),
     y: lerp(topY, botY, v),
   };
+}
+
+export function getCompositionEnvelopeU(
+  count: number,
+): readonly [number, number] {
+  if (count <= 1) return [0.5, 0.5];
+  if (count === 2) return [0.34, 0.66];
+  if (count === 3) return [0.24, 0.76];
+  if (count === 4) return [0.18, 0.82];
+  return [0.1, 0.9];
 }
 
 function countSharedSynergies(
@@ -158,6 +170,7 @@ export function computeDynamicSceneLayout(
       {
         id: first.id,
         slug: first.slug,
+        zone: first.zone,
         x: pt.x,
         y: pt.y,
         scale,
@@ -218,26 +231,31 @@ export function computeDynamicSceneLayout(
     };
   });
 
-  const uMin = count === 2 ? 0.28 : 0.1;
-  const uMax = count === 2 ? 0.72 : 0.9;
+  const [envMin, envMax] = getCompositionEnvelopeU(count);
+  const envSpan = envMax - envMin;
 
   for (const [hClass, indices] of bandOrder.entries()) {
     const [vMin, vMax] = HEIGHT_BANDS[hClass];
     const m = indices.length;
     if (m === 0) continue;
+    const bandTargetSpan = m <= 1 ? 0 : m === 2 ? 0.34 : m === 3 ? 0.58 : 0.78;
+    const bandSpan = Math.min(envSpan, bandTargetSpan);
+    const uMin = 0.5 - bandSpan * 0.5;
+    const uMax = 0.5 + bandSpan * 0.5;
+
     indices.forEach((itemIdx, pos) => {
       const target = particles[itemIdx];
       if (!target) return;
       const t = m === 1 ? 0.5 : pos / (m - 1);
       const baseU = lerp(uMin, uMax, t);
-      const jitterU = (rng() - 0.5) * 0.04;
+      const jitterU = (rng() - 0.5) * 0.03;
       const baseV =
         m === 1
           ? lerp(vMin, vMax, hClass === "tall" ? 0.55 : 0.48)
           : lerp(
               vMin,
               vMax,
-              pos % 2 === 0 ? 0.24 + rng() * 0.12 : 0.74 + rng() * 0.12,
+              pos % 2 === 0 ? 0.24 + rng() * 0.12 : 0.72 + rng() * 0.12,
             );
       target.u = clamp(baseU + jitterU, 0.07, 0.93);
       target.v = clamp(baseV, vMin, vMax);
@@ -253,62 +271,69 @@ export function computeDynamicSceneLayout(
       const pTall = particles[tallIdx];
       const pLow = particles[lowIdx];
       if (pTall && pLow) {
-        pTall.u = 0.36;
-        pLow.u = 0.64;
+        pTall.u = 0.38;
+        pLow.u = 0.62;
       }
     }
   }
 
-  const iterations = 64;
+  const iterations = 72;
   for (let iter = 0; iter < iterations; iter += 1) {
+    // 1. Goldilocks Soft Cohesion (normDist > 1.40) + anti-occlusion nudge
     for (let i = 0; i < count; i += 1) {
       const pi = particles[i];
       if (!pi) continue;
-      if (count <= 2) {
-        pi.u += (0.5 - pi.u) * 0.002;
-      }
 
-      for (let j = i + 1; j < count; j += 1) {
+      let nearestIdx = -1;
+      let nearestDist = Number.POSITIVE_INFINITY;
+      let nearestHasSyn = false;
+
+      const ptI = mapQuadUV(surface, pi.u, pi.v);
+      const rI = computeRenderedRadii(pi.item, surface, pi.v, crowdScale);
+
+      for (let j = 0; j < count; j += 1) {
+        if (i === j) continue;
         const pj = particles[j];
         if (!pj) continue;
-        const syn = countSharedSynergies(
-          pi.item.synergyTags,
-          pj.item.synergyTags,
+
+        const ptJ = mapQuadUV(surface, pj.u, pj.v);
+        const rJ = computeRenderedRadii(pj.item, surface, pj.v, crowdScale);
+        const minRx = rI.rx + rJ.rx + 0.018;
+        const minRy = rI.ry + rJ.ry + 0.016;
+        const normDist = Math.hypot(
+          (ptJ.x - ptI.x) / minRx,
+          (ptJ.y - ptI.y) / minRy,
         );
-        if (syn > 0) {
-          const ptI = mapQuadUV(surface, pi.u, pi.v);
-          const ptJ = mapQuadUV(surface, pj.u, pj.v);
-          const rI = computeRenderedRadii(pi.item, surface, pi.v, crowdScale);
-          const rJ = computeRenderedRadii(pj.item, surface, pj.v, crowdScale);
-          const minRx = rI.rx + rJ.rx + 0.022;
-          const minRy = rI.ry + rJ.ry + 0.02;
-          const normDist = Math.hypot(
-            (ptJ.x - ptI.x) / minRx,
-            (ptJ.y - ptI.y) / minRy,
-          );
-          if (normDist > 1.35) {
-            const pull = Math.min(0.018, 0.008 * syn);
-            const du = pj.u - pi.u;
-            const dv = pj.v - pi.v;
-            pi.u += du * pull;
-            pj.u -= du * pull;
-            pi.v += dv * (pull * 0.25);
-            pj.v -= dv * (pull * 0.25);
-          }
+
+        if (normDist < nearestDist) {
+          nearestDist = normDist;
+          nearestIdx = j;
+          nearestHasSyn =
+            countSharedSynergies(pi.item.synergyTags, pj.item.synergyTags) > 0;
         }
 
-        if (pi.item.heightClass !== pj.item.heightClass) {
+        if (i < j && pi.item.heightClass !== pj.item.heightClass) {
           const du = pi.u - pj.u;
           if (Math.abs(du) < 0.12) {
             const dir = du >= 0 ? 1 : -1;
-            const nudge = (0.12 - Math.abs(du)) * 0.22 * dir;
+            const nudge = (0.12 - Math.abs(du)) * 0.2 * dir;
             pi.u += nudge;
             pj.u -= nudge;
           }
         }
       }
+
+      if (nearestIdx >= 0 && nearestDist > 1.4) {
+        const pn = particles[nearestIdx];
+        if (pn) {
+          const pull = nearestHasSyn ? 0.022 : 0.014;
+          pi.u += (pn.u - pi.u) * pull;
+          pi.v += (pn.v - pi.v) * (pull * 0.25);
+        }
+      }
     }
 
+    // 2. Hard Repulsion (normDist < 1.08) — dead zone [1.08, 1.40] applies 0 force
     for (let i = 0; i < count; i += 1) {
       for (let j = i + 1; j < count; j += 1) {
         const pi = particles[i];
@@ -321,8 +346,8 @@ export function computeDynamicSceneLayout(
         const rI = computeRenderedRadii(pi.item, surface, pi.v, crowdScale);
         const rJ = computeRenderedRadii(pj.item, surface, pj.v, crowdScale);
 
-        const minRx = rI.rx + rJ.rx + 0.022;
-        const minRy = rI.ry + rJ.ry + 0.02;
+        const minRx = rI.rx + rJ.rx + 0.018;
+        const minRy = rI.ry + rJ.ry + 0.016;
 
         let dx = ptJ.x - ptI.x;
         let dy = ptJ.y - ptI.y;
@@ -332,11 +357,11 @@ export function computeDynamicSceneLayout(
         }
 
         const normDist = Math.hypot(dx / minRx, dy / minRy);
-        if (normDist < 1.0) {
+        if (normDist < 1.08) {
           const nx = dx / minRx / Math.max(1e-4, normDist);
           const ny = dy / minRy / Math.max(1e-4, normDist);
-          const sepX = nx * minRx * (1.0 - normDist);
-          const sepY = ny * minRy * (1.0 - normDist);
+          const sepX = nx * minRx * (1.08 - normDist);
+          const sepY = ny * minRy * (1.08 - normDist);
 
           const du = (sepX * 0.5 * 0.65) / quadSpanX;
           const dv = (sepY * 0.5 * 0.65) / quadSpanY;
@@ -348,8 +373,13 @@ export function computeDynamicSceneLayout(
       }
     }
 
+    // 3. Whole-group centroid balancing (keeps group centered without squeezing)
+    let sumU = 0;
+    for (const p of particles) sumU += p.u;
+    const meanU = sumU / count;
+    const shiftU = (0.5 - meanU) * 0.04;
     for (const p of particles) {
-      p.u = clamp(p.u, 0.07, 0.93);
+      p.u = clamp(p.u + shiftU, 0.07, 0.93);
       p.v = clamp(p.v, p.vMin, p.vMax);
     }
   }
@@ -363,6 +393,7 @@ export function computeDynamicSceneLayout(
     return {
       id: p.item.id,
       slug: p.item.slug,
+      zone: p.item.zone,
       x: pt.x,
       y: pt.y,
       scale,
@@ -375,6 +406,48 @@ export function computeDynamicSceneLayout(
 
   placed.sort((a, b) => a.y - b.y || a.id.localeCompare(b.id));
   return placed.map((entry, idx) => ({
+    ...entry,
+    zIndex: 10 + idx,
+  }));
+}
+
+export function computeMultiZoneSceneLayout(
+  items: readonly SpatialItemInput[],
+  zones: Readonly<Record<string, PerspectiveSurface>>,
+  defaultZone: string,
+  seed: string,
+): PlacedSceneItem[] {
+  if (items.length === 0) return [];
+  const fallbackSurface = zones[defaultZone] ?? Object.values(zones)[0];
+  if (!fallbackSurface) return [];
+
+  const buckets = new Map<string, SpatialItemInput[]>();
+  for (const item of items) {
+    const candidate = item.zone ?? defaultZone;
+    const zoneId = zones[candidate] ? candidate : defaultZone;
+    const bucket = buckets.get(zoneId);
+    if (bucket) {
+      bucket.push(item);
+    } else {
+      buckets.set(zoneId, [item]);
+    }
+  }
+
+  const merged: PlacedSceneItem[] = [];
+  for (const [zoneId, zoneItems] of buckets.entries()) {
+    const surface = zones[zoneId] ?? fallbackSurface;
+    const placed = computeDynamicSceneLayout(
+      zoneItems,
+      surface,
+      `${seed}:${zoneId}`,
+    );
+    for (const entry of placed) {
+      merged.push({ ...entry, zone: zoneId });
+    }
+  }
+
+  merged.sort((a, b) => a.y - b.y || a.id.localeCompare(b.id));
+  return merged.map((entry, idx) => ({
     ...entry,
     zIndex: 10 + idx,
   }));

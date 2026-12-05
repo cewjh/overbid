@@ -1,5 +1,5 @@
 import {
-  computeDynamicSceneLayout,
+  computeMultiZoneSceneLayout,
   type PlacedSceneItem,
   type SpatialItemInput,
 } from "@overbid/game-core";
@@ -109,6 +109,7 @@ export function buildSpatialInputsForSlugs(
     out.push({
       id: entry.id,
       slug: meta.slug,
+      zone: meta.zone,
       heightClass: meta.heightClass,
       physicalScale: meta.physicalScale,
       footprintW: meta.footprintWidthRatio,
@@ -125,7 +126,9 @@ export function computeConfigPlacements(
   seed: string,
 ): PlacedSceneItem[] {
   const inputs = buildSpatialInputsForSlugs(entries, config);
-  return computeDynamicSceneLayout(inputs, config.surface, seed);
+  const zones = config.zones ?? { default: config.surface };
+  const defaultZone = config.defaultZone ?? "default";
+  return computeMultiZoneSceneLayout(inputs, zones, defaultZone, seed);
 }
 
 export interface DrawLiveSceneParams {

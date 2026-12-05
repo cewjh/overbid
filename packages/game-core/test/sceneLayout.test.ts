@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeDynamicSceneLayout,
+  computeMultiZoneSceneLayout,
   computeRenderedRadii,
   mapQuadUV,
   type PerspectiveSurface,
@@ -131,7 +132,7 @@ function isInsideQuad(
   return inside;
 }
 
-describe("computeDynamicSceneLayout", () => {
+describe("computeDynamicSceneLayout & computeMultiZoneSceneLayout", () => {
   it("returns empty array for empty inventory", () => {
     expect(computeDynamicSceneLayout([], SAMPLE_SURFACE, "seed-0")).toEqual([]);
   });
@@ -169,6 +170,25 @@ describe("computeDynamicSceneLayout", () => {
     expect(colaAfter).toBeDefined();
     if (!colaBefore || !colaAfter) return;
     expect(Math.abs(colaAfter.x - colaBefore.x)).toBeGreaterThan(0.03);
+  });
+
+  it("grows horizontal composition envelope organically from 2 to 6 items", () => {
+    const two = computeDynamicSceneLayout(
+      [KETTLE, CARAFE],
+      SAMPLE_SURFACE,
+      "env",
+    );
+    const six = computeDynamicSceneLayout(
+      [KETTLE, CARAFE, SIMIT, MENEMEN, HONEY, PISI],
+      SAMPLE_SURFACE,
+      "env",
+    );
+    const span = (arr: typeof two) => {
+      const xs = arr.map((p) => p.u);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    expect(span(two)).toBeLessThan(span(six));
+    expect(span(two)).toBeLessThan(0.46);
   });
 
   it("always places tall items behind low items with lower zIndex", () => {
@@ -212,13 +232,66 @@ describe("computeDynamicSceneLayout", () => {
     const r0 = computeRenderedRadii(KETTLE, SAMPLE_SURFACE, s0.v, 1.0);
     const r1 = computeRenderedRadii(SIMIT, SAMPLE_SURFACE, s1.v, 1.0);
     const normDist = Math.hypot(
-      (s1.x - s0.x) / (r0.rx + r1.rx + 0.022),
-      (s1.y - s0.y) / (r0.ry + r1.ry + 0.02),
+      (s1.x - s0.x) / (r0.rx + r1.rx + 0.018),
+      (s1.y - s0.y) / (r0.ry + r1.ry + 0.016),
     );
     expect(normDist).toBeGreaterThanOrEqual(0.95);
+    expect(normDist).toBeLessThanOrEqual(2.0);
   });
 
-  it("keeps 120 randomized 1..6 combinations inside tableQuad without 16:9 footprint overlap", () => {
+  it("isolates multi-zone placements (e.g. beach_sand vs shallow_water) and sorts global zIndex", () => {
+    const beachZone: PerspectiveSurface = {
+      tableQuad: {
+        topLeft: { x: 0.12, y: 0.52 },
+        topRight: { x: 0.62, y: 0.52 },
+        bottomRight: { x: 0.68, y: 0.92 },
+        bottomLeft: { x: 0.08, y: 0.92 },
+      },
+      farScale: 0.78,
+      nearScale: 1.06,
+      baseItemWidthRatio: 0.16,
+    };
+    const waterZone: PerspectiveSurface = {
+      tableQuad: {
+        topLeft: { x: 0.66, y: 0.34 },
+        topRight: { x: 0.94, y: 0.34 },
+        bottomRight: { x: 0.96, y: 0.7 },
+        bottomLeft: { x: 0.68, y: 0.7 },
+      },
+      farScale: 0.72,
+      nearScale: 0.96,
+      baseItemWidthRatio: 0.15,
+    };
+
+    const items: SpatialItemInput[] = [
+      { ...KETTLE, id: "tent", slug: "tent", zone: "beach_sand" },
+      { ...SIMIT, id: "fire", slug: "campfire", zone: "beach_sand" },
+      { ...CARAFE, id: "raft", slug: "bamboo-raft", zone: "shallow_water" },
+    ];
+
+    const placed = computeMultiZoneSceneLayout(
+      items,
+      { beach_sand: beachZone, shallow_water: waterZone },
+      "beach_sand",
+      "island-1",
+    );
+
+    expect(placed).toHaveLength(3);
+    const raft = placed.find((p) => p.id === "raft");
+    const tent = placed.find((p) => p.id === "tent");
+    const fire = placed.find((p) => p.id === "fire");
+    expect(raft).toBeDefined();
+    expect(tent).toBeDefined();
+    expect(fire).toBeDefined();
+    if (!raft || !tent || !fire) return;
+
+    expect(isInsideQuad(raft.x, raft.y, waterZone)).toBe(true);
+    expect(isInsideQuad(tent.x, tent.y, beachZone)).toBe(true);
+    expect(isInsideQuad(fire.x, fire.y, beachZone)).toBe(true);
+    expect(placed.map((p) => p.zIndex)).toEqual([10, 11, 12]);
+  });
+
+  it("keeps 120 randomized 1..6 combinations inside tableQuad with Goldilocks spacing", () => {
     for (let trial = 0; trial < 120; trial += 1) {
       const count = (trial % 6) + 1;
       const crowdScale =
@@ -261,7 +334,10 @@ describe("computeDynamicSceneLayout", () => {
           pi.v,
           crowdScale,
         );
-        for (let j = i + 1; j < placed.length; j += 1) {
+        let nearestNormDist = Number.POSITIVE_INFINITY;
+
+        for (let j = 0; j < placed.length; j += 1) {
+          if (i === j) continue;
           const pj = placed[j];
           if (!pj) continue;
           const itemJ = byId.get(pj.id);
@@ -272,13 +348,22 @@ describe("computeDynamicSceneLayout", () => {
             pj.v,
             crowdScale,
           );
-          const minRx = rI.rx + rJ.rx + 0.022;
-          const minRy = rI.ry + rJ.ry + 0.02;
+          const minRx = rI.rx + rJ.rx + 0.018;
+          const minRy = rI.ry + rJ.ry + 0.016;
           const normDist = Math.hypot(
             (pj.x - pi.x) / minRx,
             (pj.y - pi.y) / minRy,
           );
-          expect(normDist).toBeGreaterThanOrEqual(0.9);
+          if (j > i) {
+            expect(normDist).toBeGreaterThanOrEqual(0.94);
+          }
+          if (normDist < nearestNormDist) {
+            nearestNormDist = normDist;
+          }
+        }
+
+        if (count >= 2) {
+          expect(nearestNormDist).toBeLessThanOrEqual(2.2);
         }
       }
     }

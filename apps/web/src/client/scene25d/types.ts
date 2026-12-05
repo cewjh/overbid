@@ -7,6 +7,7 @@ import type {
 export interface LiveSceneItemMeta {
   slug: string;
   name: LocalizedText;
+  zone?: string;
   heightClass: HeightClass;
   physicalScale: number;
   synergyTags: string[];
@@ -40,6 +41,8 @@ export interface LiveSceneThemeConfig {
   themeSlug: string;
   bgKey: string;
   surface: PerspectiveSurface;
+  defaultZone?: string;
+  zones?: Record<string, PerspectiveSurface>;
   ambient: LiveSceneAmbientProfile;
   defaultStyle: LiveScene25DStyleConfig;
   items: Record<string, LiveSceneItemMeta>;
