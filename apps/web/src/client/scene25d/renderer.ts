@@ -112,6 +112,7 @@ export function buildSpatialInputsForSlugs(
       heightClass: meta.heightClass,
       physicalScale: meta.physicalScale,
       footprintW: meta.footprintWidthRatio,
+      aspectRatio: meta.aspectRatio,
       synergyTags: meta.synergyTags,
     });
   }

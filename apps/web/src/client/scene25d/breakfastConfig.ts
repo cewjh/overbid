@@ -6,14 +6,14 @@ export const BREAKFAST_TABLE_CONFIG: LiveSceneThemeConfig = {
   bgKey: "exp-assets/themes/breakfast-table/bg.webp",
   surface: {
     tableQuad: {
-      topLeft: { x: 0.24, y: 0.34 },
-      topRight: { x: 0.76, y: 0.29 },
-      bottomRight: { x: 0.88, y: 0.86 },
-      bottomLeft: { x: 0.14, y: 0.74 },
+      topLeft: { x: 0.21, y: 0.34 },
+      topRight: { x: 0.85, y: 0.28 },
+      bottomRight: { x: 0.94, y: 0.89 },
+      bottomLeft: { x: 0.11, y: 0.74 },
     },
     farScale: 0.78,
     nearScale: 1.08,
-    baseItemWidthRatio: 0.185,
+    baseItemWidthRatio: 0.165,
   },
   ambient: {
     ambientRgb: [184, 136, 92],

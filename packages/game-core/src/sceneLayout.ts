@@ -25,6 +25,7 @@ export interface SpatialItemInput {
   heightClass: HeightClass;
   physicalScale: number;
   footprintW: number;
+  aspectRatio?: number;
   synergyTags: string[];
 }
 
@@ -41,9 +42,9 @@ export interface PlacedSceneItem {
 }
 
 const HEIGHT_BANDS: Record<HeightClass, readonly [number, number]> = {
-  tall: [0.22, 0.38],
-  medium: [0.42, 0.64],
-  low: [0.56, 0.88],
+  tall: [0.18, 0.36],
+  medium: [0.38, 0.68],
+  low: [0.44, 0.92],
 };
 
 function lerp(a: number, b: number, t: number): number {
@@ -96,7 +97,7 @@ function countSharedSynergies(
   if (a.length === 0 || b.length === 0) return 0;
   let count = 0;
   for (const tag of a) {
-    if (tag === "trap") continue;
+    if (tag === "trap" || tag === "classic") continue;
     if (b.includes(tag)) count += 1;
   }
   return count;
@@ -107,6 +108,26 @@ function getCrowdScale(count: number): number {
   if (count === 4) return 0.94;
   if (count === 5) return 0.89;
   return 0.84;
+}
+
+export function computeRenderedRadii(
+  item: SpatialItemInput,
+  surface: PerspectiveSurface,
+  v: number,
+  crowdScale: number,
+): { rx: number; ry: number } {
+  const aspect = Math.max(0.28, item.aspectRatio ?? 1.0);
+  const sizeRef =
+    surface.baseItemWidthRatio *
+    item.physicalScale *
+    lerp(surface.farScale, surface.nearScale, v) *
+    crowdScale;
+  const renderedW = sizeRef * Math.sqrt(aspect);
+  const renderedH = (sizeRef / Math.sqrt(aspect)) * (16 / 9);
+  return {
+    rx: 0.5 * renderedW * 0.95,
+    ry: 0.5 * renderedH * 0.72,
+  };
 }
 
 export function computeDynamicSceneLayout(
@@ -127,7 +148,7 @@ export function computeDynamicSceneLayout(
         ? lerp(vMin, vMax, 0.72)
         : first.heightClass === "medium"
           ? lerp(vMin, vMax, 0.5)
-          : lerp(vMin, vMax, 0.25);
+          : lerp(vMin, vMax, 0.35);
     const pt = mapQuadUV(surface, u, v);
     const scale =
       first.physicalScale *
@@ -197,8 +218,8 @@ export function computeDynamicSceneLayout(
     };
   });
 
-  const uMin = count === 2 ? 0.28 : 0.12;
-  const uMax = count === 2 ? 0.72 : 0.88;
+  const uMin = count === 2 ? 0.28 : 0.1;
+  const uMax = count === 2 ? 0.72 : 0.9;
 
   for (const [hClass, indices] of bandOrder.entries()) {
     const [vMin, vMax] = HEIGHT_BANDS[hClass];
@@ -213,8 +234,12 @@ export function computeDynamicSceneLayout(
       const baseV =
         m === 1
           ? lerp(vMin, vMax, hClass === "tall" ? 0.55 : 0.48)
-          : lerp(vMin, vMax, 0.25 + ((pos % 2) * 0.45 + rng() * 0.15));
-      target.u = clamp(baseU + jitterU, 0.1, 0.9);
+          : lerp(
+              vMin,
+              vMax,
+              pos % 2 === 0 ? 0.24 + rng() * 0.12 : 0.74 + rng() * 0.12,
+            );
+      target.u = clamp(baseU + jitterU, 0.07, 0.93);
       target.v = clamp(baseV, vMin, vMax);
     });
   }
@@ -234,14 +259,13 @@ export function computeDynamicSceneLayout(
     }
   }
 
-  const iterations = 56;
+  const iterations = 64;
   for (let iter = 0; iter < iterations; iter += 1) {
     for (let i = 0; i < count; i += 1) {
       const pi = particles[i];
       if (!pi) continue;
-      // Very gentle centering only when there are <= 2 items
       if (count <= 2) {
-        pi.u += (0.5 - pi.u) * 0.003;
+        pi.u += (0.5 - pi.u) * 0.002;
       }
 
       for (let j = i + 1; j < count; j += 1) {
@@ -252,11 +276,20 @@ export function computeDynamicSceneLayout(
           pj.item.synergyTags,
         );
         if (syn > 0) {
-          const du = pj.u - pi.u;
-          const dv = pj.v - pi.v;
-          const uvDist = Math.hypot(du, dv);
-          if (uvDist > 0.28) {
-            const pull = Math.min(0.035, 0.012 * syn);
+          const ptI = mapQuadUV(surface, pi.u, pi.v);
+          const ptJ = mapQuadUV(surface, pj.u, pj.v);
+          const rI = computeRenderedRadii(pi.item, surface, pi.v, crowdScale);
+          const rJ = computeRenderedRadii(pj.item, surface, pj.v, crowdScale);
+          const minRx = rI.rx + rJ.rx + 0.022;
+          const minRy = rI.ry + rJ.ry + 0.02;
+          const normDist = Math.hypot(
+            (ptJ.x - ptI.x) / minRx,
+            (ptJ.y - ptI.y) / minRy,
+          );
+          if (normDist > 1.35) {
+            const pull = Math.min(0.018, 0.008 * syn);
+            const du = pj.u - pi.u;
+            const dv = pj.v - pi.v;
             pi.u += du * pull;
             pj.u -= du * pull;
             pi.v += dv * (pull * 0.25);
@@ -266,9 +299,9 @@ export function computeDynamicSceneLayout(
 
         if (pi.item.heightClass !== pj.item.heightClass) {
           const du = pi.u - pj.u;
-          if (Math.abs(du) < 0.13) {
+          if (Math.abs(du) < 0.12) {
             const dir = du >= 0 ? 1 : -1;
-            const nudge = (0.13 - Math.abs(du)) * 0.28 * dir;
+            const nudge = (0.12 - Math.abs(du)) * 0.22 * dir;
             pi.u += nudge;
             pj.u -= nudge;
           }
@@ -285,24 +318,11 @@ export function computeDynamicSceneLayout(
         const ptI = mapQuadUV(surface, pi.u, pi.v);
         const ptJ = mapQuadUV(surface, pj.u, pj.v);
 
-        const wI =
-          surface.baseItemWidthRatio *
-          pi.item.physicalScale *
-          lerp(surface.farScale, surface.nearScale, pi.v) *
-          crowdScale;
-        const wJ =
-          surface.baseItemWidthRatio *
-          pj.item.physicalScale *
-          lerp(surface.farScale, surface.nearScale, pj.v) *
-          crowdScale;
+        const rI = computeRenderedRadii(pi.item, surface, pi.v, crowdScale);
+        const rJ = computeRenderedRadii(pj.item, surface, pj.v, crowdScale);
 
-        const rxI = 0.5 * wI * Math.max(0.75, pi.item.footprintW);
-        const rxJ = 0.5 * wJ * Math.max(0.75, pj.item.footprintW);
-        const ryI = rxI * 0.55;
-        const ryJ = rxJ * 0.55;
-
-        const minRx = rxI + rxJ + 0.036;
-        const minRy = ryI + ryJ + 0.028;
+        const minRx = rI.rx + rJ.rx + 0.022;
+        const minRy = rI.ry + rJ.ry + 0.02;
 
         let dx = ptJ.x - ptI.x;
         let dy = ptJ.y - ptI.y;
@@ -313,12 +333,13 @@ export function computeDynamicSceneLayout(
 
         const normDist = Math.hypot(dx / minRx, dy / minRy);
         if (normDist < 1.0) {
-          const overlap = 1.0 - normDist;
-          const pushX = (dx / Math.max(1e-4, normDist)) * overlap * 0.6;
-          const pushY = (dy / Math.max(1e-4, normDist)) * overlap * 0.6;
+          const nx = dx / minRx / Math.max(1e-4, normDist);
+          const ny = dy / minRy / Math.max(1e-4, normDist);
+          const sepX = nx * minRx * (1.0 - normDist);
+          const sepY = ny * minRy * (1.0 - normDist);
 
-          const du = pushX / quadSpanX;
-          const dv = pushY / quadSpanY;
+          const du = (sepX * 0.5 * 0.65) / quadSpanX;
+          const dv = (sepY * 0.5 * 0.65) / quadSpanY;
           pi.u -= du;
           pj.u += du;
           pi.v -= dv;
@@ -328,7 +349,7 @@ export function computeDynamicSceneLayout(
     }
 
     for (const p of particles) {
-      p.u = clamp(p.u, 0.1, 0.9);
+      p.u = clamp(p.u, 0.07, 0.93);
       p.v = clamp(p.v, p.vMin, p.vMax);
     }
   }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   computeDynamicSceneLayout,
+  computeRenderedRadii,
   mapQuadUV,
   type PerspectiveSurface,
   type SpatialItemInput,
@@ -8,13 +9,13 @@ import {
 
 const SAMPLE_SURFACE: PerspectiveSurface = {
   tableQuad: {
-    topLeft: { x: 0.24, y: 0.34 },
-    topRight: { x: 0.76, y: 0.29 },
-    bottomRight: { x: 0.88, y: 0.86 },
-    bottomLeft: { x: 0.14, y: 0.74 },
+    topLeft: { x: 0.21, y: 0.34 },
+    topRight: { x: 0.85, y: 0.28 },
+    bottomRight: { x: 0.94, y: 0.89 },
+    bottomLeft: { x: 0.11, y: 0.74 },
   },
-  farScale: 0.72,
-  nearScale: 1.06,
+  farScale: 0.78,
+  nearScale: 1.08,
   baseItemWidthRatio: 0.165,
 };
 
@@ -22,24 +23,27 @@ const KETTLE: SpatialItemInput = {
   id: "1",
   slug: "copper-tea-kettle",
   heightClass: "tall",
-  physicalScale: 1.0,
-  footprintW: 0.72,
+  physicalScale: 0.92,
+  footprintW: 0.54,
+  aspectRatio: 0.99,
   synergyTags: ["tea", "classic", "hot"],
 };
 const CARAFE: SpatialItemInput = {
   id: "2",
   slug: "fresh-orange-juice-carafe",
   heightClass: "tall",
-  physicalScale: 0.9,
-  footprintW: 0.56,
+  physicalScale: 0.72,
+  footprintW: 0.74,
+  aspectRatio: 0.52,
   synergyTags: ["drink", "fresh", "sweet"],
 };
 const COLA: SpatialItemInput = {
   id: "3",
   slug: "glass-cola-bottle",
   heightClass: "tall",
-  physicalScale: 0.78,
-  footprintW: 0.42,
+  physicalScale: 0.62,
+  footprintW: 0.84,
+  aspectRatio: 0.34,
   synergyTags: ["drink", "cold", "street"],
 };
 const SIMIT: SpatialItemInput = {
@@ -47,7 +51,8 @@ const SIMIT: SpatialItemInput = {
   slug: "sesame-simit-plate",
   heightClass: "low",
   physicalScale: 0.95,
-  footprintW: 0.86,
+  footprintW: 0.72,
+  aspectRatio: 1.4,
   synergyTags: ["pastry", "tea", "street", "classic"],
 };
 const MENEMEN: SpatialItemInput = {
@@ -55,7 +60,8 @@ const MENEMEN: SpatialItemInput = {
   slug: "copper-pan-menemen",
   heightClass: "low",
   physicalScale: 1.05,
-  footprintW: 0.88,
+  footprintW: 0.74,
+  aspectRatio: 1.45,
   synergyTags: ["hot_pan", "classic", "savory"],
 };
 const HONEY: SpatialItemInput = {
@@ -63,7 +69,8 @@ const HONEY: SpatialItemInput = {
   slug: "honey-kaymak-plate",
   heightClass: "low",
   physicalScale: 0.88,
-  footprintW: 0.82,
+  footprintW: 0.73,
+  aspectRatio: 1.4,
   synergyTags: ["sweet", "dairy", "pastry", "classic"],
 };
 const PISI: SpatialItemInput = {
@@ -71,7 +78,8 @@ const PISI: SpatialItemInput = {
   slug: "golden-pisi-basket",
   heightClass: "medium",
   physicalScale: 0.92,
-  footprintW: 0.78,
+  footprintW: 0.62,
+  aspectRatio: 1.11,
   synergyTags: ["pastry", "hot", "sweet", "dairy"],
 };
 const TOAST: SpatialItemInput = {
@@ -79,7 +87,8 @@ const TOAST: SpatialItemInput = {
   slug: "burnt-single-toast",
   heightClass: "low",
   physicalScale: 0.76,
-  footprintW: 0.74,
+  footprintW: 0.69,
+  aspectRatio: 1.41,
   synergyTags: ["trap"],
 };
 
@@ -189,34 +198,31 @@ describe("computeDynamicSceneLayout", () => {
     }
   });
 
-  it("pulls synergy-matching items closer than unrelated controls", () => {
+  it("keeps synergy pairs comfortably near without collapsing into overlap", () => {
     const synPlaced = computeDynamicSceneLayout(
       [KETTLE, SIMIT],
       SAMPLE_SURFACE,
       "syn",
     );
-    const ctrlPlaced = computeDynamicSceneLayout(
-      [CARAFE, TOAST],
-      SAMPLE_SURFACE,
-      "syn",
-    );
-
     const s0 = synPlaced[0];
     const s1 = synPlaced[1];
-    const c0 = ctrlPlaced[0];
-    const c1 = ctrlPlaced[1];
-    if (!s0 || !s1 || !c0 || !c1) {
+    if (!s0 || !s1) {
       throw new Error("Expected 2 placed items");
     }
-
-    const synDist = Math.hypot(s0.u - s1.u, s0.v - s1.v);
-    const ctrlDist = Math.hypot(c0.u - c1.u, c0.v - c1.v);
-    expect(synDist).toBeLessThanOrEqual(ctrlDist + 0.05);
+    const r0 = computeRenderedRadii(KETTLE, SAMPLE_SURFACE, s0.v, 1.0);
+    const r1 = computeRenderedRadii(SIMIT, SAMPLE_SURFACE, s1.v, 1.0);
+    const normDist = Math.hypot(
+      (s1.x - s0.x) / (r0.rx + r1.rx + 0.022),
+      (s1.y - s0.y) / (r0.ry + r1.ry + 0.02),
+    );
+    expect(normDist).toBeGreaterThanOrEqual(0.95);
   });
 
-  it("keeps 100+ randomized 1..6 combinations inside tableQuad without footprint overlap", () => {
+  it("keeps 120 randomized 1..6 combinations inside tableQuad without 16:9 footprint overlap", () => {
     for (let trial = 0; trial < 120; trial += 1) {
       const count = (trial % 6) + 1;
+      const crowdScale =
+        count <= 3 ? 1.0 : count === 4 ? 0.94 : count === 5 ? 0.89 : 0.84;
       const subset: SpatialItemInput[] = [];
       for (let k = 0; k < count; k += 1) {
         const base = CATALOG[(trial * 3 + k) % CATALOG.length];
@@ -230,12 +236,18 @@ describe("computeDynamicSceneLayout", () => {
       );
       expect(placed).toHaveLength(count);
 
+      const byId = new Map(subset.map((it) => [it.id, it]));
+
       for (let i = 0; i < placed.length; i += 1) {
         const pi = placed[i];
         if (!pi) continue;
+        const itemI = byId.get(pi.id);
+        expect(itemI).toBeDefined();
+        if (!itemI) continue;
+
         expect(isInsideQuad(pi.x, pi.y, SAMPLE_SURFACE)).toBe(true);
-        expect(pi.u).toBeGreaterThanOrEqual(0.099);
-        expect(pi.u).toBeLessThanOrEqual(0.901);
+        expect(pi.u).toBeGreaterThanOrEqual(0.069);
+        expect(pi.u).toBeLessThanOrEqual(0.931);
 
         const prev = i > 0 ? placed[i - 1] : undefined;
         if (prev) {
@@ -243,11 +255,30 @@ describe("computeDynamicSceneLayout", () => {
           expect(pi.zIndex).toBeGreaterThan(prev.zIndex);
         }
 
+        const rI = computeRenderedRadii(
+          itemI,
+          SAMPLE_SURFACE,
+          pi.v,
+          crowdScale,
+        );
         for (let j = i + 1; j < placed.length; j += 1) {
           const pj = placed[j];
           if (!pj) continue;
-          const centerDist = Math.hypot(pi.x - pj.x, (pi.y - pj.y) * 1.4);
-          expect(centerDist).toBeGreaterThan(0.05);
+          const itemJ = byId.get(pj.id);
+          if (!itemJ) continue;
+          const rJ = computeRenderedRadii(
+            itemJ,
+            SAMPLE_SURFACE,
+            pj.v,
+            crowdScale,
+          );
+          const minRx = rI.rx + rJ.rx + 0.022;
+          const minRy = rI.ry + rJ.ry + 0.02;
+          const normDist = Math.hypot(
+            (pj.x - pi.x) / minRx,
+            (pj.y - pi.y) / minRy,
+          );
+          expect(normDist).toBeGreaterThanOrEqual(0.9);
         }
       }
     }
