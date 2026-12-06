@@ -134,11 +134,26 @@ overbid/
 ├── tools/
 │   └── pipeline/               # Python (uv) batch theme generator, BiRefNet/WebP processor, R2 publisher & DeepEval suite
 ├── docs/                       # System architecture, invariants, milestone state & archived task plans
+├── AGENTS.md                   # Budgeted (<150-line) AI agent harness entrypoint
+├── .agents/skills/             # 4 on-demand domain skills + offloaded references
 ├── .github/workflows/          # ci.yml, deploy.yml, llm-evals.yml
 └── .githooks/                  # Secret scan, Biome + core test pre-commit & Conventional Commits check
 ```
 
 </details>
+
+---
+
+## AI Agent Context & Harness Architecture
+
+Rather than bloating context windows with monolithic instruction files, `overbid` uses a budgeted, progressive-disclosure context architecture paired with mechanical guardrails. Human-defined invariants are enforced by hooks, static boundary tests, and automated quality gates instead of relying on prompt memory alone.
+
+| Layer | Artifact | Design & Enforcement |
+| :--- | :--- | :--- |
+| **Root Entrypoint** | [`AGENTS.md`](AGENTS.md) (`25` lines; `<150`-line cap) | Always-loaded pointer with reading order, workspace commands, 6 core invariants, and on-demand skill triggers. |
+| **Living State** | [`docs/NOW.md`](docs/NOW.md) (`27` lines / `~4.1 KB`; `<60`-line, `<5 KB` cap) | Fresh milestone snapshot, live URL, shipped tasks, and next priorities so new sessions orient without chat history. |
+| **On-Demand Domain Skills** | [`.agents/skills/`](.agents/skills/) (`4` skills + offloaded `references/`) | Scoped instructions loaded only when touching Durable Objects (`cf-do-rules`), pure engine tests (`game-core-testing`), 2.5D Canvas quality (`scene-25d-quality`), or DSLR/BiRefNet asset production (`theme-asset-production`). |
+| **Mechanical Guardrails & Plan Lifecycle** | `.githooks/`, `protocol.test.ts`, `sceneQualityGate.test.ts`, `docs/plans/` | Enforces invariants in code rather than prose: pre-commit secret scan/Biome/core tests, static zero-platform-import boundary check in `packages/game-core`, Red-First 2.5D regression tests, and zero-history executable plans rotated into `docs/plans/archive/` (`10` archived). |
 
 ---
 
@@ -180,3 +195,4 @@ uv --directory tools/pipeline run pytest -m "not live_llm"   # Offline pipeline 
 
 - [System Architecture](docs/ARCHITECTURE.md) — End-to-end topology, auction state machine, Zod protocol, DO/D1/R2 schemas, and CI/CD pipeline.
 - [Engineering Invariants](docs/INVARIANTS.md) — Non-negotiable security, Durable Object hibernation, LLM fairness, and Canvas CORS rules.
+- [Agent Harness Entrypoint](AGENTS.md) — Root context budget, reading order, and on-demand skill triggers.
