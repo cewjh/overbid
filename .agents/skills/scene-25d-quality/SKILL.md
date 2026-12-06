@@ -12,6 +12,7 @@ Apply this skill whenever adding or modifying 2.5D live scenes (`packages/game-c
 - Calibrate perspective depth bounds (`farScale` / `nearScale`) so depth scaling never inverts relative real-world dimensions within a zone (`1.12×` larger real object must stay visibly larger or near parity even in the back row).
 - Apply horizontal foreshortening (`foreshortening`) for wide/deep floor or ground props tilted into the camera plane (e.g., mattresses, rugs, boats) so `realSizeCm` reflects their projected footprint rather than unprojected top-down length.
 - Group items cleanly across multi-zone surfaces (`surfaceZones` in config), marking water surfaces with `isWaterZone: true` for inverted wave reflections.
+- For stacked/woven surfaces (`layoutMode: "layered_stack"`), define `boundaryPolygon` + `layerBand` (`base_bed < core < topping < sauce`) cleanly across [`polygonGeometry.ts`](../../../packages/game-core/src/polygonGeometry.ts), [`layeredLayout.ts`](../../../packages/game-core/src/layeredLayout.ts), and [`drizzle.ts`](../../../apps/web/src/client/scene25d/drizzle.ts); keep `EXACT_CENTER_STACK` and `LAYER_ORDER_VIOLATION` passing alongside scatter checks.
 
 ## 2. Safari / iOS-Safe Canvas 2D Rendering
 - NEVER use `ctx.filter = "blur(...)"` (unsupported or inconsistent on Safari/WebKit).

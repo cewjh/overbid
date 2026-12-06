@@ -1,6 +1,6 @@
 # Active Plan — Legendary Cigkofte Wrap (`cigkofte-durum`) & Layered-Stack 2.5D Engine Mode
 
-- **Status:** Verified Local — ready for Keep/Push sign-off (`exp/cigkofte-layered-scene`)
+- **Status:** Shipped to Production — `main`
 - **Milestone Target:** General-purpose `layered_stack` 2.5D composition mode (modular `polygonGeometry.ts` + `layeredLayout.ts` + `drizzle.ts`, Bridson Poisson-disk scattering inside `boundaryPolygon`, interleaved Z-order, rotation/flip transforms, 2-pass micro contact shadows, Safari-safe procedural glossy Bezier sauce drizzle) validated via `cigkofte-durum` (16 items, hybrid `wrap_interior` + `counter_side` zones).
 - **Depends On:** [`packages/game-core/src/sceneLayout.ts`](../../../packages/game-core/src/sceneLayout.ts), [`packages/game-core/src/polygonGeometry.ts`](../../../packages/game-core/src/polygonGeometry.ts), [`packages/game-core/src/layeredLayout.ts`](../../../packages/game-core/src/layeredLayout.ts), [`packages/game-core/src/sceneQuality.ts`](../../../packages/game-core/src/sceneQuality.ts), [`apps/web/src/client/scene25d/renderer.ts`](../../../apps/web/src/client/scene25d/renderer.ts), [`apps/web/src/client/scene25d/drizzle.ts`](../../../apps/web/src/client/scene25d/drizzle.ts)
 
