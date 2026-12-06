@@ -227,7 +227,7 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
             <h2 className="font-display text-xl font-semibold text-ink mb-3">
               {translate(locale, "lobby.theme")}
             </h2>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {displayThemes.map((theme) => {
                 const selected = roomState.settings.themeSlug === theme.slug;
                 return (
