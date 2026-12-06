@@ -183,14 +183,6 @@ uv --directory tools/pipeline run pytest -m "not live_llm"   # Offline pipeline 
 
 ---
 
-## Roadmap & Current Focus
-
-- **Automated GitHub Actions Production Deploys:** Wire repository `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) to activate hands-off D1 migration + Worker deploys on merge to `main`.
-- **AI Final Scene Render Tuning:** Monitor multi-provider (`workers-ai` → `gemini` → `fal`) render latency and compositional fidelity across all 9 live themes.
-- **New 2.5D Themes & Daily Draft:** Expand real-time 2.5D scene themes and ship a deterministic seeded Daily Draft mode atop `matchSeed`.
-
----
-
 ## Further Documentation
 
 - [System Architecture](docs/ARCHITECTURE.md) — End-to-end topology, auction state machine, Zod protocol, DO/D1/R2 schemas, and CI/CD pipeline.
