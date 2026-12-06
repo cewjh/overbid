@@ -2,13 +2,16 @@ import { computeLayeredStackLayout, type LayerBand } from "./layeredLayout.js";
 import {
   applyTopHeadroomGuard,
   clamp,
+  computeFootprintHalfWidth,
   computeItemBoxNorm,
   computeRelativeItemScale,
   computeViewportSafetyFactor,
   fnv1a32,
+  getSurfaceBoundaryPolygon,
   lerp,
   mapQuadUV,
   mulberry32,
+  projectUVInsidePolygonFootprint,
   type QuadPoint,
   type TableQuad,
 } from "./polygonGeometry.js";
@@ -20,6 +23,16 @@ export type HeightClass = "tall" | "medium" | "low";
 
 export type SurfaceLayoutMode = "scatter" | "layered_stack";
 
+export type SurfaceMaterial = "solid" | "water";
+
+export interface SurfaceWaterStyle {
+  shadowRgb?: readonly [number, number, number];
+  rippleRgb?: readonly [number, number, number];
+  reflectionAlpha?: number;
+  rippleAlpha?: number;
+  warmTintScale?: number;
+}
+
 export interface PerspectiveSurface {
   tableQuad: TableQuad;
   farScale: number;
@@ -28,6 +41,17 @@ export interface PerspectiveSurface {
   referenceSizeCm?: number;
   layoutMode?: SurfaceLayoutMode;
   boundaryPolygon?: readonly QuadPoint[];
+  surfaceMaterial?: SurfaceMaterial;
+  waterStyle?: SurfaceWaterStyle;
+  containFootprint?: boolean;
+}
+
+export function shouldContainFootprint(surface: PerspectiveSurface): boolean {
+  if (surface.containFootprint !== undefined) return surface.containFootprint;
+  return (
+    surface.layoutMode !== "layered_stack" &&
+    Boolean(surface.boundaryPolygon && surface.boundaryPolygon.length >= 3)
+  );
 }
 
 export interface SpatialItemInput {
@@ -168,8 +192,8 @@ function computeCoreBoxAt(
   const box = computeItemBoxNorm(scale, aspect, surface.baseItemWidthRatio);
   const x1 = x - box.widthNorm * 0.5;
   const y1 = y - 0.93 * box.heightNorm;
-  const dx = box.widthNorm * 0.12;
-  const dy = box.heightNorm * 0.1;
+  const dx = box.widthNorm * 0.08;
+  const dy = box.heightNorm * 0.08;
   const cx1 = x1 + dx;
   const cx2 = Math.max(cx1, x1 + box.widthNorm - dx);
   const cy1 = y1 + dy;
@@ -261,6 +285,7 @@ interface PbdPassResult {
   maxPairOverlap: number;
   minVisibleRatio: number;
   viewportClipFactor: number;
+  footprintFitFactor: number;
 }
 
 function runPbdPass(
@@ -466,7 +491,7 @@ function runPbdPass(
           const interArea = (ix2 - ix1) * (iy2 - iy1);
           const minCoreArea = Math.max(1e-6, Math.min(boxI.area, boxJ.area));
           const overlapRatio = interArea / minCoreArea;
-          if (overlapRatio > 0.08) {
+          if (overlapRatio > 0.03) {
             const penX = ix2 - ix1;
             const penY = iy2 - iy1;
             const centerI = (boxI.x1 + boxI.x2) * 0.5;
@@ -481,7 +506,7 @@ function runPbdPass(
                   : -1;
             const sameBand = pi.item.heightClass === pj.item.heightClass;
             if (!sameBand || penX <= penY * 1.65) {
-              const pushU = clamp((penX * 0.44) / quadSpanX, 0.01, 0.048);
+              const pushU = clamp((penX * 0.48) / quadSpanX, 0.01, 0.052);
               pi.u -= pushU * xDir;
               pj.u += pushU * xDir;
             }
@@ -490,37 +515,104 @@ function runPbdPass(
               const pushV = clamp((penY * 0.28) / quadSpanY, 0.004, 0.025);
               pi.v -= pushV * yDir;
               pj.v += pushV * yDir;
+            } else if (!sameBand && overlapRatio > 0.12) {
+              const yDir = boxJ.y >= boxI.y ? 1 : -1;
+              const pushV = clamp((penY * 0.18) / quadSpanY, 0.003, 0.016);
+              pi.v -= pushV * yDir;
+              pj.v += pushV * yDir;
             }
           }
         }
       }
     }
 
-    // 3. Whole-group centroid balancing + soft viewport-edge containment
+    // 3. Whole-group centroid balancing + polygon footprint / viewport-edge containment
+    const containFootprint = shouldContainFootprint(surface);
+    const boundaryPoly = containFootprint
+      ? getSurfaceBoundaryPolygon(surface)
+      : null;
+
     let sumU = 0;
     for (const p of particles) sumU += p.u;
     const meanU = sumU / count;
     const shiftU = (0.5 - meanU) * 0.04;
     for (const p of particles) {
-      p.u = clamp(p.u + shiftU, 0.07, 0.93);
-      p.v = clamp(p.v, p.vMin, p.vMax);
-      const pt = mapQuadUV(surface, p.u, p.v);
-      const scale =
-        computeRelativeItemScale(p.item, surface.referenceSizeCm) *
-        lerp(surface.farScale, surface.nearScale, p.v) *
-        zoom;
-      const box = computeItemBoxNorm(
-        scale,
-        p.item.aspectRatio ?? 1.0,
-        surface.baseItemWidthRatio,
-      );
-      if (pt.x - box.widthNorm * 0.5 < 0.015) {
-        p.u = clamp(p.u + 0.025, 0.07, 0.93);
-      } else if (pt.x + box.widthNorm * 0.5 > 0.985) {
-        p.u = clamp(p.u - 0.025, 0.07, 0.93);
-      }
-      if (pt.y + box.heightNorm * 0.07 > 0.98) {
-        p.v = clamp(p.v - 0.02, p.vMin, p.vMax);
+      if (containFootprint && boundaryPoly) {
+        p.u = clamp(p.u + shiftU, 0.02, 0.98);
+        p.v = clamp(p.v, p.vMin, p.vMax);
+        const scale =
+          computeRelativeItemScale(p.item, surface.referenceSizeCm) *
+          lerp(surface.farScale, surface.nearScale, p.v) *
+          zoom;
+        const box = computeItemBoxNorm(
+          scale,
+          p.item.aspectRatio ?? 1.0,
+          surface.baseItemWidthRatio,
+        );
+        const halfBaseW = computeFootprintHalfWidth(
+          box.widthNorm,
+          p.item.footprintW,
+        );
+        const proj = projectUVInsidePolygonFootprint(
+          surface,
+          boundaryPoly,
+          p.u,
+          p.v,
+          p.vMin,
+          p.vMax,
+          halfBaseW,
+        );
+        p.u = proj.u;
+        p.v = proj.v;
+
+        let pt = mapQuadUV(surface, p.u, p.v);
+        let nudged = false;
+        if (pt.x - box.widthNorm * 0.5 < 0.015) {
+          p.u = clamp(p.u + 0.025, 0.02, 0.98);
+          nudged = true;
+        } else if (pt.x + box.widthNorm * 0.5 > 0.985) {
+          p.u = clamp(p.u - 0.025, 0.02, 0.98);
+          nudged = true;
+        }
+        if (pt.y + box.heightNorm * 0.07 > 0.98) {
+          p.v = clamp(p.v - 0.02, p.vMin, p.vMax);
+          nudged = true;
+        }
+        if (nudged) {
+          pt = mapQuadUV(surface, p.u, p.v);
+          const reProj = projectUVInsidePolygonFootprint(
+            surface,
+            boundaryPoly,
+            p.u,
+            p.v,
+            p.vMin,
+            p.vMax,
+            halfBaseW,
+          );
+          p.u = reProj.u;
+          p.v = reProj.v;
+        }
+      } else {
+        p.u = clamp(p.u + shiftU, 0.07, 0.93);
+        p.v = clamp(p.v, p.vMin, p.vMax);
+        const pt = mapQuadUV(surface, p.u, p.v);
+        const scale =
+          computeRelativeItemScale(p.item, surface.referenceSizeCm) *
+          lerp(surface.farScale, surface.nearScale, p.v) *
+          zoom;
+        const box = computeItemBoxNorm(
+          scale,
+          p.item.aspectRatio ?? 1.0,
+          surface.baseItemWidthRatio,
+        );
+        if (pt.x - box.widthNorm * 0.5 < 0.015) {
+          p.u = clamp(p.u + 0.025, 0.07, 0.93);
+        } else if (pt.x + box.widthNorm * 0.5 > 0.985) {
+          p.u = clamp(p.u - 0.025, 0.07, 0.93);
+        }
+        if (pt.y + box.heightNorm * 0.07 > 0.98) {
+          p.v = clamp(p.v - 0.02, p.vMin, p.vMax);
+        }
       }
     }
   }
@@ -528,8 +620,14 @@ function runPbdPass(
   let minNormDist = Number.POSITIVE_INFINITY;
   let headroomFactor = 1;
   let viewportClipFactor = 1;
+  let footprintFitFactor = 1;
   let maxPairOverlap = 0;
   let minVisibleRatio = 1;
+
+  const containFootprint = shouldContainFootprint(surface);
+  const boundaryPoly = containFootprint
+    ? getSurfaceBoundaryPolygon(surface)
+    : null;
 
   const coreEntries: CoreBox[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -551,6 +649,27 @@ function runPbdPass(
     );
     if (factorI < headroomFactor) headroomFactor = factorI;
     if (factorI < viewportClipFactor) viewportClipFactor = factorI;
+    if (containFootprint && boundaryPoly) {
+      const boxI = computeItemBoxNorm(
+        scaleI,
+        pi.item.aspectRatio ?? 1.0,
+        surface.baseItemWidthRatio,
+      );
+      const halfBaseW = computeFootprintHalfWidth(
+        boxI.widthNorm,
+        pi.item.footprintW,
+      );
+      const fit = projectUVInsidePolygonFootprint(
+        surface,
+        boundaryPoly,
+        pi.u,
+        pi.v,
+        pi.vMin,
+        pi.vMax,
+        halfBaseW,
+      ).fitFactor;
+      if (fit < footprintFitFactor) footprintFitFactor = fit;
+    }
     coreEntries.push(
       computeCoreBoxAt(ptI.x, ptI.y, scaleI, pi.item, surface).core,
     );
@@ -615,6 +734,7 @@ function runPbdPass(
     maxPairOverlap,
     minVisibleRatio,
     viewportClipFactor,
+    footprintFitFactor,
   };
 }
 
@@ -651,17 +771,65 @@ export function computeDynamicSceneLayout(
 
   if (items.length === 1) {
     const [vMin, vMax] = effectiveBands[first.heightClass];
-    const u = 0.5;
-    const v =
+    let u = 0.5;
+    let v =
       first.heightClass === "tall"
         ? lerp(vMin, vMax, 0.72)
         : first.heightClass === "medium"
           ? lerp(vMin, vMax, 0.5)
           : lerp(vMin, vMax, 0.35);
-    const pt = mapQuadUV(surface, u, v);
     const relScale = computeRelativeItemScale(first, surface.referenceSizeCm);
-    const scale =
-      relScale * lerp(surface.farScale, surface.nearScale, v) * zoom;
+    let scale = relScale * lerp(surface.farScale, surface.nearScale, v) * zoom;
+
+    if (shouldContainFootprint(surface)) {
+      const boundaryPoly = getSurfaceBoundaryPolygon(surface);
+      const box = computeItemBoxNorm(
+        scale,
+        first.aspectRatio ?? 1.0,
+        surface.baseItemWidthRatio,
+      );
+      const halfBaseW = computeFootprintHalfWidth(
+        box.widthNorm,
+        first.footprintW,
+      );
+      const proj = projectUVInsidePolygonFootprint(
+        surface,
+        boundaryPoly,
+        u,
+        v,
+        vMin,
+        vMax,
+        halfBaseW,
+      );
+      u = proj.u;
+      v = proj.v;
+      scale = relScale * lerp(surface.farScale, surface.nearScale, v) * zoom;
+      if (proj.fitFactor < 0.995) {
+        scale *= proj.fitFactor * 0.97;
+        const shrunkBox = computeItemBoxNorm(
+          scale,
+          first.aspectRatio ?? 1.0,
+          surface.baseItemWidthRatio,
+        );
+        const shrunkHalf = computeFootprintHalfWidth(
+          shrunkBox.widthNorm,
+          first.footprintW,
+        );
+        const reProj = projectUVInsidePolygonFootprint(
+          surface,
+          boundaryPoly,
+          u,
+          v,
+          vMin,
+          vMax,
+          shrunkHalf,
+        );
+        u = reProj.u;
+        v = reProj.v;
+      }
+    }
+
+    const pt = mapQuadUV(surface, u, v);
     const single: PlacedSceneItem[] = [
       {
         id: first.id,
@@ -691,20 +859,28 @@ export function computeDynamicSceneLayout(
   );
   for (
     let attempt = 0;
-    attempt < 4 &&
+    attempt < 5 &&
     (pass.minNormDist < 0.96 ||
       pass.headroomFactor < 0.99 ||
       pass.viewportClipFactor < 0.99 ||
-      pass.maxPairOverlap > 0.3 ||
-      pass.minVisibleRatio < 0.68);
+      pass.footprintFitFactor < 0.995 ||
+      pass.maxPairOverlap > 0.2 ||
+      pass.minVisibleRatio < 0.76);
     attempt += 1
   ) {
     const distScale =
       pass.minNormDist < 0.96 ? clamp(pass.minNormDist * 0.96, 0.8, 0.93) : 1;
     const visScale =
-      pass.maxPairOverlap > 0.3 || pass.minVisibleRatio < 0.68 ? 0.86 : 1;
+      pass.maxPairOverlap > 0.2 || pass.minVisibleRatio < 0.76 ? 0.88 : 1;
+    const footprintScale =
+      pass.footprintFitFactor < 0.995
+        ? clamp(pass.footprintFitFactor * 0.96, 0.72, 0.95)
+        : 1;
     const frameScale = Math.min(pass.headroomFactor, pass.viewportClipFactor);
-    zoom = Math.max(0.5, zoom * Math.min(distScale, visScale, frameScale));
+    zoom = Math.max(
+      0.45,
+      zoom * Math.min(distScale, visScale, frameScale, footprintScale),
+    );
     pass = runPbdPass(
       items,
       surface,

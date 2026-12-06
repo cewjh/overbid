@@ -375,3 +375,123 @@ export function applyTopHeadroomGuard(
     }
   }
 }
+
+export function computeFootprintHalfWidth(
+  widthNorm: number,
+  footprintW = 0.78,
+): number {
+  return widthNorm * clamp(footprintW, 0.35, 1.0) * 0.44;
+}
+
+export function projectUVInsidePolygonFootprint(
+  surface: { tableQuad: TableQuad },
+  polygon: readonly QuadPoint[],
+  u: number,
+  v: number,
+  vMin: number,
+  vMax: number,
+  halfBaseW: number,
+): { u: number; v: number; fitFactor: number } {
+  const solveUAtV = (vCur: number, targetX: number): number => {
+    const leftX = lerp(
+      surface.tableQuad.topLeft.x,
+      surface.tableQuad.bottomLeft.x,
+      vCur,
+    );
+    const rightX = lerp(
+      surface.tableQuad.topRight.x,
+      surface.tableQuad.bottomRight.x,
+      vCur,
+    );
+    return clamp(
+      (targetX - leftX) / Math.max(1e-5, rightX - leftX),
+      0.02,
+      0.98,
+    );
+  };
+
+  let curV = clamp(v, vMin, vMax);
+  let pt = mapQuadUV(surface, u, curV);
+  let chord = computeHorizontalChord(polygon, pt.y);
+
+  if (!chord || chord.maxX - chord.minX < halfBaseW * 2) {
+    const samples: number[] = [curV];
+    const steps = 10;
+    for (let i = 0; i <= steps; i += 1) {
+      samples.push(lerp(vMin, vMax, i / steps));
+    }
+
+    let bestValidV: number | null = null;
+    let bestValidDist = Number.POSITIVE_INFINITY;
+    let bestWideV: number | null = null;
+    let bestSpan = -1;
+
+    for (const vCand of samples) {
+      const yCand = mapQuadUV(surface, 0.5, vCand).y;
+      const cCand = computeHorizontalChord(polygon, yCand);
+      if (!cCand) continue;
+      const spanCand = cCand.maxX - cCand.minX;
+      if (spanCand >= halfBaseW * 2) {
+        const dist = Math.abs(vCand - curV);
+        if (dist < bestValidDist) {
+          bestValidDist = dist;
+          bestValidV = vCand;
+        }
+      }
+      if (spanCand > bestSpan) {
+        bestSpan = spanCand;
+        bestWideV = vCand;
+      }
+    }
+
+    const pickedV = bestValidV ?? bestWideV;
+    if (pickedV !== null) {
+      curV = clamp(pickedV, vMin, vMax);
+      pt = mapQuadUV(surface, u, curV);
+      chord = computeHorizontalChord(polygon, pt.y);
+    }
+  }
+
+  if (!chord) {
+    const snapped = findClosestPolygonPoint(pt.x, pt.y, polygon);
+    return {
+      u: solveUAtV(curV, snapped.x),
+      v: clamp(curV, vMin, vMax),
+      fitFactor: 0.75,
+    };
+  }
+
+  const span = chord.maxX - chord.minX;
+  const margin = 0.002;
+  const reqHalf = halfBaseW + margin;
+  const safeMinX = chord.minX + reqHalf;
+  const safeMaxX = chord.maxX - reqHalf;
+  const fitFactor =
+    safeMinX <= safeMaxX
+      ? 1
+      : clamp(span / Math.max(1e-5, reqHalf * 2), 0.5, 1);
+  const targetX =
+    safeMinX <= safeMaxX
+      ? clamp(pt.x, safeMinX, safeMaxX)
+      : (chord.minX + chord.maxX) * 0.5;
+  let uNext = solveUAtV(curV, targetX);
+
+  for (let refine = 0; refine < 4; refine += 1) {
+    const ptRef = mapQuadUV(surface, uNext, curV);
+    const chordRef = computeHorizontalChord(polygon, ptRef.y);
+    if (!chordRef) break;
+    const minRef = chordRef.minX + reqHalf;
+    const maxRef = chordRef.maxX - reqHalf;
+    const targetRef =
+      minRef <= maxRef
+        ? clamp(ptRef.x, minRef, maxRef)
+        : (chordRef.minX + chordRef.maxX) * 0.5;
+    uNext = solveUAtV(curV, targetRef);
+  }
+
+  return {
+    u: uNext,
+    v: clamp(curV, vMin, vMax),
+    fitFactor,
+  };
+}

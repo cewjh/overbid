@@ -66,6 +66,7 @@ export function LiveScene25D({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animStatesRef = useRef<Map<string, ItemAnimState>>(new Map());
+  const loadedItemUrlsRef = useRef<Map<string, string>>(new Map());
 
   const [bgImg, setBgImg] = useState<HTMLImageElement | null>(null);
   const [itemImages, setItemImages] = useState<Map<string, HTMLImageElement>>(
@@ -143,6 +144,7 @@ export function LiveScene25D({
     if (!config) return;
     setItemImages(new Map());
     animStatesRef.current.clear();
+    loadedItemUrlsRef.current.clear();
     let active = true;
     const bgUrl = resolveAssetUrl(config.bgKey || bgR2Key);
     void loadCorsImage(bgUrl).then((img) => {
@@ -162,30 +164,42 @@ export function LiveScene25D({
   useEffect(() => {
     if (!config) return;
     let active = true;
-    const missing = entries.filter(
-      (e) => config.items[e.slug] && !itemImages.has(e.slug),
-    );
+    const resolveVersionedItemUrl = (slug: string): string | null => {
+      const meta = config.items[slug];
+      if (!meta) return null;
+      const rawUrl = resolveAssetUrl(meta.sceneR2Key ?? meta.r2Key);
+      const sep = rawUrl.includes("?") ? "&" : "?";
+      return `${rawUrl}${sep}v=${meta.naturalWidth}x${meta.naturalHeight}`;
+    };
+
+    const missing = entries.filter((e) => {
+      const url = resolveVersionedItemUrl(e.slug);
+      if (!url) return false;
+      return (
+        !itemImages.has(e.slug) || loadedItemUrlsRef.current.get(e.slug) !== url
+      );
+    });
     if (missing.length === 0) return;
 
     void Promise.all(
       missing.map(async (entry) => {
-        const meta = config.items[entry.slug];
-        if (!meta) return null;
-        const img = await loadCorsImage(
-          resolveAssetUrl(meta.sceneR2Key ?? meta.r2Key),
-        );
-        return img ? ([entry.slug, img] as const) : null;
+        const versionedUrl = resolveVersionedItemUrl(entry.slug);
+        if (!versionedUrl) return null;
+        const img = await loadCorsImage(versionedUrl);
+        return img ? ([entry.slug, img, versionedUrl] as const) : null;
       }),
     ).then((loaded) => {
       if (!active) return;
       const valid = loaded.filter(
-        (pair): pair is readonly [string, HTMLImageElement] => pair !== null,
+        (pair): pair is readonly [string, HTMLImageElement, string] =>
+          pair !== null,
       );
       if (valid.length === 0) return;
       setItemImages((prev) => {
         const next = new Map(prev);
-        for (const [slug, img] of valid) {
+        for (const [slug, img, versionedUrl] of valid) {
           next.set(slug, img);
+          loadedItemUrlsRef.current.set(slug, versionedUrl);
         }
         return next;
       });

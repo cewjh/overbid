@@ -171,6 +171,42 @@ const LAKESIDE_ITEMS: Record<string, SceneQualityItemInput> = {
     baselineY: 0.9193,
     synergyTags: ["fishing", "lake", "cooking"],
   },
+  "enamel-coffee-kettle": {
+    id: "enamel-coffee-kettle",
+    slug: "enamel-coffee-kettle",
+    zone: "shore_ground",
+    heightClass: "low",
+    physicalScale: 0.52,
+    realSizeCm: 36,
+    footprintW: 0.911,
+    aspectRatio: 0.9646,
+    baselineY: 0.9285,
+    synergyTags: ["cooking", "fire", "classic", "comfort"],
+  },
+  "cedar-wood-canoe": {
+    id: "cedar-wood-canoe",
+    slug: "cedar-wood-canoe",
+    zone: "lake_water",
+    heightClass: "low",
+    physicalScale: 1.28,
+    realSizeCm: 285,
+    footprintW: 0.6808,
+    aspectRatio: 4.8148,
+    baselineY: 0.937,
+    synergyTags: ["lake", "fishing", "classic", "explore"],
+  },
+  "pink-flamingo-pool-float": {
+    id: "pink-flamingo-pool-float",
+    slug: "pink-flamingo-pool-float",
+    zone: "lake_water",
+    heightClass: "medium",
+    physicalScale: 0.96,
+    realSizeCm: 115,
+    footprintW: 0.8769,
+    aspectRatio: 1.0263,
+    baselineY: 0.9337,
+    synergyTags: ["trap", "lake", "comfort"],
+  },
 };
 
 function requireItem(slug: string): SceneQualityItemInput {
@@ -433,6 +469,144 @@ describe("Lakeside live screenshot regressions — quality gate", () => {
         "shore_ground",
         { minVisibleRatio: 0.85, maxPairOverlapRatio: 0.15 },
       );
+      expect(report.violations).toEqual([]);
+      expect(report.pass).toBe(true);
+    }
+  });
+
+  it("flags OUT_OF_ZONE when a wide scatter item's center is inside boundaryPolygon but its base footprint spills outside", () => {
+    const lakePoly: QuadPoint[] = [
+      { x: 0.53, y: 0.395 },
+      { x: 0.975, y: 0.39 },
+      { x: 0.975, y: 0.735 },
+      { x: 0.92, y: 0.72 },
+      { x: 0.84, y: 0.655 },
+      { x: 0.77, y: 0.59 },
+      { x: 0.705, y: 0.525 },
+      { x: 0.645, y: 0.47 },
+      { x: 0.585, y: 0.425 },
+    ];
+    const lakeSurface: PerspectiveSurface = {
+      tableQuad: {
+        topLeft: { x: 0.53, y: 0.395 },
+        topRight: { x: 0.975, y: 0.39 },
+        bottomRight: { x: 0.975, y: 0.735 },
+        bottomLeft: { x: 0.72, y: 0.69 },
+      },
+      boundaryPolygon: lakePoly,
+      surfaceMaterial: "water",
+      containFootprint: true,
+      farScale: 0.86,
+      nearScale: 1.0,
+      baseItemWidthRatio: 0.125,
+      referenceSizeCm: 175,
+    };
+    const canoe = requireItem("cedar-wood-canoe");
+    // Center (0.77, 0.56) is inside lakePoly (chord minX ≈ 0.740), while left bow extends to ~0.727 < 0.740
+    const spillingPlacement: PlacedSceneItem = {
+      id: canoe.id,
+      slug: canoe.slug,
+      zone: "lake_water",
+      x: 0.77,
+      y: 0.56,
+      scale: 1.25,
+      zIndex: 10,
+      depthV: 0.5,
+      u: 0.27,
+      v: 0.5,
+    };
+    const report = evaluateSceneQuality(
+      [spillingPlacement],
+      [canoe],
+      { lake_water: lakeSurface },
+      "lake_water",
+    );
+    expect(report.pass).toBe(false);
+    expect(report.summary.OUT_OF_ZONE).toBe(1);
+  });
+
+  it("6: Tam Göl Kampı keeps canoe & flamingo inside curved shoreline with zero overlap across 30 seeds", () => {
+    const shorePoly: QuadPoint[] = [
+      { x: 0.06, y: 0.5 },
+      { x: 0.49, y: 0.49 },
+      { x: 0.59, y: 0.55 },
+      { x: 0.68, y: 0.64 },
+      { x: 0.78, y: 0.75 },
+      { x: 0.86, y: 0.93 },
+      { x: 0.06, y: 0.93 },
+    ];
+    const lakePoly: QuadPoint[] = [
+      { x: 0.53, y: 0.395 },
+      { x: 0.975, y: 0.39 },
+      { x: 0.975, y: 0.735 },
+      { x: 0.92, y: 0.72 },
+      { x: 0.84, y: 0.655 },
+      { x: 0.77, y: 0.59 },
+      { x: 0.705, y: 0.525 },
+      { x: 0.645, y: 0.47 },
+      { x: 0.585, y: 0.425 },
+    ];
+    const curvedZones: Record<string, PerspectiveSurface> = {
+      shore_ground: {
+        tableQuad: {
+          topLeft: { x: 0.06, y: 0.5 },
+          topRight: { x: 0.49, y: 0.49 },
+          bottomRight: { x: 0.86, y: 0.93 },
+          bottomLeft: { x: 0.06, y: 0.93 },
+        },
+        boundaryPolygon: shorePoly,
+        surfaceMaterial: "solid",
+        containFootprint: true,
+        farScale: 0.88,
+        nearScale: 1.02,
+        baseItemWidthRatio: 0.175,
+        referenceSizeCm: 115,
+      },
+      lake_water: {
+        tableQuad: {
+          topLeft: { x: 0.53, y: 0.395 },
+          topRight: { x: 0.975, y: 0.39 },
+          bottomRight: { x: 0.975, y: 0.735 },
+          bottomLeft: { x: 0.72, y: 0.69 },
+        },
+        boundaryPolygon: lakePoly,
+        surfaceMaterial: "water",
+        containFootprint: true,
+        farScale: 0.86,
+        nearScale: 1.0,
+        baseItemWidthRatio: 0.125,
+        referenceSizeCm: 175,
+      },
+    };
+    const items = [
+      requireItem("canvas-aframe-tent"),
+      requireItem("wood-burning-camp-stove"),
+      requireItem("stone-ring-campfire"),
+      requireItem("enamel-coffee-kettle"),
+      requireItem("cedar-wood-canoe"),
+      requireItem("pink-flamingo-pool-float"),
+    ];
+    for (let i = 0; i < 30; i += 1) {
+      const placed = computeMultiZoneSceneLayout(
+        items,
+        curvedZones,
+        "shore_ground",
+        `lakeside-camp-6-${i}`,
+      );
+      const report = evaluateSceneQuality(
+        placed,
+        items,
+        curvedZones,
+        "shore_ground",
+        { minVisibleRatio: 0.78, maxPairOverlapRatio: 0.22 },
+      );
+      if (!report.pass) {
+        console.info(
+          `[Red-Phase Repro #3 Tam Gol Kampi seed=${i}]`,
+          report.summary,
+          report.violations.map((v) => v.message),
+        );
+      }
       expect(report.violations).toEqual([]);
       expect(report.pass).toBe(true);
     }

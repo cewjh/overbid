@@ -1,4 +1,5 @@
 import {
+  computeFootprintHalfWidth,
   computeItemBoxNorm,
   computeVisualBoxCorners,
   getSurfaceBoundaryPolygon,
@@ -8,6 +9,7 @@ import {
   type PerspectiveSurface,
   type PlacedSceneItem,
   type SpatialItemInput,
+  shouldContainFootprint,
 } from "./sceneLayout.js";
 
 export interface SceneQualityItemInput extends SpatialItemInput {
@@ -54,8 +56,8 @@ export interface SceneQualityThresholds {
 }
 
 export const DEFAULT_SCENE_QUALITY_THRESHOLDS: SceneQualityThresholds = {
-  minVisibleRatio: 0.65,
-  maxPairOverlapRatio: 0.35,
+  minVisibleRatio: 0.72,
+  maxPairOverlapRatio: 0.25,
   scaleGapTrigger: 1.12,
   minScaleDominanceRatio: 0.96,
   maxNearestNormDist: 2.35,
@@ -99,7 +101,7 @@ export function computeSceneRect(
   };
 }
 
-function insetRect(rect: SceneRect, padX = 0.12, padY = 0.1): SceneRect {
+function insetRect(rect: SceneRect, padX = 0.08, padY = 0.08): SceneRect {
   const dx = rect.width * padX;
   const dy = rect.height * padY;
   const x1 = rect.x1 + dx;
@@ -302,6 +304,39 @@ export function evaluateSceneQuality(
           measured: Number(spilled.x.toFixed(4)),
           threshold: Number(spilled.y.toFixed(4)),
           message: `${entry.item.slug} visual corner (${spilled.x.toFixed(3)}, ${spilled.y.toFixed(3)}) spills outside ${entry.zone} boundaryPolygon`,
+        });
+      }
+    }
+    if (
+      entry.surface.layoutMode !== "layered_stack" &&
+      shouldContainFootprint(entry.surface)
+    ) {
+      const poly = getSurfaceBoundaryPolygon(entry.surface);
+      const halfBaseW = computeFootprintHalfWidth(
+        r.width,
+        entry.item.footprintW,
+      );
+      const leftInside = isPointInPolygon(
+        entry.placed.x - halfBaseW,
+        entry.placed.y,
+        poly,
+      );
+      const rightInside = isPointInPolygon(
+        entry.placed.x + halfBaseW,
+        entry.placed.y,
+        poly,
+      );
+      if (!leftInside || !rightInside) {
+        const spilledX = !leftInside
+          ? entry.placed.x - halfBaseW
+          : entry.placed.x + halfBaseW;
+        violations.push({
+          code: "OUT_OF_ZONE",
+          itemSlug: entry.item.slug,
+          zone: entry.zone,
+          measured: Number(spilledX.toFixed(4)),
+          threshold: Number(entry.placed.y.toFixed(4)),
+          message: `${entry.item.slug} base footprint (${spilledX.toFixed(3)}, ${entry.placed.y.toFixed(3)}) spills outside ${entry.zone} boundaryPolygon`,
         });
       }
     }

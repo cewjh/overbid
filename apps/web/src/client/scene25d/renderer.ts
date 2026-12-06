@@ -10,6 +10,10 @@ import type {
   LiveSceneItemMeta,
   LiveSceneThemeConfig,
 } from "./types.js";
+import {
+  drawWaterlineMeniscusOverlay,
+  drawWaterSurfaceUnderlay,
+} from "./waterSurface.js";
 
 export interface ItemAnimState {
   x: number;
@@ -256,23 +260,42 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
     const img = itemImages.get(placed.slug);
     if (!img || img.width === 0 || img.height === 0) continue;
 
-    const cacheKey = `${config.themeSlug}:${meta.slug}`;
+    const imgW = img.naturalWidth || img.width;
+    const imgH = img.naturalHeight || img.height;
+    const drawAspect = imgH > 0 ? imgW / imgH : meta.aspectRatio;
+    const cacheKey = `${config.themeSlug}:${meta.slug}:${imgW}x${imgH}`;
     const px = offsetX + nx * drawW;
     const py = offsetY + ny * drawH;
     const box = computeItemBoxNorm(
       nScale,
-      meta.aspectRatio,
+      drawAspect,
       activeSurface.baseItemWidthRatio,
     );
     const itemW = box.widthNorm * drawW;
     const itemH = box.heightNorm * drawH;
     const baselineOffset = meta.baselineY * itemH;
     const liftFactor = Math.max(0.25, 1 - liftPx / 90);
-    const isWaterZone = zoneId?.includes("water") ?? false;
+    const isWaterZone =
+      activeSurface.surfaceMaterial === "water" ||
+      (activeSurface.surfaceMaterial === undefined &&
+        (zoneId?.includes("water") ?? false));
+
+    const itemStyle = isWaterZone
+      ? {
+          ...style,
+          warmTintAlpha:
+            style.warmTintAlpha *
+            (activeSurface.waterStyle?.warmTintScale ?? 0.35),
+        }
+      : style;
 
     const graded =
-      getOrBuildGradedSprite(cacheKey, img, config.ambient.ambientRgb, style) ??
-      img;
+      getOrBuildGradedSprite(
+        cacheKey,
+        img,
+        config.ambient.ambientRgb,
+        itemStyle,
+      ) ?? img;
 
     if (isLayeredZone) {
       const rotationRad = ((placed.rotationDeg ?? 0) * Math.PI) / 180;
@@ -345,95 +368,79 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
       continue;
     }
 
-    // Layer 1: Directional perspective cast shadow (Safari-safe pre-blurred silhouette)
-    const shadowSprite = isWaterZone
-      ? null
-      : getOrBuildShadowSprite(
-          cacheKey,
-          img,
-          config.ambient.shadowRgb,
-          style.shadowBlurPx,
-        );
-    if (shadowSprite && style.shadowOpacity > 0.005) {
-      const padW = itemW * shadowSprite.padRatioX;
-      const padH = itemH * shadowSprite.padRatioY;
-      ctx.save();
-      ctx.globalCompositeOperation = "multiply";
-      ctx.globalAlpha = style.shadowOpacity * liftFactor * alpha;
-      ctx.translate(px + liftPx * 0.35, py);
-      ctx.transform(1, 0, -style.shadowSkewX, -style.shadowScaleY, 0, 0);
-      ctx.drawImage(
-        shadowSprite.canvas,
-        -itemW * 0.5 - padW,
-        -baselineOffset - padH,
-        itemW + padW * 2,
-        itemH + padH * 2,
+    if (isWaterZone) {
+      drawWaterSurfaceUnderlay({
+        ctx,
+        sprite: graded,
+        spriteWidth: graded.width,
+        spriteHeight: graded.height,
+        px,
+        py,
+        itemW,
+        itemH,
+        baselineY: meta.baselineY,
+        footprintWidthRatio: meta.footprintWidthRatio,
+        contactAoOpacity: style.contactAoOpacity,
+        liftPx,
+        alpha,
+        waterStyle: activeSurface.waterStyle,
+      });
+    } else {
+      // Layer 1: Directional perspective cast shadow (Safari-safe pre-blurred silhouette)
+      const shadowSprite = getOrBuildShadowSprite(
+        cacheKey,
+        img,
+        config.ambient.shadowRgb,
+        style.shadowBlurPx,
       );
-      ctx.restore();
-    }
-
-    // Layer 2: Contact Ambient Occlusion shadow directly under item base
-    const aoOpacity = isWaterZone
-      ? style.contactAoOpacity * 0.5
-      : style.contactAoOpacity;
-    if (aoOpacity > 0.005) {
-      const rx = Math.max(8, itemW * meta.footprintWidthRatio * 0.52);
-      const ry = Math.max(4, rx * 0.33);
-      const [sr, sg, sb] = config.ambient.shadowRgb;
-
-      ctx.save();
-      ctx.globalCompositeOperation = "multiply";
-      ctx.globalAlpha = alpha;
-      ctx.translate(px, py);
-      ctx.scale(1, ry / rx);
-      const grad = ctx.createRadialGradient(0, 0, rx * 0.12, 0, 0, rx);
-      grad.addColorStop(
-        0,
-        `rgba(${sr}, ${sg}, ${sb}, ${aoOpacity * liftFactor})`,
-      );
-      grad.addColorStop(
-        0.55,
-        `rgba(${sr}, ${sg}, ${sb}, ${aoOpacity * 0.42 * liftFactor})`,
-      );
-      grad.addColorStop(1, `rgba(${sr}, ${sg}, ${sb}, 0)`);
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(0, 0, rx, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Layer 3: Color & light harmonized item sprite (+ subtle water reflection on water zones)
-    if (isWaterZone && liftPx < 16) {
-      const strips = 6;
-      const srcW = graded.width;
-      const srcH = graded.height;
-      const waterlineSrcY = Math.round(meta.baselineY * srcH);
-      const srcBandH = Math.max(1, (waterlineSrcY * 0.72) / strips);
-      const destTotalH = itemH * 0.38;
-      const destBandH = destTotalH / strips;
-
-      ctx.save();
-      ctx.translate(px, py - itemH * 0.02);
-      ctx.scale(1, -1);
-      for (let s = 0; s < strips; s += 1) {
-        const sy = Math.max(0, waterlineSrcY - (s + 1) * srcBandH);
-        const waveX = Math.sin(s * 1.35) * (itemW * 0.014);
-        ctx.globalAlpha = 0.22 * (1 - s / (strips + 1)) * alpha * liftFactor;
+      if (shadowSprite && style.shadowOpacity > 0.005) {
+        const padW = itemW * shadowSprite.padRatioX;
+        const padH = itemH * shadowSprite.padRatioY;
+        ctx.save();
+        ctx.globalCompositeOperation = "multiply";
+        ctx.globalAlpha = style.shadowOpacity * liftFactor * alpha;
+        ctx.translate(px + liftPx * 0.35, py);
+        ctx.transform(1, 0, -style.shadowSkewX, -style.shadowScaleY, 0, 0);
         ctx.drawImage(
-          graded,
-          0,
-          sy,
-          srcW,
-          srcBandH,
-          -itemW * 0.5 + waveX,
-          -(s + 1) * destBandH,
-          itemW,
-          destBandH,
+          shadowSprite.canvas,
+          -itemW * 0.5 - padW,
+          -baselineOffset - padH,
+          itemW + padW * 2,
+          itemH + padH * 2,
         );
+        ctx.restore();
       }
-      ctx.restore();
+
+      // Layer 2: Contact Ambient Occlusion shadow directly under item base
+      if (style.contactAoOpacity > 0.005) {
+        const rx = Math.max(8, itemW * meta.footprintWidthRatio * 0.52);
+        const ry = Math.max(4, rx * 0.33);
+        const [sr, sg, sb] = config.ambient.shadowRgb;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "multiply";
+        ctx.globalAlpha = alpha;
+        ctx.translate(px, py);
+        ctx.scale(1, ry / rx);
+        const grad = ctx.createRadialGradient(0, 0, rx * 0.12, 0, 0, rx);
+        grad.addColorStop(
+          0,
+          `rgba(${sr}, ${sg}, ${sb}, ${style.contactAoOpacity * liftFactor})`,
+        );
+        grad.addColorStop(
+          0.55,
+          `rgba(${sr}, ${sg}, ${sb}, ${style.contactAoOpacity * 0.42 * liftFactor})`,
+        );
+        grad.addColorStop(1, `rgba(${sr}, ${sg}, ${sb}, 0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
+
+    // Layer 3: Color & light harmonized item sprite + front waterline meniscus (for water zones)
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.drawImage(
@@ -444,5 +451,19 @@ export function drawLiveScene25DFrame(params: DrawLiveSceneParams): void {
       itemH,
     );
     ctx.restore();
+
+    if (isWaterZone) {
+      drawWaterlineMeniscusOverlay({
+        ctx,
+        px,
+        py,
+        itemW,
+        itemH,
+        footprintWidthRatio: meta.footprintWidthRatio,
+        liftPx,
+        alpha,
+        waterStyle: activeSurface.waterStyle,
+      });
+    }
   }
 }

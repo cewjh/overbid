@@ -28,6 +28,7 @@ Follow all 6 stages strictly whenever creating a new `overbid` auction theme or 
 2. Use the exact Canon EOS R5 85mm f/8 flat softbox prompt templates in `references/prompt-templates.md` (`Props` sheet vs `Editorial Crew Portrait` sheet):
    - Flat seamless `#888C94` mid-gray background ONLY — zero floor shadows, zero vignettes, zero grid borders, zero text/labels/numbers.
    - Generous padding inside all 4 sides of each `1/4` cell; interior loops/handles/cages/spokes must cleanly reveal `#888C94` gray.
+   - For floating/water props (canoes, kayaks, rafts, pool floats), prompt a clean level waterline base with paddles/oars/ropes resting inside or along the hull rather than dangling below the keel, so waterline compositing stays grounded.
    - Visually inspect **every** contact sheet via `read_file` before slicing; regenerate any sheet with CGI shading, clipped edges, or grid bleed.
 
 ## Stage 4 — Memory-Safe BiRefNet Slicing & Thin-Object Rescue

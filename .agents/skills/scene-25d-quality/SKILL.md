@@ -11,7 +11,8 @@ Apply this skill whenever adding or modifying 2.5D live scenes (`packages/game-c
 - Always author `realSizeCm`, `aspectRatio`, and `baselineY` (`0.80–0.99`) for every scene item from actual asset dimensions and tabletop/ground scale.
 - Calibrate perspective depth bounds (`farScale` / `nearScale`) so depth scaling never inverts relative real-world dimensions within a zone (`1.12×` larger real object must stay visibly larger or near parity even in the back row).
 - Apply horizontal foreshortening (`foreshortening`) for wide/deep floor or ground props tilted into the camera plane (e.g., mattresses, rugs, boats) so `realSizeCm` reflects their projected footprint rather than unprojected top-down length.
-- Group items cleanly across multi-zone surfaces (`surfaceZones` in config), marking water surfaces with `isWaterZone: true` for inverted wave reflections.
+- Group items cleanly across multi-zone surfaces (`zones` in config), marking water surfaces declaratively with `surfaceMaterial: "water"` (plus optional `waterStyle`) so [`waterSurface.ts`](../../../apps/web/src/client/scene25d/waterSurface.ts) applies cool deep-water contact shadows, multi-strip wave reflections, broken perspective ripple arcs, and front waterline meniscus blending.
+- Use curved `boundaryPolygon` + `containFootprint: true` (default when a scatter zone defines `boundaryPolygon`) so wide props keep their full horizontal base footprint (`x ± halfBaseW`) inside shorelines or terrain boundaries.
 - For stacked/woven surfaces (`layoutMode: "layered_stack"`), define `boundaryPolygon` + `layerBand` (`base_bed < core < topping < sauce`) cleanly across [`polygonGeometry.ts`](../../../packages/game-core/src/polygonGeometry.ts), [`layeredLayout.ts`](../../../packages/game-core/src/layeredLayout.ts), and [`drizzle.ts`](../../../apps/web/src/client/scene25d/drizzle.ts); keep `EXACT_CENTER_STACK` and `LAYER_ORDER_VIOLATION` passing alongside scatter checks.
 
 ## 2. Safari / iOS-Safe Canvas 2D Rendering
@@ -25,10 +26,10 @@ Apply this skill whenever adding or modifying 2.5D live scenes (`packages/game-c
 
 ## 4. Deterministic Quality Gate & Red-First Discipline
 - **Pure Evaluator (`packages/game-core/src/sceneQuality.ts`):** `evaluateSceneQuality` enforces:
-  - `OCCLUDED_ITEM`: foreground overlap must leave `visibleRatio >= 0.65` per item.
-  - `SEVERE_OVERLAP`: pairwise core intersection `<= 0.35`.
+  - `OCCLUDED_ITEM`: foreground overlap must leave `visibleRatio >= 0.72` per item.
+  - `SEVERE_OVERLAP`: pairwise core intersection `<= 0.25`.
   - `SCALE_INVERSION`: within the same zone, items with `A.realSizeCm >= B.realSizeCm * 1.12` must preserve `visualMaxDim(A) >= visualMaxDim(B) * 0.96`.
-  - `OUT_OF_ZONE`: every item anchor `(x, y)` inside its resolved zone's `tableQuad`.
+  - `OUT_OF_ZONE`: every item anchor `(x, y)` — plus horizontal base footprint edges (`x ± halfBaseW`) when `shouldContainFootprint(surface)` holds — inside its resolved zone's `boundaryPolygon` / `tableQuad`.
   - `VIEWPORT_CLIP`: rendered frame bounds inside safe `0.01..0.99` X / `0.025..0.985` Y.
   - `SPARSE_SCATTER`: multi-item zone nearest normalized neighbor distance `<= 2.35`.
 - **Two-Tier Enforcement:**
