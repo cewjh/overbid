@@ -7,11 +7,9 @@
 
 > **Play Live:** [https://overbid.cewjh-i.workers.dev](https://overbid.cewjh-i.workers.dev) — Jump straight into a match with zero account creation: play solo against server-side Utility AI bots or invite friends via room code and regional quick match, with instant `EN` / `TR` localization and `Gallery` / `Salon` visual themes.
 
-<!-- HERO SCREENSHOT: Uncomment once docs/assets/hero-auction.png is added (recommended: 1440x900, EN locale, live 2.5D auction arena)
 <p align="center">
-  <img src="docs/assets/hero-auction.png" alt="Overbid live 2.5D auction arena" width="100%" />
+  <img src=".github/assets/auction-arena-live-25d.png" alt="Overbid live auction arena with real-time 2.5D scene assembly" width="100%" />
 </p>
--->
 
 ---
 
@@ -24,30 +22,20 @@
 - **Normalized Utility AI Bots:** Three distinct server-side personalities (`shark`, `accountant`, `bluffer`) evaluate fair value, synergy/anti-synergy tags, and trap scores across any budget or slot configuration in `<1 ms`.
 - **Streaming AI Roast Judge & Shareable Outputs:** Real-time streamed comedic verdict, optional host-toggled **AI Final Scene** composition (`workers-ai` → `gemini` → `fal` fallback chain), shareable match permalinks (`/api/matches/:id`), and direct HTML5 `<canvas>` PNG podium card exports.
 
-<!-- SCREENSHOT SHOWCASE: Uncomment once screenshots are placed under docs/assets/
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="docs/assets/home-themes.png" alt="Editorial Auction House theme selector" width="100%" />
-      <br /><sub><b>Editorial Auction House</b> — 9-theme selector with Gallery/Salon modes</sub>
+    <td align="center" valign="top" width="50%">
+      <img src=".github/assets/roast-podium-ai-scene-light.png" alt="AI Roast Podium with generated AI Final Scene in Gallery light theme" width="100%" />
+      <br /><sub><b>AI Roast Podium &amp; AI Final Scene</b> — Streamed verdict, scored comparison &amp; Canvas PNG export (Gallery light theme)</sub>
     </td>
-    <td align="center" width="50%">
-      <img src="docs/assets/live-scene-25d.png" alt="Real-time 2.5D Canvas scene assembly" width="100%" />
-      <br /><sub><b>Live 2.5D Scene Engine</b> — Real-time PBD layout, depth scaling &amp; shadows</sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/assets/roast-podium.png" alt="Streaming AI Roast Podium with Live and AI Scene tabs" width="100%" />
-      <br /><sub><b>AI Roast Podium</b> — Streamed verdict with Live Scene / Showcase / AI Scene views</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/assets/mobile-view.png" alt="Responsive mobile auction arena and rival peek drawer" width="100%" />
-      <br /><sub><b>Mobile-First UX</b> — Compact player strip &amp; instant rival scene peek</sub>
+    <td align="center" valign="top" width="50%">
+      <img src=".github/assets/scene-25d-sandbox-controls.png" alt="2.5D Live Scene sandbox with dynamic PBD reflow and shadow realism controls" width="100%" />
+      <br /><sub><b>2.5D Live Scene Engine</b> — Dynamic PBD reflow, perspective scaling &amp; Safari-safe cast shadow controls</sub>
     </td>
   </tr>
 </table>
--->
+
+> More screenshots — including the `Gallery` &amp; `Salon` home screens, 6-seat bot lobby, and collection showcase podium — are available in [`.github/assets/`](.github/assets/).
 
 ---
 
@@ -136,6 +124,7 @@ overbid/
 ├── docs/                       # System architecture, invariants, milestone state & archived task plans
 ├── AGENTS.md                   # Budgeted (<150-line) AI agent harness entrypoint
 ├── .agents/skills/             # 4 on-demand domain skills + offloaded references
+├── .github/assets/             # README screenshots and product visuals
 ├── .github/workflows/          # ci.yml, deploy.yml, llm-evals.yml
 └── .githooks/                  # Secret scan, Biome + core test pre-commit & Conventional Commits check
 ```
