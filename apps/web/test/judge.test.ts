@@ -5,12 +5,14 @@ import {
   type MatchState,
   type PlayerState,
 } from "@overbid/game-core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createFallbackTheme } from "../src/server/do/GameRoomDO.js";
 import { sendJudgeTraceToLangfuse } from "../src/server/judge/langfuse.js";
 import { buildJudgePrompt } from "../src/server/judge/promptBuilder.js";
 import {
   computeEmergencyVerdict,
+  extractWorkersAiChatText,
+  FALLBACK_WORKERS_AI_MODEL,
   streamRoastVerdict,
 } from "../src/server/judge/roastJudge.js";
 
@@ -199,13 +201,96 @@ describe("Roast Judge & Langfuse OTLP", () => {
       },
       fallbackRunner: async () => ({
         verdict: sampleVerdict,
-        modelUsed: "@cf/meta/llama-3.1-8b-instruct-fast",
+        modelUsed: FALLBACK_WORKERS_AI_MODEL,
       }),
     });
 
     expect(resets).toEqual(["stream_error_fallback"]);
     expect(result.fallbackTier).toBe("workers_ai");
-    expect(result.modelUsed).toBe("@cf/meta/llama-3.1-8b-instruct-fast");
+    expect(result.modelUsed).toBe(FALLBACK_WORKERS_AI_MODEL);
+  });
+
+  it("extracts ChatCompletionsOutput and legacy Workers AI text shapes safely", () => {
+    expect(
+      extractWorkersAiChatText({
+        choices: [{ message: { content: '{"winner_id":"p1"}' } }],
+      }),
+    ).toBe('{"winner_id":"p1"}');
+    expect(
+      extractWorkersAiChatText({
+        choices: [
+          {
+            message: {
+              content: [{ text: '{"winner_' }, { text: 'id":"p1"}' }],
+            },
+          },
+        ],
+      }),
+    ).toBe('{"winner_id":"p1"}');
+    expect(extractWorkersAiChatText({ response: "legacy text" })).toBe(
+      "legacy text",
+    );
+    expect(extractWorkersAiChatText({ choices: [] })).toBe("");
+    expect(extractWorkersAiChatText(null)).toBe("");
+  });
+
+  it("runs default Workers AI Gemma 4 fallback via env.AI.run and degrades to emergency if empty", async () => {
+    const { match, theme } = makeFinishedMatch();
+    const runMock = vi.fn(async () => ({
+      choices: [
+        {
+          message: {
+            content: `\`\`\`json\n${JSON.stringify(sampleVerdict)}\n\`\`\``,
+          },
+        },
+      ],
+    }));
+
+    const result = await streamRoastVerdict({
+      env: {
+        AI: { run: runMock } as unknown as Env["AI"],
+      },
+      match,
+      theme,
+      outputLanguage: "en",
+      shuffleSeed: "fixed",
+      primaryRunner: async () => {
+        throw new Error("Primary down");
+      },
+    });
+
+    expect(runMock).toHaveBeenCalledTimes(1);
+    expect(runMock).toHaveBeenCalledWith(
+      FALLBACK_WORKERS_AI_MODEL,
+      expect.objectContaining({
+        max_tokens: 900,
+        response_format: { type: "json_object" },
+        chat_template_kwargs: { enable_thinking: false },
+      }),
+    );
+    expect(result.fallbackTier).toBe("workers_ai");
+    expect(result.modelUsed).toBe(FALLBACK_WORKERS_AI_MODEL);
+    expect(result.verdict.winner_id).toBe("p1");
+
+    const emptyAiRun = vi.fn(async () => ({
+      choices: [{ message: { content: "" } }],
+    }));
+    const emergencyRes = await streamRoastVerdict({
+      env: {
+        AI: { run: emptyAiRun } as unknown as Env["AI"],
+      },
+      match,
+      theme,
+      outputLanguage: "tr",
+      shuffleSeed: "fixed",
+      primaryRunner: async () => {
+        throw new Error("Primary down");
+      },
+    });
+
+    expect(result.fallbackTier).toBe("workers_ai");
+    expect(emergencyRes.fallbackTier).toBe("emergency");
+    expect(emergencyRes.modelUsed).toBe("deterministic-emergency");
   });
 
   it("falls back to deterministic emergency verdict on total outage", async () => {

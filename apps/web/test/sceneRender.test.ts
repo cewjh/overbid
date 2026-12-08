@@ -322,14 +322,42 @@ describe("SceneRenderer Adapters", () => {
     expect(t2i).not.toMatch(/\bDo NOT\b/i);
   });
 
-  it("directs scene prompt with Llama 3.1 8B first and falls back to Gemini 3.5 Flash-Lite", async () => {
+  it("directs scene prompt with Workers AI Gemma 4 26B first and falls back to Gemini 3.5 Flash-Lite", async () => {
     const empty = await directBaseSceneEditPrompt({
       env: {},
       req: { ...SAMPLE_REQ, items: [] },
     });
     expect(empty).toBeNull();
 
-    const llamaResult = await directBaseSceneEditPrompt({
+    const aiRunMock = vi.fn(async () => ({
+      choices: [
+        {
+          message: {
+            content:
+              '"Place the tiered crystal chandelier in image 0 above the loft center with warm golden glow."',
+          },
+        },
+      ],
+    }));
+    const gemmaViaBinding = await directBaseSceneEditPrompt({
+      env: { AI: { run: aiRunMock } as unknown as Env["AI"] },
+      req: SAMPLE_REQ,
+    });
+    expect(aiRunMock).toHaveBeenCalledWith(
+      FALLBACK_WORKERS_AI_MODEL,
+      expect.objectContaining({
+        max_tokens: 180,
+        temperature: 0.3,
+        chat_template_kwargs: { enable_thinking: false },
+      }),
+    );
+    expect(gemmaViaBinding).toEqual({
+      prompt:
+        "Place the tiered crystal chandelier in image 0 above the loft center with warm golden glow.",
+      directorModel: FALLBACK_WORKERS_AI_MODEL,
+    });
+
+    const gemmaResult = await directBaseSceneEditPrompt({
       env: {},
       req: SAMPLE_REQ,
       workersAiRunner: async (_sys, user) => {
@@ -338,7 +366,7 @@ describe("SceneRenderer Adapters", () => {
         return '"Hang a gleaming tiered crystal chandelier above the center of the loft room, warm golden light."';
       },
     });
-    expect(llamaResult).toEqual({
+    expect(gemmaResult).toEqual({
       prompt:
         "In image 0, Hang a gleaming tiered crystal chandelier above the center of the loft room, warm golden light.",
       directorModel: FALLBACK_WORKERS_AI_MODEL,

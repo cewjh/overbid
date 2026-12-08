@@ -16,7 +16,52 @@ import {
 } from "./promptBuilder.js";
 
 export const PRIMARY_GEMINI_MODEL = "gemini-3.5-flash-lite";
-export const FALLBACK_WORKERS_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+export const FALLBACK_WORKERS_AI_MODEL =
+  "@cf/google/gemma-4-26b-a4b-it" as const;
+
+export function extractWorkersAiChatText(response: unknown): string {
+  if (typeof response === "string") return response;
+  if (typeof response !== "object" || response === null) return "";
+
+  if ("choices" in response) {
+    const choices = (response as { choices?: unknown }).choices;
+    if (Array.isArray(choices) && choices.length > 0) {
+      const first = choices[0];
+      if (typeof first === "object" && first !== null && "message" in first) {
+        const message = (first as { message?: unknown }).message;
+        if (
+          typeof message === "object" &&
+          message !== null &&
+          "content" in message
+        ) {
+          const content = (message as { content?: unknown }).content;
+          if (typeof content === "string") return content;
+          if (Array.isArray(content)) {
+            return content
+              .map((part) =>
+                typeof part === "object" &&
+                part !== null &&
+                "text" in part &&
+                typeof (part as { text?: unknown }).text === "string"
+                  ? (part as { text: string }).text
+                  : "",
+              )
+              .join("");
+          }
+        }
+      }
+    }
+  }
+
+  if (
+    "response" in response &&
+    typeof (response as { response?: unknown }).response === "string"
+  ) {
+    return (response as { response: string }).response;
+  }
+
+  return "";
+}
 
 export interface JudgeExecutionResult {
   verdict: JudgeVerdict;
@@ -193,31 +238,24 @@ async function runDefaultWorkersAiFallback(
     throw new Error("Workers AI binding unavailable");
   }
 
-  const response = (await env.AI.run(
-    FALLBACK_WORKERS_AI_MODEL as keyof AiModels,
-    {
-      messages: [
-        {
-          role: "system",
-          content: `${built.systemPrompt}\nReturn ONLY valid JSON matching keys: contestant_roasts, overall_commentary, rankings, winner_id.`,
-        },
-        { role: "user", content: built.userPrompt },
-      ],
-      max_tokens: 900,
-    },
-  )) as { response?: string } | Record<string, unknown>;
+  const response = await env.AI.run(FALLBACK_WORKERS_AI_MODEL, {
+    messages: [
+      {
+        role: "system",
+        content: `${built.systemPrompt}\nReturn ONLY valid JSON matching keys: contestant_roasts, overall_commentary, rankings, winner_id.`,
+      },
+      { role: "user", content: built.userPrompt },
+    ],
+    max_tokens: 900,
+    response_format: { type: "json_object" },
+    chat_template_kwargs: { enable_thinking: false },
+  });
 
-  const rawText =
-    typeof response === "object" &&
-    response !== null &&
-    "response" in response &&
-    typeof response.response === "string"
-      ? response.response
-      : JSON.stringify(response);
+  const rawText = extractWorkersAiChatText(response);
 
   const jsonStart = rawText.indexOf("{");
   const jsonEnd = rawText.lastIndexOf("}");
-  if (jsonStart === -1 || jsonEnd === -1) {
+  if (!rawText || jsonStart === -1 || jsonEnd === -1) {
     throw new Error("Workers AI returned non-JSON verdict");
   }
 

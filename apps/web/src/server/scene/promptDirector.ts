@@ -2,6 +2,7 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { generateText } from "ai";
 import { createAiGateway } from "ai-gateway-provider";
 import {
+  extractWorkersAiChatText,
   FALLBACK_WORKERS_AI_MODEL,
   PRIMARY_GEMINI_MODEL,
 } from "../judge/roastJudge.js";
@@ -62,19 +63,6 @@ function buildDirectorUserPrompt(req: SceneCompositionRequest): string {
   return lines.join("\n");
 }
 
-function extractWorkersAiText(response: unknown): string {
-  if (typeof response === "string") return response;
-  if (
-    typeof response === "object" &&
-    response !== null &&
-    "response" in response &&
-    typeof (response as { response?: unknown }).response === "string"
-  ) {
-    return (response as { response: string }).response;
-  }
-  return "";
-}
-
 export async function directBaseSceneEditPrompt(
   opts: DirectScenePromptOptions,
 ): Promise<DirectedScenePromptResult | null> {
@@ -85,19 +73,20 @@ export async function directBaseSceneEditPrompt(
 
   const userPrompt = buildDirectorUserPrompt(req);
 
-  // Tier 1: Workers AI Llama 3.1 8B (free tier)
+  // Tier 1: Workers AI Gemma 4 26B A4B (free tier)
   if (opts.workersAiRunner || (env.AI && typeof env.AI.run === "function")) {
     try {
       const raw = opts.workersAiRunner
         ? await opts.workersAiRunner(DIRECTOR_SYSTEM_PROMPT, userPrompt)
-        : extractWorkersAiText(
-            await env.AI?.run(FALLBACK_WORKERS_AI_MODEL as keyof AiModels, {
+        : extractWorkersAiChatText(
+            await env.AI?.run(FALLBACK_WORKERS_AI_MODEL, {
               messages: [
                 { role: "system", content: DIRECTOR_SYSTEM_PROMPT },
                 { role: "user", content: userPrompt },
               ],
               max_tokens: 180,
               temperature: 0.3,
+              chat_template_kwargs: { enable_thinking: false },
             }),
           );
       const normalized = normalizeDirectedPrompt(raw);
