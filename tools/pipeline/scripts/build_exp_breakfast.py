@@ -1062,6 +1062,7 @@ DEFAULT_RESCUE_SLUGS = {
     "mint-homemade-lemonade-pitcher",
     "fresh-pomegranate-juice-pitcher",
     "tulip-tea-glasses-tray",
+    "copper-turkish-coffee-set",
     "stale-rock-hard-bread-heel",
 }
 
@@ -1627,13 +1628,18 @@ def main() -> None:
     else:
         plate_rescue_slugs = set(PLATE_RESCUE_SLUGS)
 
-    # Replacement sheet takes priority for replacement slugs; never overwrite 43 untouched WebPs in --slice-replacements
-    rescue_sources: list[tuple[Path | None, int, int, list[str]]] = [
-        (repl_sheet_path, repl_rows, repl_cols, repl_slugs),
+    # Replacement sheet takes priority for replacement slugs; preserve original grid indices for untouched cells
+    rescue_sources: list[tuple[Path | None, int, int, list[str | None]]] = [
+        (repl_sheet_path, repl_rows, repl_cols, list(repl_slugs)),
     ]
     if not args.slice_replacements:
         rescue_sources.extend(
-            (sheet_path, rows, cols, [s for s in batch_slugs if s not in repl_slug_set])
+            (
+                sheet_path,
+                rows,
+                cols,
+                [None if s in repl_slug_set else s for s in batch_slugs],
+            )
             for sheet_path, rows, cols, batch_slugs in sheet_batches
         )
 
@@ -1641,13 +1647,13 @@ def main() -> None:
         for sheet_path, rows, cols, batch_slugs in rescue_sources:
             if sheet_path is None:
                 continue
-            needed = [s for s in batch_slugs if s in rescue_slugs]
+            needed = [s for s in batch_slugs if s is not None and s in rescue_slugs]
             if not needed:
                 continue
             sheet = Image.open(sheet_path).convert("RGBA")
             cw, ch = sheet.width // cols, sheet.height // rows
             for idx, slug in enumerate(batch_slugs):
-                if slug not in rescue_slugs:
+                if slug is None or slug not in rescue_slugs:
                     continue
                 r, c = divmod(idx, cols)
                 px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
@@ -1662,13 +1668,13 @@ def main() -> None:
         for sheet_path, rows, cols, batch_slugs in rescue_sources:
             if sheet_path is None:
                 continue
-            needed = [s for s in batch_slugs if s in plate_rescue_slugs]
+            needed = [s for s in batch_slugs if s is not None and s in plate_rescue_slugs]
             if not needed:
                 continue
             sheet = Image.open(sheet_path).convert("RGBA")
             cw, ch = sheet.width // cols, sheet.height // rows
             for idx, slug in enumerate(batch_slugs):
-                if slug not in plate_rescue_slugs:
+                if slug is None or slug not in plate_rescue_slugs:
                     continue
                 r, c = divmod(idx, cols)
                 px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
