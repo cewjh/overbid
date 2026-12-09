@@ -5,9 +5,6 @@ export function resolveAssetUrl(key: string): string {
   if (key.startsWith("/")) {
     return key;
   }
-  if (key.startsWith("exp-assets/")) {
-    return `/${key}`;
-  }
   if (key.startsWith("http://") || key.startsWith("https://")) {
     return key;
   }

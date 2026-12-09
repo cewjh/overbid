@@ -1,12 +1,14 @@
-"""Local-only experimental builder for the lakeside-camp 2.5D multi-zone live scene POC.
+"""Builder & R2 asset script for the lakeside-camp 2.5D multi-zone live scene (48 items).
 
 Reads:
   tools/pipeline/raw_assets/exp_lakeside_camp/bg_raw.jpg
-  tools/pipeline/raw_assets/exp_lakeside_camp/sheet_raw.jpg
-Writes (all local experimental, zero remote R2/D1 side effects):
-  apps/web/public/exp-assets/themes/lakeside-camp/bg.webp
-  apps/web/public/exp-assets/themes/lakeside-camp/items/<slug>.webp
-  tools/pipeline/raw_assets/test_birefnet/lakeside-camp_dark_audit.png
+  tools/pipeline/raw_assets/exp_lakeside_camp/sheet_raw.{jpg,png}
+  tools/pipeline/raw_assets/exp_lakeside_camp/sheet_raw_2.{jpg,png}
+  tools/pipeline/raw_assets/exp_lakeside_camp/sheet_raw_3.{jpg,png}
+Writes:
+  tools/pipeline/raw_assets/r2/themes/lakeside-camp/bg.webp
+  tools/pipeline/raw_assets/r2/themes/lakeside-camp/items/<slug>.webp
+  tools/pipeline/raw_assets/test_birefnet/lakeside-camp_expand48_dark_audit.png
   apps/web/src/client/scene25d/lakesideCampConfig.ts
   apps/web/drizzle/seed_exp_lakeside_camp.sql
 """
@@ -15,9 +17,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 from overbid_pipeline.process_assets import (
+    MAX_BG_WEBP_BYTES,
+    MAX_ITEM_WEBP_BYTES,
     crop_alpha_bounds,
     encode_webp_under_limit,
     process_background_image,
@@ -29,32 +34,66 @@ from PIL import Image
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RAW_DIR = REPO_ROOT / "tools" / "pipeline" / "raw_assets" / "exp_lakeside_camp"
 AUDIT_DIR = REPO_ROOT / "tools" / "pipeline" / "raw_assets" / "test_birefnet"
-PUBLIC_EXP_DIR = (
-    REPO_ROOT / "apps" / "web" / "public" / "exp-assets" / "themes" / "lakeside-camp"
+R2_OUT_DIR = (
+    REPO_ROOT / "tools" / "pipeline" / "raw_assets" / "r2" / "themes" / "lakeside-camp"
 )
 CONFIG_OUT = REPO_ROOT / "apps" / "web" / "src" / "client" / "scene25d" / "lakesideCampConfig.ts"
 SQL_OUT = REPO_ROOT / "apps" / "web" / "drizzle" / "seed_exp_lakeside_camp.sql"
 
 THEME_ID = "theme-lakeside-camp"
 THEME_SLUG = "lakeside-camp"
-BG_KEY = "exp-assets/themes/lakeside-camp/bg.webp"
+BG_KEY = "themes/lakeside-camp/bg.webp"
 
-# Inspected from bg_raw.jpg: empty flat clearing on left/center + calm emerald lake right/mid-right.
+DEFAULT_RESCUE_SLUGS: set[str] = {
+    "dual-burner-propane-camp-stove",
+    "cedar-fly-fishing-rod-rack",
+    "solar-campsite-string-post",
+    "loyal-golden-camp-dog",
+    "vintage-wood-field-radio",
+    "wooden-archery-target-stand",
+    "broken-desk-lamp-in-woods",
+    "pontoon-angler-float-craft",
+    "classic-wooden-sail-dinghy",
+}
+
+SHORE_BOUNDARY_POLYGON = [
+    {"x": 0.06, "y": 0.5},
+    {"x": 0.49, "y": 0.49},
+    {"x": 0.59, "y": 0.55},
+    {"x": 0.68, "y": 0.64},
+    {"x": 0.78, "y": 0.75},
+    {"x": 0.86, "y": 0.93},
+    {"x": 0.06, "y": 0.93},
+]
+
+LAKE_BOUNDARY_POLYGON = [
+    {"x": 0.53, "y": 0.395},
+    {"x": 0.975, "y": 0.39},
+    {"x": 0.975, "y": 0.735},
+    {"x": 0.92, "y": 0.72},
+    {"x": 0.84, "y": 0.655},
+    {"x": 0.77, "y": 0.59},
+    {"x": 0.705, "y": 0.525},
+    {"x": 0.645, "y": 0.47},
+    {"x": 0.585, "y": 0.425},
+]
+
 SHORE_QUAD = {
-    "topLeft": {"x": 0.08, "y": 0.50},
-    "topRight": {"x": 0.47, "y": 0.49},
-    "bottomRight": {"x": 0.72, "y": 0.93},
-    "bottomLeft": {"x": 0.07, "y": 0.93},
+    "topLeft": {"x": 0.06, "y": 0.5},
+    "topRight": {"x": 0.49, "y": 0.49},
+    "bottomRight": {"x": 0.86, "y": 0.93},
+    "bottomLeft": {"x": 0.06, "y": 0.93},
 }
 
 LAKE_QUAD = {
-    "topLeft": {"x": 0.62, "y": 0.47},
-    "topRight": {"x": 0.95, "y": 0.46},
-    "bottomRight": {"x": 0.95, "y": 0.74},
-    "bottomLeft": {"x": 0.75, "y": 0.68},
+    "topLeft": {"x": 0.53, "y": 0.395},
+    "topRight": {"x": 0.975, "y": 0.39},
+    "bottomRight": {"x": 0.975, "y": 0.735},
+    "bottomLeft": {"x": 0.72, "y": 0.69},
 }
 
 ITEMS_SPEC = [
+    # --- Sheet 1 (Items 1-16, existing) ---
     {
         "slug": "canvas-aframe-tent",
         "name_tr": "Kanvas Üçgen Kamp Çadırı",
@@ -328,7 +367,7 @@ ITEMS_SPEC = [
         "zone": "lake_water",
         "height_class": "low",
         "physical_scale": 1.28,
-        "real_size_cm": 240,
+        "real_size_cm": 285,
         "base_value": 95,
         "trap_score": 0,
         "synergy_tags": ["lake", "fishing", "classic", "explore"],
@@ -394,7 +433,7 @@ ITEMS_SPEC = [
         "zone": "lake_water",
         "height_class": "medium",
         "physical_scale": 0.96,
-        "real_size_cm": 150,
+        "real_size_cm": 115,
         "base_value": 24,
         "trap_score": 76,
         "synergy_tags": ["trap", "lake", "comfort"],
@@ -406,6 +445,712 @@ ITEMS_SPEC = [
         "overpay_en": ["Paid cedar canoe money for a pool-party inflatable!"],
         "pass_tr": ["Ayılar beni bunun üstünde görse güler!"],
         "pass_en": ["Keeping zero neon pool toys in my wilderness camp!"],
+    },
+    # --- Sheet 2 (Items 17-32, new shore_ground) ---
+    {
+        "slug": "geodesic-stargazer-dome-tent",
+        "name_tr": "Şeffaf Kubbeli Yıldız Çadırı",
+        "name_en": "Clear Geodesic Stargazer Tent",
+        "desc_tr": "Antrasit alüminyum iskeletli, içi sıcak kilimli şeffaf panoramik yıldız gözlem kubbesi.",
+        "desc_en": "Clear-paneled geodesic glamping dome tent with charcoal aluminum ribs and woven interior rug.",
+        "zone": "shore_ground",
+        "height_class": "tall",
+        "physical_scale": 1.38,
+        "real_size_cm": 220,
+        "base_value": 94,
+        "trap_score": 0,
+        "synergy_tags": ["shelter", "comfort", "luxury"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_shelter",
+        "win_tr": ["Yıldızların altında beş yıldızlı glamping kubbesi kuruldu!"],
+        "win_en": ["Clear geodesic stargazer dome pitched — five-star alpine views!"],
+        "overpay_tr": ["Şeffaf kubbeye göl kıyısı rezidans kirası ödedik."],
+        "overpay_en": ["Paid penthouse glass prices for clear camp panels."],
+        "pass_tr": ["Sabah güneşi vurunca içerisi sera olur."],
+        "pass_en": ["Too exposed for my taste — passing on the glass bubble."],
+    },
+    {
+        "slug": "freestanding-cedar-camp-hammock",
+        "name_tr": "Ahşap Ayaklı Kamp Hamağı",
+        "name_en": "Freestanding Cedar Camp Hammock",
+        "desc_tr": "Kavisli yağlı sedir ağacı standı üzerinde orman yeşili çizgili dokuma pamuklu hamak.",
+        "desc_en": "Curved oiled cedar A-frame hammock stand cradling a green-and-cream striped cotton hammock.",
+        "zone": "shore_ground",
+        "height_class": "medium",
+        "physical_scale": 1.18,
+        "real_size_cm": 165,
+        "base_value": 84,
+        "trap_score": 0,
+        "synergy_tags": ["shelter", "comfort", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_seat",
+        "win_tr": ["Ağaç aramaya gerek yok, lüks sedir hamak hazır!"],
+        "win_en": ["No trees needed — freestanding cedar hammock lounge locked in!"],
+        "overpay_tr": ["Öğle uykusuna biraz servet yatırdık ama rüya gibi."],
+        "overpay_en": ["Luxury nap budget blown, zero regrets."],
+        "pass_tr": ["Hamakta sallanırken başım dönüyor."],
+        "pass_en": ["Skipping the hammock — my camp chair is plenty."],
+    },
+    {
+        "slug": "rolltop-pine-camp-table",
+        "name_tr": "Katlanır Çam Piknik Masası",
+        "name_en": "Roll-Top Pine Camp Table",
+        "desc_tr": "Fırçalanmış alüminyum çapraz ayaklı, çıtalı yağlı çam ağacından katlanır kamp masası.",
+        "desc_en": "Compact roll-top oiled pine slat camping table with cross-braced aluminum legs.",
+        "zone": "shore_ground",
+        "height_class": "medium",
+        "physical_scale": 0.96,
+        "real_size_cm": 115,
+        "base_value": 76,
+        "trap_score": 0,
+        "synergy_tags": ["cooking", "comfort", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_gear",
+        "win_tr": ["Kahve ve akşam yemeği için sağlam sofra kuruldu!"],
+        "win_en": ["Solid pine camp dining table set up off the dirt!"],
+        "overpay_tr": ["Katlanır çıtalar bütçeyi biraz zorladı."],
+        "overpay_en": ["Pricey pine slats, yet no more eating off my knees."],
+        "pass_tr": ["Buzluğun üstü masa niyetine iş görür."],
+        "pass_en": ["The camp cooler works fine as a table."],
+    },
+    {
+        "slug": "stacked-oak-firewood-rack",
+        "name_tr": "Kuru Meşe Odunu Yığını",
+        "name_en": "Stacked Dry Oak Firewood Rack",
+        "desc_tr": "Dövme demir kavisli beşik içinde düzenli istiflenmiş kuru yarılmış meşe odunları.",
+        "desc_en": "Curved black wrought-iron cradle stacked neatly with seasoned split oak firewood logs.",
+        "zone": "shore_ground",
+        "height_class": "low",
+        "physical_scale": 0.88,
+        "real_size_cm": 95,
+        "base_value": 64,
+        "trap_score": 0,
+        "synergy_tags": ["fire", "heat", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_fire",
+        "win_tr": ["Sabaha kadar çıtır çıtır yanacak kuru meşe stoğu bizde!"],
+        "win_en": ["Seasoned dry oak stack secured — embers all night long!"],
+        "overpay_tr": ["Kütük başına kereste fabrikası parası ödedik."],
+        "overpay_en": ["Paid boutique firewood rates for split oak."],
+        "pass_tr": ["Ormandan kuru dal toplarım daha ucuz."],
+        "pass_en": ["Plenty of free deadfall in the woods."],
+    },
+    {
+        "slug": "cast-iron-wilderness-grill",
+        "name_tr": "Döküm Ayaklı Kamp Mangalı",
+        "name_en": "Cast-Iron Tripod Wilderness Grill",
+        "desc_tr": "Üç sağlam demir ayak üzerinde yükselen telli ızgaralı mat siyah döküm kamp mangalı.",
+        "desc_en": "Matte-black cast-iron kettle fire-bowl grill standing on three iron legs with wire grate.",
+        "zone": "shore_ground",
+        "height_class": "medium",
+        "physical_scale": 0.94,
+        "real_size_cm": 105,
+        "base_value": 80,
+        "trap_score": 0,
+        "synergy_tags": ["cooking", "fire", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_cook",
+        "win_tr": ["Taze göl alabalığı ızgarada cızırdayacak!"],
+        "win_en": ["Wilderness cast-iron grill fired up for lakeside trout!"],
+        "overpay_tr": ["Döküm mangala et fiyatından çok ödedik."],
+        "overpay_en": ["Heavy cast-iron price for open-flame dinner."],
+        "pass_tr": ["Közde patates gömmek bana yeter."],
+        "pass_en": ["Passing on the grill — sticks and embers work."],
+    },
+    {
+        "slug": "dual-burner-propane-camp-stove",
+        "name_tr": "Çift Ocaklı Kamp Mutfağı",
+        "name_en": "Dual-Burner Folding Camp Kitchen",
+        "desc_tr": "Pirinç ayar vanalı, ayakları açılan haki yeşil çanta tipi çift gözlü propan kamp ocağı.",
+        "desc_en": "Olive-green folding suitcase dual-burner camp stove on detachable legs with brass regulators.",
+        "zone": "shore_ground",
+        "height_class": "medium",
+        "physical_scale": 0.88,
+        "real_size_cm": 92,
+        "base_value": 78,
+        "trap_score": 0,
+        "synergy_tags": ["cooking", "tech", "comfort"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_cook",
+        "win_tr": ["Tek tuşla alev hazır, çay ve yemek aynı anda pişer!"],
+        "win_en": ["Instant dual-burner camp kitchen ready for sunrise coffee and stew!"],
+        "overpay_tr": ["Kamp ocağına ankastre mutfak parası verdik."],
+        "overpay_en": ["Paid indoor kitchen rates for portable propane."],
+        "pass_tr": ["Odun ateşi varken tüplü ocağa gerek yok."],
+        "pass_en": ["Prefer real wood smoke over propane burners."],
+    },
+    {
+        "slug": "expedition-canvas-rucksack",
+        "name_tr": "Kanvas Keşif Sırt Çantası & Mat",
+        "name_en": "Waxed Canvas Expedition Rucksack",
+        "desc_tr": "Altına yün battaniye bağlanmış, kösele kayışlı ağır haki mumlu kanvas keşif çantası.",
+        "desc_en": "Heavy olive waxed-canvas and saddle-leather expedition backpack with strapped wool blanket.",
+        "zone": "shore_ground",
+        "height_class": "medium",
+        "physical_scale": 0.78,
+        "real_size_cm": 78,
+        "base_value": 66,
+        "trap_score": 0,
+        "synergy_tags": ["explore", "shelter", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_gear",
+        "win_tr": ["Tüm keşif ekipmanı ve yün battaniye tek çantada!"],
+        "win_en": ["Waxed canvas pack loaded — ready for alpine trail exploration!"],
+        "overpay_tr": ["Deri kayışlı nostaljiye bütçe biraz eridi."],
+        "overpay_en": ["Heritage leather tax hit hard on this rucksack."],
+        "pass_tr": ["Zaten kamp alanına geldik, çanta taşımasam da olur."],
+        "pass_en": ["Already at camp — skipping the heavy pack."],
+    },
+    {
+        "slug": "chopping-stump-splitting-axe",
+        "name_tr": "Odun Yarma Kütüğü & Balta",
+        "name_en": "Oak Chopping Stump & Splitting Axe",
+        "desc_tr": "Üstüne dişbudak saplı dövme çelik yarma baltası saplanmış kalın kabuklu meşe kütüğü.",
+        "desc_en": "Thick bark-on oak chopping block stump with a forged steel hickory splitting axe embedded.",
+        "zone": "shore_ground",
+        "height_class": "medium",
+        "physical_scale": 0.82,
+        "real_size_cm": 82,
+        "base_value": 70,
+        "trap_score": 0,
+        "synergy_tags": ["fire", "heat", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_fire",
+        "win_tr": ["Gerçek ormancı stili odun kütüğü ve çelik balta bizde!"],
+        "win_en": ["True lumberjack chopping block & forged axe ready for kindling!"],
+        "overpay_tr": ["Bir kütüğe antika mobilya parası ödedim."],
+        "overpay_en": ["Expensive stump, crisp blade though."],
+        "pass_tr": ["Hazır kırılmış odun varken elimi yormam."],
+        "pass_en": ["Not swinging an axe this weekend."],
+    },
+    {
+        "slug": "down-alpine-sleeping-roll",
+        "name_tr": "Kaz Tüyü Kamp Uyku Tulumu",
+        "name_en": "Down Alpine Sleeping Bag Roll",
+        "desc_tr": "Haki izole mat üstüne yarı serilmiş kiremit ve antrasit bölmeli kabarık kaz tüyü uyku tulumu.",
+        "desc_en": "Plush terracotta-and-charcoal baffled down mummy sleeping bag unrolled over an insulated pad.",
+        "zone": "shore_ground",
+        "height_class": "low",
+        "physical_scale": 0.90,
+        "real_size_cm": 95,
+        "base_value": 68,
+        "trap_score": 0,
+        "synergy_tags": ["shelter", "comfort", "heat"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_shelter",
+        "win_tr": ["Eksi derecelerde bile sıcacık kaz tüyü uyku garanti!"],
+        "win_en": ["Sub-zero alpine down bag & pad secured — warm sleep guaranteed!"],
+        "overpay_tr": ["Yastık yorgan dahil otel odası kadar tuttu."],
+        "overpay_en": ["Paid luxury hotel linen prices for down feathers."],
+        "pass_tr": ["Ateş başında sabahlarım, tuluma gerek yok."],
+        "pass_en": ["I'll nap by the campfire embers instead."],
+    },
+    {
+        "slug": "privacy-camp-shower-tent",
+        "name_tr": "Portatif Kamp Duşu Kabini",
+        "name_en": "Tall Portable Camp Shower Cabin",
+        "desc_tr": "Tepesinde güneş ısıtmalı su torbası ve fermuarlı kapısı olan yüksek dikey kamp duş kabini.",
+        "desc_en": "Tall upright forest-green pop-up camp shower cabin with zippered door and rooftop solar water bag.",
+        "zone": "shore_ground",
+        "height_class": "tall",
+        "physical_scale": 1.15,
+        "real_size_cm": 185,
+        "base_value": 74,
+        "trap_score": 0,
+        "synergy_tags": ["comfort", "shelter", "tech"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_shelter",
+        "win_tr": ["Ormanda sıcak duş konforu yalnızca bu kampta!"],
+        "win_en": ["Private solar-heated wilderness shower cabin claimed!"],
+        "overpay_tr": ["Göl kenarında spa açtık, fatura biraz kabarık."],
+        "overpay_en": ["Paid spa retreat rates for a pop-up shower booth."],
+        "pass_tr": ["Buz gibi göle atlarım daha ferah!"],
+        "pass_en": ["The alpine lake is my shower."],
+    },
+    {
+        "slug": "copper-thermos-enamel-set",
+        "name_tr": "Bakır Termos & Emaye Kupa Seti",
+        "name_en": "Copper Vacuum Thermos & Mug Set",
+        "desc_tr": "İki adet benekli orman yeşili emaye kupa ile birlikte fırçalanmış bakır vakumlu termos.",
+        "desc_en": "Brushed-copper insulated expedition vacuum flask paired with two speckled green enamel mugs.",
+        "zone": "shore_ground",
+        "height_class": "low",
+        "physical_scale": 0.56,
+        "real_size_cm": 42,
+        "base_value": 56,
+        "trap_score": 0,
+        "synergy_tags": ["cooking", "classic", "comfort"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_cook",
+        "win_tr": ["24 saat kaynar çay ve kahve bu bakır termosta!"],
+        "win_en": ["Piping hot trail brew locked inside brushed copper!"],
+        "overpay_tr": ["Bir termosa kafe abonelik parası ödedik."],
+        "overpay_en": ["Expensive flask, keeps coffee hot till sunrise though."],
+        "pass_tr": ["Demlik varsa ekstra kupaya girmem."],
+        "pass_en": ["Already got enough camp mugs."],
+    },
+    {
+        "slug": "canvas-campfire-director-bench",
+        "name_tr": "İki Kişilik Kanvas Kamp Bankı",
+        "name_en": "Two-Seat Wooden Canvas Camp Bench",
+        "desc_tr": "Yastıklı kolçaklı, katlanır sert ahşap ve kalın haki kanvas iki kişilik kamp bankı.",
+        "desc_en": "Double-wide folding hardwood and heavy khaki-canvas loveseat camp bench with padded armrests.",
+        "zone": "shore_ground",
+        "height_class": "medium",
+        "physical_scale": 1.02,
+        "real_size_cm": 125,
+        "base_value": 75,
+        "trap_score": 0,
+        "synergy_tags": ["comfort", "fire", "guitar"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_seat",
+        "win_tr": ["Ateş karşısında çift kişilik VIP loca kuruldu!"],
+        "win_en": ["Fireside loveseat bench locked in — double the comfort!"],
+        "overpay_tr": ["İki kişilik koltuğa VIP bilet parası verdik."],
+        "overpay_en": ["Paid double-decker lounge rates for canvas seating."],
+        "pass_tr": ["Tek kişilik sandalye bana yeter."],
+        "pass_en": ["One seat is plenty for me."],
+    },
+    {
+        "slug": "cast-iron-campfire-waffle-iron",
+        "name_tr": "Döküm Kamp Waffle & Tost Kiti",
+        "name_en": "Cast-Iron Campfire Pie & Waffle Iron",
+        "desc_tr": "Kanvas kılıfının yanında duran uzun saplı döküm demir kamp tost ve waffle maşaları.",
+        "desc_en": "Twin long-handled seasoned black cast-iron campfire sandwich & waffle irons with canvas pouch.",
+        "zone": "shore_ground",
+        "height_class": "low",
+        "physical_scale": 0.64,
+        "real_size_cm": 55,
+        "base_value": 62,
+        "trap_score": 0,
+        "synergy_tags": ["cooking", "fire", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_cook",
+        "win_tr": ["Köz üstünde çıtır kaşarlı kamp tostu ve waffle zamanı!"],
+        "win_en": ["Ember-toasted campfire pies and waffles are officially on the menu!"],
+        "overpay_tr": ["İki kaşarlı tost için bayağı yüksek çıktık."],
+        "overpay_en": ["Paid gourmet brunch prices for cast-iron tongs."],
+        "pass_tr": ["Sabah kahvaltıda simit yeter."],
+        "pass_en": ["Skipping the waffle iron duty."],
+    },
+    {
+        "slug": "tripod-stargazing-telescope",
+        "name_tr": "Üç Ayaklı Gökyüzü Teleskobu",
+        "name_en": "Brass Tripod Stargazing Telescope",
+        "desc_tr": "Dişbudak ağacı üç ayak üzerinde yükselen zümrüt yeşili ve pirinç mercekli gökyüzü teleskobu.",
+        "desc_en": "Deep-emerald and brass refractor sky telescope mounted on an extended ash-wood tripod.",
+        "zone": "shore_ground",
+        "height_class": "tall",
+        "physical_scale": 1.08,
+        "real_size_cm": 145,
+        "base_value": 86,
+        "trap_score": 0,
+        "synergy_tags": ["explore", "light", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_vibe",
+        "win_tr": ["Samanyolu ve Satürn halkaları bu gece göl üstünden izlenecek!"],
+        "win_en": ["Alpine Milky Way observatory set up — brass optics locked on Saturn!"],
+        "overpay_tr": ["Uzay ajansı bütçesiyle teleskop aldık."],
+        "overpay_en": ["Paid observatory fees for brass stargazing glass."],
+        "pass_tr": ["Çıplak gözle yıldız sayarım daha iyi."],
+        "pass_en": ["Stargazing naked-eye is free."],
+    },
+    {
+        "slug": "cedar-fly-fishing-rod-rack",
+        "name_tr": "Ahşap Olta & Makara Standı",
+        "name_en": "Cedar Fly-Fishing Rod & Tackle Stand",
+        "desc_tr": "İki grafit sinek oltası, pirinç makara ve hasır balıkçı sepeti taşıyan sedir ahşap A-stand.",
+        "desc_en": "Compact A-frame cedar wood rack holding two graphite fly rods, brass reels, and wicker creel.",
+        "zone": "shore_ground",
+        "height_class": "tall",
+        "physical_scale": 1.04,
+        "real_size_cm": 130,
+        "base_value": 79,
+        "trap_score": 0,
+        "synergy_tags": ["fishing", "lake", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_gear",
+        "win_tr": ["Profesyonel olta takımı ve hasır sepet kıyıya kuruldu!"],
+        "win_en": ["Cedar fly-rod stand & wicker creel rigged for morning trout!"],
+        "overpay_tr": ["Balıkları tutmadan olta dükkanını satın aldık."],
+        "overpay_en": ["Steep tackle bill before catching a single trout."],
+        "pass_tr": ["Balık tutacak sabır bende yok."],
+        "pass_en": ["Passing on fly-fishing — I'll just eat the catch."],
+    },
+    {
+        "slug": "solar-campsite-string-post",
+        "name_tr": "Güneş Enerjili Kamp Işık Direği",
+        "name_en": "Solar Campsite Lantern Pole",
+        "desc_tr": "Tepesinde mini güneş paneli ve üç sıcak Edison ampul sallanan mat siyah üç ayaklı kamp direği.",
+        "desc_en": "Weighted matte-black tripod camp pole with mini solar head and three hanging warm Edison bulbs.",
+        "zone": "shore_ground",
+        "height_class": "tall",
+        "physical_scale": 1.06,
+        "real_size_cm": 155,
+        "base_value": 72,
+        "trap_score": 0,
+        "synergy_tags": ["light", "tech", "comfort"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_light",
+        "win_tr": ["Gece olunca tüm kamp meydanı sıcak Edison ışığıyla parlayacak!"],
+        "win_en": ["Solar Edison string pole up — warm camp plaza illumination!"],
+        "overpay_tr": ["Üç ampule şehir aydınlatma vergisi verdik."],
+        "overpay_en": ["Paid streetlight money for three warm bulbs."],
+        "pass_tr": ["Kamp ateşinin ışığı yeterince romantik."],
+        "pass_en": ["Campfire glow is all the lighting I need."],
+    },
+    # --- Sheet 3 (Items 33-38 shore_ground, Items 39-48 lake_water) ---
+    {
+        "slug": "loyal-golden-camp-dog",
+        "name_tr": "Sadık Golden Kamp Köpeği",
+        "name_en": "Loyal Golden Retriever on Camp Mat",
+        "desc_tr": "Boynunda kırmızı fularıyla ekose kamp matı üzerinde uslu oturan sadık golden retriever.",
+        "desc_en": "Friendly golden retriever wearing a red bandana sitting calmly on a folded plaid camp mat.",
+        "zone": "shore_ground",
+        "height_class": "medium",
+        "physical_scale": 0.90,
+        "real_size_cm": 90,
+        "base_value": 88,
+        "trap_score": 0,
+        "synergy_tags": ["comfort", "explore", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_vibe",
+        "win_tr": ["Kampın en iyi dostu ve gece bekçisi artık yanımızda!"],
+        "win_en": ["Every great camp needs a loyal golden retriever — best bid of the night!"],
+        "overpay_tr": ["Böyle tatlı kamp dostuna tüm bütçe helal olsun!"],
+        "overpay_en": ["Zero ceiling on bids for the goodest camp boy."],
+        "pass_tr": ["Köpek maması getirmeyi unuttum."],
+        "pass_en": ["Only passing because my pack is out of dog treats."],
+    },
+    {
+        "slug": "vintage-wood-field-radio",
+        "name_tr": "Ahşap Gövdeli Retro Kamp Radyosu",
+        "name_en": "Vintage Wood Field Shortwave Radio",
+        "desc_tr": "Pirinç kadranlı, deri askılı ve ince gümüş antenli ceviz kasalı kısa dalga retro saha radyosu.",
+        "desc_en": "Walnut-cased vintage shortwave field radio with brass tuning dials, leather strap, and silver antenna.",
+        "zone": "shore_ground",
+        "height_class": "low",
+        "physical_scale": 0.58,
+        "real_size_cm": 46,
+        "base_value": 60,
+        "trap_score": 0,
+        "synergy_tags": ["tech", "classic", "guitar"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_vibe",
+        "win_tr": ["Hava durumu ve akşam cazı kısa dalgadan net çekiyor!"],
+        "win_en": ["Shortwave weather and twilight tunes tuned in crystal clear!"],
+        "overpay_tr": ["Retro ceviz kasaya antika müzayede farkı ödedik."],
+        "overpay_en": ["Paid collector prices for walnut dials."],
+        "pass_tr": ["Ormanda sessizlik daha güzel."],
+        "pass_en": ["Prefer pine wind over radio chatter."],
+    },
+    {
+        "slug": "wooden-archery-target-stand",
+        "name_tr": "Ahşap Okçuluk Hedefi & Yay Standı",
+        "name_en": "Straw Archery Target & Recurve Stand",
+        "desc_tr": "Üç ayaklı ahşap şövale üstünde saman hedef tahtası ve yanında lamine ahşap klasik yay.",
+        "desc_en": "Coiled straw archery target boss on a wooden 3-leg easel beside a laminated wood recurve bow.",
+        "zone": "shore_ground",
+        "height_class": "tall",
+        "physical_scale": 1.06,
+        "real_size_cm": 140,
+        "base_value": 77,
+        "trap_score": 0,
+        "synergy_tags": ["explore", "classic", "fishing"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_gear",
+        "win_tr": ["Kamp okçuluk turnuvası ve klasik yay bizim!"],
+        "win_en": ["Straw target & recurve bow set up — camp archery tournament begins!"],
+        "overpay_tr": ["Robin Hood özentiliğine biraz fazla ödedik."],
+        "overpay_en": ["Steep entry fee for wilderness target practice."],
+        "pass_tr": ["Okları çam ağaçlarına saplamayayım şimdi."],
+        "pass_en": ["Passing before someone shoots the tent."],
+    },
+    {
+        "slug": "enameled-wilderness-med-box",
+        "name_tr": "Emaye Kamp İlk Yardım Sandığı",
+        "name_en": "Enameled Steel Wilderness First-Aid Chest",
+        "desc_tr": "Krom mandallı, sade kırmızı haç amblemli haki-krem emaye çelik doğa ilk yardım kutusu.",
+        "desc_en": "Olive-and-cream enameled steel wilderness first-aid chest with chrome latches and red cross emblem.",
+        "zone": "shore_ground",
+        "height_class": "low",
+        "physical_scale": 0.62,
+        "real_size_cm": 52,
+        "base_value": 71,
+        "trap_score": 0,
+        "synergy_tags": ["shelter", "comfort", "tech"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "shore_gear",
+        "win_tr": ["Kampın güvenliği ve tam ilk yardım seti emin ellerde!"],
+        "win_en": ["Steel wilderness first-aid chest locked in — safety first at camp!"],
+        "overpay_tr": ["Tedbirli olmak biraz pahalıya patladı."],
+        "overpay_en": ["Peace of mind in enamel steel didn't come cheap."],
+        "pass_tr": ["Yara bandı cebimde var zaten."],
+        "pass_en": ["Pocket bandages will have to do."],
+    },
+    {
+        "slug": "collapsed-broken-pole-tent",
+        "name_tr": "Direği Kırılmış Çökmüş Çadır",
+        "name_en": "Collapsed Broken-Pole Tent Wreck",
+        "desc_tr": "Kırılmış fiberglas direkleri dışarı fırlamış, yırtık parlak mavi naylon çadır enkazı.",
+        "desc_en": "Sad deflated puddle of torn bright-blue nylon tent fabric with snapped fiberglass poles poking out.",
+        "zone": "shore_ground",
+        "height_class": "low",
+        "physical_scale": 1.00,
+        "real_size_cm": 135,
+        "base_value": 15,
+        "trap_score": 86,
+        "synergy_tags": ["trap"],
+        "anti_synergy_tags": ["shelter", "comfort"],
+        "slot_key": "shore_trap",
+        "win_tr": ["Direkler kırık ama belki branda olarak örtünürüz..."],
+        "win_en": ["Snapped poles and ripped nylon — guess it's a blanket now..."],
+        "overpay_tr": ["Çökmüş naylon enkazına şato parası ödedim, jüri acımayacak!"],
+        "overpay_en": ["Overpaid for collapsed plastic wreckage — roast incoming!"],
+        "pass_tr": ["Buna rüzgar değil sivrisinek konsa çöker!"],
+        "pass_en": ["Hard pass on a tent that lost a fight with a breeze!"],
+    },
+    {
+        "slug": "broken-desk-lamp-in-woods",
+        "name_tr": "Ormanın Ortasında Kırık Masa Lambası",
+        "name_en": "Corded Broken Office Desk Lamp",
+        "desc_tr": "Cam başlığı çatlak, prize takılan fişli kablosu yanında duran ezik yeşil ofis lambası.",
+        "desc_en": "Dented green banker's office desk lamp with cracked glass shade and coiled two-prong wall cord.",
+        "zone": "shore_ground",
+        "height_class": "medium",
+        "physical_scale": 0.66,
+        "real_size_cm": 58,
+        "base_value": 14,
+        "trap_score": 88,
+        "synergy_tags": ["trap"],
+        "anti_synergy_tags": ["light", "tech"],
+        "slot_key": "shore_trap",
+        "win_tr": ["Çam ağacında 220V priz bulursak hemen yakarız!"],
+        "win_en": ["Now we just need a wall outlet growing out of a pine tree!"],
+        "overpay_tr": ["Ormanda fişli kırık masa lambasına para bastım!"],
+        "overpay_en": ["Paid wilderness gear rates for a corded broken office lamp!"],
+        "pass_tr": ["Fişi toprağa mı sokacağız, kesin tuzak!"],
+        "pass_en": ["Zero wall outlets in the forest — obvious trap!"],
+    },
+    {
+        "slug": "varnished-pine-rowboat",
+        "name_tr": "Vernikli Çam Ahşap Göl Sandalı",
+        "name_en": "Varnished Pine Lake Rowboat",
+        "desc_tr": "Kürekleri küpeşte içine yerleştirilmiş, klasik bindirme vernikli çam ağacı göl sandalı.",
+        "desc_en": "Classic clinker-built varnished pine lake rowboat with two wooden oars tucked inside gunwales.",
+        "zone": "lake_water",
+        "height_class": "low",
+        "physical_scale": 1.18,
+        "real_size_cm": 260,
+        "base_value": 92,
+        "trap_score": 0,
+        "synergy_tags": ["lake", "fishing", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "lake_craft",
+        "win_tr": ["Klasik vernikli ahşap sandal gölün kraliçesi gibi süzülüyor!"],
+        "win_en": ["Classic varnished pine rowboat launched — smooth waters ahead!"],
+        "overpay_tr": ["El işçiliği tekneye biraz kaptırdık ama asaletine değer."],
+        "overpay_en": ["Splurged on varnished woodwork, still the finest craft on the lake."],
+        "pass_tr": ["Kano varken ağır sandal çekemem."],
+        "pass_en": ["Too much hull for my solo trip."],
+    },
+    {
+        "slug": "bamboo-touring-paddleboard",
+        "name_tr": "Bambu Stand-Up Paddleboard",
+        "name_en": "Bamboo Wood Touring Paddleboard",
+        "desc_tr": "Siyah tutuş pedi ve güvertesinde düz duran küreğiyle şık bal rengi bambu kaplama SUP tahtası.",
+        "desc_en": "Sleek honey-bamboo veneer touring stand-up paddleboard with traction pad and paddle on deck.",
+        "zone": "lake_water",
+        "height_class": "low",
+        "physical_scale": 1.06,
+        "real_size_cm": 220,
+        "base_value": 78,
+        "trap_score": 0,
+        "synergy_tags": ["lake", "explore", "comfort"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "lake_craft",
+        "win_tr": ["Sabah güneşinde gölde bambu paddleboard keyfi başlasın!"],
+        "win_en": ["Bamboo touring SUP gliding across the morning mirror lake!"],
+        "overpay_tr": ["Bir tahtaya sörf kulübü aidatı ödedik."],
+        "overpay_en": ["Paid beach-club prices for alpine bamboo."],
+        "pass_tr": ["Dengemi kaybedip buz gibi suya düşmeyeyim."],
+        "pass_en": ["I'd tip straight into cold lake water."],
+    },
+    {
+        "slug": "pontoon-angler-float-craft",
+        "name_tr": "Şişme Katamaran Balıkçı Platformu",
+        "name_en": "Inflatable Pontoon Angler Float",
+        "desc_tr": "Yüksek katlanır koltuklu ve olta tutuculu haki-antrasit ikiz pontonlu şişme balıkçı teknesi.",
+        "desc_en": "Olive-and-charcoal twin-pontoon inflatable angler craft with elevated seat and rod holders.",
+        "zone": "lake_water",
+        "height_class": "medium",
+        "physical_scale": 1.05,
+        "real_size_cm": 210,
+        "base_value": 83,
+        "trap_score": 0,
+        "synergy_tags": ["lake", "fishing", "comfort"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "lake_craft",
+        "win_tr": ["Koltuklu katamaran balıkçı teknesiyle koyun hakimi benim!"],
+        "win_en": ["Twin-pontoon angler rig launched — trophy trout watch out!"],
+        "overpay_tr": ["Balıkçı koltuğuna kaptan köşkü parası verdik."],
+        "overpay_en": ["Expensive pontoons, built like a floating recliner."],
+        "pass_tr": ["Kıyıdan olta atmak daha stressiz."],
+        "pass_en": ["Passing on the twin-pontoon rig."],
+    },
+    {
+        "slug": "floating-cedar-picnic-pontoon",
+        "name_tr": "Yüzer Ahşap Piknik Salı",
+        "name_en": "Floating Cedar Lake Picnic Raft",
+        "desc_tr": "Siyah pontonlar üzerinde ortasında soğutucu masası bulunan çıtalı kızıl sedir yüzer piknik salı.",
+        "desc_en": "Slatted red-cedar square floating lake picnic raft on pontoons with built-in low cooler table.",
+        "zone": "lake_water",
+        "height_class": "low",
+        "physical_scale": 1.02,
+        "real_size_cm": 195,
+        "base_value": 80,
+        "trap_score": 0,
+        "synergy_tags": ["lake", "cooking", "comfort"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "lake_prop",
+        "win_tr": ["Gölün ortasında yüzer piknik terası kuruldu!"],
+        "win_en": ["Floating cedar picnic patio moored right in the cove!"],
+        "overpay_tr": ["Su üstü restorana biraz fazla hesap ödedik."],
+        "overpay_en": ["Waterfront dining surcharge hit hard on this raft."],
+        "pass_tr": ["Pikniği kıyıdaki çimde yaparım."],
+        "pass_en": ["Solid ground picnics for me, thanks."],
+    },
+    {
+        "slug": "swan-pedal-lake-boat",
+        "name_tr": "Kuğu Şeklinde Pedallı Deniz Bisikleti",
+        "name_en": "Classic White Swan Pedal Boat",
+        "desc_tr": "Turuncu gagalı, iki kişilik nostaljik beyaz fiberglas kuğu pedallı göl bisikleti.",
+        "desc_en": "Charming white molded fiberglass twin-seat swan pedal lake boat with orange beak.",
+        "zone": "lake_water",
+        "height_class": "medium",
+        "physical_scale": 1.04,
+        "real_size_cm": 215,
+        "base_value": 73,
+        "trap_score": 5,
+        "synergy_tags": ["lake", "comfort", "explore"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "lake_craft",
+        "win_tr": ["Gölün en şirin beyaz kuğu pedallısı bizim!"],
+        "win_en": ["Classic white swan pedal boat claimed — nostalgic lake cruise!"],
+        "overpay_tr": ["Kuğu pedalına biraz turistik tarife ödedik."],
+        "overpay_en": ["Paid resort rental rates for a fiberglass swan."],
+        "pass_tr": ["Bacaklarım pedal çevirmeye yorulur."],
+        "pass_en": ["Too much leg day for a relaxing camp."],
+    },
+    {
+        "slug": "buoyant-brass-lake-beacon",
+        "name_tr": "Yüzer Pirinç Göl Feneri",
+        "name_en": "Floating Brass Lake Beacon Buoy",
+        "desc_tr": "Üstünde kafesli sıcak cam fener taşıyan kırmızı-pirinç minyatür yüzer göl şamandırası.",
+        "desc_en": "Traditional red-and-brass miniature lake marker buoy topped with a warm caged glass lantern.",
+        "zone": "lake_water",
+        "height_class": "medium",
+        "physical_scale": 0.74,
+        "real_size_cm": 95,
+        "base_value": 64,
+        "trap_score": 0,
+        "synergy_tags": ["lake", "light", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "lake_prop",
+        "win_tr": ["Gece karanlığında sandallar kıyı yolunu şaşırmayacak!"],
+        "win_en": ["Brass beacon buoy lit — safe night navigation across the cove!"],
+        "overpay_tr": ["Deniz feneri bütçesini tek şamandıraya bastık."],
+        "overpay_en": ["Pricey little lighthouse for calm lake water."],
+        "pass_tr": ["Kıyıda fener varken suya şamandıra bırakmam."],
+        "pass_en": ["Passing on the floating beacon."],
+    },
+    {
+        "slug": "classic-wooden-sail-dinghy",
+        "name_tr": "Küçük Ahşap Yelkenli Dinghy",
+        "name_en": "Classic Wooden Lake Sail Dinghy",
+        "desc_tr": "Krem kanvas üçgen yelkeni açık, cilalı maun gövdeli klasik küçük göl yelkenlisi.",
+        "desc_en": "Varnished mahogany small lake sail dinghy with raised cream canvas triangular sail.",
+        "zone": "lake_water",
+        "height_class": "tall",
+        "physical_scale": 1.16,
+        "real_size_cm": 240,
+        "base_value": 90,
+        "trap_score": 0,
+        "synergy_tags": ["lake", "explore", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "lake_craft",
+        "win_tr": ["Yelkenler fora! Rüzgarla gölü baştan başa geçeceğiz!"],
+        "win_en": ["Mahogany sail dinghy rigged and catching the alpine breeze!"],
+        "overpay_tr": ["Yat kulübü üyeliği dahilmiş gibi ödedik ama efsane duruyor!"],
+        "overpay_en": ["Paid regatta money for a miniature mahogany sailboat!"],
+        "pass_tr": ["Rüzgar kesilirse küreksiz kalırız."],
+        "pass_en": ["Too pricey if the afternoon breeze dies."],
+    },
+    {
+        "slug": "carved-wooden-mallard-decoys",
+        "name_tr": "Oyma Ahşap Yüzer Ördek Ailesi",
+        "name_en": "Carved Wood Floating Mallard Decoys",
+        "desc_tr": "El oyması boyalı sedir ağacından üçlü yüzer yeşilbaş göl ördeği maketleri.",
+        "desc_en": "Trio of hand-carved painted cedar mallard duck decoys grouped calmly on the waterline.",
+        "zone": "lake_water",
+        "height_class": "low",
+        "physical_scale": 0.68,
+        "real_size_cm": 90,
+        "base_value": 54,
+        "trap_score": 5,
+        "synergy_tags": ["lake", "classic", "fishing"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "lake_prop",
+        "win_tr": ["Göl kıyısına huzur ve el oyması zanaat geldi!"],
+        "win_en": ["Hand-carved cedar mallards floating peacefully off the reeds!"],
+        "overpay_tr": ["Üç tahta ördeğe sanat galerisi fiyatı verdik."],
+        "overpay_en": ["Paid folk-art gallery money for carved wood ducks."],
+        "pass_tr": ["Gerçek ördekler zaten bedavaya yüzüyor."],
+        "pass_en": ["Real ducks already visit the lake for free."],
+    },
+    {
+        "slug": "wooden-lakeside-floating-dock-raft",
+        "name_tr": "Ahşap Yüzer Güneşlenme İskelesi",
+        "name_en": "Floating Timber Swim Deck Raft",
+        "desc_tr": "Köşeleri halat koçboynuzlu, üstünde katlı kanvas minder bulunan altın tik yüzer yüzme platformu.",
+        "desc_en": "Weathered golden-teak floating swim deck platform with corner cleats and folded sun mat.",
+        "zone": "lake_water",
+        "height_class": "low",
+        "physical_scale": 1.12,
+        "real_size_cm": 230,
+        "base_value": 85,
+        "trap_score": 0,
+        "synergy_tags": ["lake", "comfort", "shelter"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "lake_prop",
+        "win_tr": ["Gölün ortasında özel tik güneşlenme iskelesi açıldı!"],
+        "win_en": ["Private golden-teak floating swim deck anchored off shore!"],
+        "overpay_tr": ["Kıyı imarı pahalıymış ama manzara 10/10."],
+        "overpay_en": ["Paid marina dockage fees for floating teak."],
+        "pass_tr": ["Kıyıdaki kayalardan atlarım."],
+        "pass_en": ["Jumping straight off the shoreline works."],
+    },
+    {
+        "slug": "giant-rubber-bath-ducky",
+        "name_tr": "Dev Sarı Plastik Banyo Ördeği",
+        "name_en": "Giant Yellow Inflatable Bath Ducky",
+        "desc_tr": "Dağ gölünün ortasında parlayan dev parlak sarı vinil şişme banyo ördeği.",
+        "desc_en": "Ridiculously oversized glossy bright-yellow vinyl bathtub ducky float with wide orange bill.",
+        "zone": "lake_water",
+        "height_class": "medium",
+        "physical_scale": 0.88,
+        "real_size_cm": 125,
+        "base_value": 18,
+        "trap_score": 80,
+        "synergy_tags": ["trap", "lake"],
+        "anti_synergy_tags": ["classic", "fishing"],
+        "slot_key": "lake_trap",
+        "win_tr": ["Vahşi doğada vak vak! Dev sarı ördek suya indi!"],
+        "win_en": ["Squeak-squeak in alpine wilderness — giant bath ducky deployed!"],
+        "overpay_tr": ["Ahşap sandal yerine dev küvet ördeğine servet bastım!"],
+        "overpay_en": ["Paid wooden boat money for an oversized bathtub toy!"],
+        "pass_tr": ["Bütün balıklar bu neon sarıyı görünce kaçar!"],
+        "pass_en": ["Hard pass — neon vinyl scares every trout in the lake!"],
     },
 ]
 
@@ -455,14 +1200,56 @@ def rescue_thin_cell(cell: Image.Image) -> Image.Image:
     for y in range(h):
         for x in range(w):
             r, g, b, _ = src[x, y]
-            if not exterior[y * w + x]:
-                dst[x, y] = (r, g, b, 255)
-                continue
             dist = ((r - bg_r) ** 2 + (g - bg_g) ** 2 + (b - bg_b) ** 2) ** 0.5
-            if dist > 25:
+            chroma = max(r, g, b) - min(r, g, b)
+            if not exterior[y * w + x]:
+                # Preserve BiRefNet transparency inside enclosed tripod/frame holes on neutral gray
+                if dst[x, y][3] >= 64 or dist > 38 or chroma > 18:
+                    dst[x, y] = (r, g, b, 255)
+                else:
+                    dst[x, y] = (0, 0, 0, 0)
+                continue
+            if dist > 24:
                 wire_a = min(255, int((dist - 16) * 10))
                 if wire_a > dst[x, y][3]:
                     dst[x, y] = (r, g, b, wire_a)
+    return crop_alpha_bounds(base)
+
+
+def rescue_geodesic_dome(cell: Image.Image) -> Image.Image:
+    """Make enclosed neutral-gray clear vinyl/glass dome panels translucent while keeping ribs, door, and floor rug solid."""
+    base = remove_background(cell, use_rembg=True, alpha_matting=False)
+    rgba = cell.convert("RGBA")
+    src = rgba.load()
+    dst = base.load()
+    if src is None or dst is None:
+        return crop_alpha_bounds(base)
+    w, h = rgba.size
+    corners = [src[2, 2][:3], src[w - 3, 2][:3], src[2, h - 3][:3], src[w - 3, h - 3][:3]]
+    bg_r = sum(c[0] for c in corners) / 4.0
+    bg_g = sum(c[1] for c in corners) / 4.0
+    bg_b = sum(c[2] for c in corners) / 4.0
+
+    bbox = base.getbbox()
+    top_y = bbox[1] if bbox else 0
+    bot_y = bbox[3] if bbox else h
+    glass_cutoff_y = top_y + int((bot_y - top_y) * 0.72)
+
+    for y in range(h):
+        for x in range(w):
+            a = dst[x, y][3]
+            if a == 0:
+                continue
+            r, g, b, _ = src[x, y]
+            dist = ((r - bg_r) ** 2 + (g - bg_g) ** 2 + (b - bg_b) ** 2) ** 0.5
+            chroma = max(r, g, b) - min(r, g, b)
+            lum = (r + g + b) / 3.0
+            if y < glass_cutoff_y and dist <= 24 and chroma <= 15 and 110 <= lum <= 185:
+                # Subtle translucent glass reflection instead of opaque studio gray
+                dst[x, y] = (212, 222, 232, 46)
+            elif y < glass_cutoff_y and dist <= 32 and chroma <= 16 and 115 <= lum <= 195:
+                alpha_glass = min(a, max(54, int((dist - 18) * 10)))
+                dst[x, y] = (r, g, b, alpha_glass)
     return crop_alpha_bounds(base)
 
 
@@ -550,10 +1337,10 @@ def analyze_scene_ambient(bg_webp: Path) -> dict[str, object]:
 
 
 def render_dark_audit(items_dir: Path, slugs: list[str], out_png: Path) -> None:
-    cell = 220
-    pad = 16
-    cols = 4
-    rows = 4
+    cell = 200
+    pad = 14
+    cols = 8 if len(slugs) > 16 else 4
+    rows = max(1, math.ceil(len(slugs) / cols))
     canvas = Image.new("RGB", (cols * cell, rows * cell), (20, 24, 33))
     for idx, slug in enumerate(slugs):
         p = items_dir / f"{slug}.webp"
@@ -571,9 +1358,9 @@ def _sql_quote(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def write_local_seed_sql(out_sql: Path) -> None:
+def write_seed_sql(out_sql: Path) -> None:
     lines: list[str] = [
-        "-- LOCAL-ONLY experimental D1 seed for lakeside-camp POC (NEVER apply --remote)",
+        "-- Idempotent D1 seed for lakeside-camp live 2.5D scene theme (48 items)",
         "INSERT INTO themes (id, slug, title_tr, title_en, desc_tr, desc_en, layout_mode, aspect_ratio, bg_r2_key, is_active, created_at) "
         f"VALUES ({_sql_quote(THEME_ID)}, {_sql_quote(THEME_SLUG)}, "
         f"{_sql_quote('Gölde Kamp & Hayatta Kalma')}, {_sql_quote('Lakeside Wilderness Camp')}, "
@@ -586,7 +1373,7 @@ def write_local_seed_sql(out_sql: Path) -> None:
     for idx, item in enumerate(ITEMS_SPEC):
         slug = item["slug"]
         item_id = f"{THEME_SLUG}-{slug}"
-        r2_key = f"exp-assets/themes/{THEME_SLUG}/items/{slug}.webp"
+        r2_key = f"themes/{THEME_SLUG}/items/{slug}.webp"
         bot_lines = json.dumps(
             {
                 "onWin": {"tr": item["win_tr"], "en": item["win_en"]},
@@ -596,7 +1383,7 @@ def write_local_seed_sql(out_sql: Path) -> None:
             ensure_ascii=False,
         )
         col = idx % 4
-        row = idx // 4
+        row = (idx // 4) % 4
         scene_x = round(10.0 + col * 21.0, 1)
         scene_y = round(42.0 + row * 12.0, 1)
         scene_w = 18.0
@@ -613,7 +1400,11 @@ def write_local_seed_sql(out_sql: Path) -> None:
         )
 
     out_sql.parent.mkdir(parents=True, exist_ok=True)
-    out_sql.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out_sql.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+
+
+def _format_poly(points: list[dict[str, float]]) -> str:
+    return "\n".join(f"  {{ x: {p['x']}, y: {p['y']} }}," for p in points)
 
 
 def write_ts_config(
@@ -634,7 +1425,7 @@ def write_ts_config(
       physicalScale: {item["physical_scale"]:.2f},
       realSizeCm: {item["real_size_cm"]},
       synergyTags: {json.dumps(item["synergy_tags"])},
-      r2Key: "exp-assets/themes/lakeside-camp/items/{slug}.webp",
+      r2Key: "themes/lakeside-camp/items/{slug}.webp",
       naturalWidth: {g["naturalWidth"]},
       naturalHeight: {g["naturalHeight"]},
       aspectRatio: {g["aspectRatio"]},
@@ -644,8 +1435,16 @@ def write_ts_config(
         )
 
     content = f"""// Auto-generated by tools/pipeline/scripts/build_exp_lakeside_camp.py
-import type {{ PerspectiveSurface }} from "@overbid/game-core";
+import type {{ PerspectiveSurface, QuadPoint }} from "@overbid/game-core";
 import type {{ LiveSceneThemeConfig }} from "./types.js";
+
+const SHORE_BOUNDARY_POLYGON: readonly QuadPoint[] = [
+{_format_poly(SHORE_BOUNDARY_POLYGON)}
+];
+
+const LAKE_BOUNDARY_POLYGON: readonly QuadPoint[] = [
+{_format_poly(LAKE_BOUNDARY_POLYGON)}
+];
 
 const SHORE_SURFACE: PerspectiveSurface = {{
   tableQuad: {{
@@ -654,9 +1453,12 @@ const SHORE_SURFACE: PerspectiveSurface = {{
     bottomRight: {{ x: {SHORE_QUAD["bottomRight"]["x"]}, y: {SHORE_QUAD["bottomRight"]["y"]} }},
     bottomLeft: {{ x: {SHORE_QUAD["bottomLeft"]["x"]}, y: {SHORE_QUAD["bottomLeft"]["y"]} }},
   }},
+  boundaryPolygon: SHORE_BOUNDARY_POLYGON,
+  surfaceMaterial: "solid",
+  containFootprint: true,
   farScale: 0.88,
   nearScale: 1.02,
-  baseItemWidthRatio: 0.18,
+  baseItemWidthRatio: 0.175,
   referenceSizeCm: 115,
 }};
 
@@ -667,10 +1469,20 @@ const LAKE_SURFACE: PerspectiveSurface = {{
     bottomRight: {{ x: {LAKE_QUAD["bottomRight"]["x"]}, y: {LAKE_QUAD["bottomRight"]["y"]} }},
     bottomLeft: {{ x: {LAKE_QUAD["bottomLeft"]["x"]}, y: {LAKE_QUAD["bottomLeft"]["y"]} }},
   }},
-  farScale: 0.88,
-  nearScale: 1.02,
-  baseItemWidthRatio: 0.155,
-  referenceSizeCm: 170,
+  boundaryPolygon: LAKE_BOUNDARY_POLYGON,
+  surfaceMaterial: "water",
+  containFootprint: true,
+  waterStyle: {{
+    shadowRgb: [18, 46, 52],
+    rippleRgb: [206, 228, 224],
+    reflectionAlpha: 0.34,
+    rippleAlpha: 0.42,
+    warmTintScale: 0.3,
+  }},
+  farScale: 0.86,
+  nearScale: 1.0,
+  baseItemWidthRatio: 0.125,
+  referenceSizeCm: 175,
 }};
 
 export const LAKESIDE_CAMP_CONFIG: LiveSceneThemeConfig = {{
@@ -704,14 +1516,22 @@ export const LAKESIDE_CAMP_CONFIG: LiveSceneThemeConfig = {{
 }};
 """
     out_ts.parent.mkdir(parents=True, exist_ok=True)
-    out_ts.write_text(content, encoding="utf-8")
+    out_ts.write_text(content, encoding="utf-8", newline="\n")
+
+
+def _find_sheet(stem: str) -> Path | None:
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        p = RAW_DIR / f"{stem}{ext}"
+        if p.exists():
+            return p
+    return None
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--rescue",
-        default="",
+        default=",".join(sorted(DEFAULT_RESCUE_SLUGS)),
         help="Comma-separated item slugs to re-cut with thin-object rescue",
     )
     parser.add_argument(
@@ -719,68 +1539,102 @@ def main() -> None:
         action="store_true",
         help="Skip slicing and only regenerate audit/config/sql from existing WebPs",
     )
+    parser.add_argument(
+        "--reslice-sheet1",
+        action="store_true",
+        help="Re-slice Sheet 1 even if existing 16 WebPs are already present",
+    )
     args = parser.parse_args()
 
-    bg_raw = RAW_DIR / "bg_raw.jpg"
-    sheet_raw = RAW_DIR / "sheet_raw.jpg"
-    if not bg_raw.exists() or not sheet_raw.exists():
-        raise FileNotFoundError(f"Expected {bg_raw} and {sheet_raw}")
+    bg_dest = R2_OUT_DIR / "bg.webp"
+    items_dir = R2_OUT_DIR / "items"
+    items_dir.mkdir(parents=True, exist_ok=True)
 
-    bg_dest = PUBLIC_EXP_DIR / "bg.webp"
-    items_dir = PUBLIC_EXP_DIR / "items"
+    if not bg_dest.exists():
+        bg_raw = RAW_DIR / "bg_raw.jpg"
+        if bg_raw.exists():
+            process_background_image(bg_raw, bg_dest, max_width=1280)
+        else:
+            raise FileNotFoundError(f"Expected {bg_dest} or {bg_raw}")
+
     slugs = [item["slug"] for item in ITEMS_SPEC]
+    sheet_batches = [
+        (_find_sheet("sheet_raw"), slugs[0:16]),
+        (_find_sheet("sheet_raw_2"), slugs[16:32]),
+        (_find_sheet("sheet_raw_3"), slugs[32:48]),
+    ]
 
     if not args.skip_slice:
-        process_background_image(bg_raw, bg_dest, max_width=1280)
-        slice_grid_sheet(
-            sheet_raw,
-            rows=4,
-            cols=4,
-            slugs=slugs,
-            output_dir=items_dir,
-            use_rembg=True,
-        )
+        for idx, (sheet_path, batch_slugs) in enumerate(sheet_batches, start=1):
+            if idx == 1 and not args.reslice_sheet1:
+                if all((items_dir / f"{s}.webp").exists() for s in batch_slugs):
+                    print("Sheet 1 already preserved (16/16 WebPs); skipping slice.")
+                    continue
+            if sheet_path is None:
+                raise FileNotFoundError(f"Missing sheet {idx} in {RAW_DIR}")
+            print(f"Slicing Sheet {idx} ({sheet_path.name}) -> {len(batch_slugs)} items...")
+            slice_grid_sheet(
+                sheet_path,
+                rows=4,
+                cols=4,
+                slugs=batch_slugs,
+                output_dir=items_dir,
+                use_rembg=True,
+            )
 
     rescue_slugs = {s.strip() for s in args.rescue.split(",") if s.strip()}
-    if rescue_slugs:
-        sheet = Image.open(sheet_raw).convert("RGBA")
-        cw, ch = sheet.width // 4, sheet.height // 4
-        for idx, slug in enumerate(slugs):
-            if slug not in rescue_slugs:
+    if rescue_slugs or not args.skip_slice:
+        for sheet_path, batch_slugs in sheet_batches:
+            if sheet_path is None:
                 continue
-            r, c = divmod(idx, 4)
-            px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
-            cell = sheet.crop((c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py))
-            rescued = rescue_thin_cell(cell)
-            (items_dir / f"{slug}.webp").write_bytes(
-                encode_webp_under_limit(rescued, max_bytes=60_000)
-            )
-            print(f"RESCUED {slug}")
+            needed = [
+                s for s in batch_slugs
+                if s in rescue_slugs or s == "geodesic-stargazer-dome-tent"
+            ]
+            if not needed:
+                continue
+            sheet = Image.open(sheet_path).convert("RGBA")
+            cw, ch = sheet.width // 4, sheet.height // 4
+            for idx, slug in enumerate(batch_slugs):
+                if slug not in needed:
+                    continue
+                r, c = divmod(idx, 4)
+                px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
+                cell = sheet.crop((c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py))
+                if slug == "geodesic-stargazer-dome-tent":
+                    rescued = rescue_geodesic_dome(cell)
+                else:
+                    rescued = rescue_thin_cell(cell)
+                (items_dir / f"{slug}.webp").write_bytes(
+                    encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
+                )
+                print(f"RESCUED {slug}")
 
     bg_size = bg_dest.stat().st_size
-    assert bg_size <= 280_000, f"bg.webp too big: {bg_size}"
+    assert bg_size <= MAX_BG_WEBP_BYTES, f"bg.webp too big: {bg_size}"
     print(f"BG: {bg_dest} ({bg_size} bytes)")
 
     item_metas: dict[str, dict[str, float | int]] = {}
     for slug in slugs:
         p = items_dir / f"{slug}.webp"
+        assert p.exists(), f"Missing item WebP: {p}"
         sz = p.stat().st_size
         meta = analyze_item_geometry(p)
         item_metas[slug] = meta
-        assert sz <= 60_000, f"{slug}.webp exceeds 60KB: {sz}"
+        assert sz <= MAX_ITEM_WEBP_BYTES, f"{slug}.webp exceeds 60KB: {sz}"
         assert meta["naturalWidth"] >= 40 and meta["naturalHeight"] >= 40
         assert meta["alphaFillRatio"] >= 0.08, f"{slug}.webp alpha fill too low: {meta}"
         print(
-            f"  {slug:<30} {meta['naturalWidth']}x{meta['naturalHeight']} "
+            f"  {slug:<34} {meta['naturalWidth']}x{meta['naturalHeight']} "
             f"{sz:5d}B fill={meta['alphaFillRatio']:.2f} baseY={meta['baselineY']:.3f} footW={meta['footprintWidthRatio']:.3f}"
         )
 
-    audit_png = AUDIT_DIR / "lakeside-camp_dark_audit.png"
-    render_dark_audit(items_dir, slugs, audit_png)
+    audit_png = AUDIT_DIR / "lakeside-camp_expand48_dark_audit.png"
+    render_dark_audit(items_dir, slugs[16:48], audit_png)
     ambient = analyze_scene_ambient(bg_dest)
     write_ts_config(CONFIG_OUT, ambient, item_metas)
-    write_local_seed_sql(SQL_OUT)
-    print(f"AUDIT: {audit_png}")
+    write_seed_sql(SQL_OUT)
+    print(f"AUDIT (32 new items): {audit_png}")
     print(f"AMBIENT: {ambient}")
     print(f"CONFIG: {CONFIG_OUT}")
     print(f"SQL: {SQL_OUT}")

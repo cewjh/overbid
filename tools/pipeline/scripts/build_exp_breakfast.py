@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 from PIL import Image
 
@@ -18,15 +19,15 @@ from overbid_pipeline.process_assets import (
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RAW_DIR = REPO_ROOT / "tools" / "pipeline" / "raw_assets" / "exp_breakfast"
 AUDIT_DIR = REPO_ROOT / "tools" / "pipeline" / "raw_assets" / "test_birefnet"
-PUBLIC_EXP_DIR = (
-    REPO_ROOT / "apps" / "web" / "public" / "exp-assets" / "themes" / "breakfast-table"
+R2_OUT_DIR = (
+    REPO_ROOT / "tools" / "pipeline" / "raw_assets" / "r2" / "themes" / "breakfast-table"
 )
 CONFIG_OUT = REPO_ROOT / "apps" / "web" / "src" / "client" / "scene25d" / "breakfastConfig.ts"
 SQL_OUT = REPO_ROOT / "apps" / "web" / "drizzle" / "seed_exp_breakfast.sql"
 
 THEME_ID = "theme-breakfast-table"
 THEME_SLUG = "breakfast-table"
-BG_KEY = "exp-assets/themes/breakfast-table/bg.webp"
+BG_KEY = "themes/breakfast-table/bg.webp"
 
 # Inspected from bg_raw.jpg: bare oak tabletop surface in normalized 0..1 coordinates.
 TABLE_QUAD = {
@@ -37,6 +38,7 @@ TABLE_QUAD = {
 }
 
 ITEMS_SPEC = [
+    # --- Sheet 1 (Items 1-16, existing) ---
     {
         "slug": "copper-tea-kettle",
         "name_tr": "Bakır Çaydanlık",
@@ -44,7 +46,7 @@ ITEMS_SPEC = [
         "desc_tr": "İki katlı el dövmesi bakır çaydanlıkta taze demlenmiş Rize çayı.",
         "desc_en": "Two-tier hand-hammered Anatolian copper teapot brewing fresh black tea.",
         "height_class": "tall",
-        "physical_scale": 1.00,
+        "physical_scale": 0.92,
         "real_size_cm": 30,
         "base_value": 92,
         "trap_score": 0,
@@ -65,7 +67,7 @@ ITEMS_SPEC = [
         "desc_tr": "Yeni sıkılmış soğuk Finike portakalı dolu oluklu cam sürahi.",
         "desc_en": "Fluted glass carafe brimming with fresh-squeezed morning orange juice.",
         "height_class": "tall",
-        "physical_scale": 0.90,
+        "physical_scale": 0.72,
         "real_size_cm": 25,
         "base_value": 68,
         "trap_score": 0,
@@ -86,7 +88,7 @@ ITEMS_SPEC = [
         "desc_tr": "Buz gibi terlemiş klasik cam şişe kola — simitin asi eşlikçisi.",
         "desc_en": "Chilled condensation-beaded glass cola bottle — rebellious simit pairing.",
         "height_class": "tall",
-        "physical_scale": 0.78,
+        "physical_scale": 0.62,
         "real_size_cm": 23,
         "base_value": 54,
         "trap_score": 15,
@@ -107,7 +109,7 @@ ITEMS_SPEC = [
         "desc_tr": "Çelik çerçeveli cam French press içinde koyu kavrulmuş sabah kahvesi.",
         "desc_en": "Brushed steel and glass French press full of rich morning roast.",
         "height_class": "tall",
-        "physical_scale": 0.86,
+        "physical_scale": 0.78,
         "real_size_cm": 24,
         "base_value": 76,
         "trap_score": 0,
@@ -373,7 +375,834 @@ ITEMS_SPEC = [
         "pass_tr": ["Petek bal varken buna geçerim."],
         "pass_en": ["Passing on packet jam."],
     },
+    # --- Sheet 2 (Items 17-32) ---
+    {
+        "slug": "copper-pan-kuymak",
+        "name_tr": "Bakır Tavada Trabzon Kuymak",
+        "name_en": "Copper Pan Melted Kuymak",
+        "desc_tr": "Bakır sahanda erimiş Trabzon kolot peyniri ve mısır unuyla uzayan sıcak kuymak.",
+        "desc_en": "Hammered two-handle copper sahan brimming with bubbling cornmeal and stretched Trabzon cheese.",
+        "height_class": "low",
+        "physical_scale": 1.08,
+        "real_size_cm": 24,
+        "base_value": 90,
+        "trap_score": 0,
+        "synergy_tags": ["hot_pan", "dairy", "classic"],
+        "anti_synergy_tags": ["trap", "cold"],
+        "slot_key": "table_pan",
+        "win_tr": ["Kuymak uzadıkça sofra şenlendi!"],
+        "win_en": ["Stretchy copper-pan kuymak just stole the breakfast!"],
+        "overpay_tr": ["Karadeniz tereyağına küçük bir servet ödedim."],
+        "overpay_en": ["Paid top coin for Black Sea butter and cheese pull."],
+        "pass_tr": ["Kuymak için bu kadar çıkmam."],
+        "pass_en": ["Letting that bubbling skillet slide."],
+    },
+    {
+        "slug": "pastirma-fried-eggs-pan",
+        "name_tr": "Pastırmalı Sahanda Yumurta",
+        "name_en": "Pastirma & Fried Eggs Copper Pan",
+        "desc_tr": "Çemenli Kayseri pastırması ve iki göz yumurtayla cızırdayan bakır sahan.",
+        "desc_en": "Sizzling copper pan holding spiced cured pastirma slices curled under two sunny-side-up eggs.",
+        "height_class": "low",
+        "physical_scale": 1.08,
+        "real_size_cm": 24,
+        "base_value": 88,
+        "trap_score": 0,
+        "synergy_tags": ["hot_pan", "savory", "classic"],
+        "anti_synergy_tags": ["trap", "sweet"],
+        "slot_key": "table_pan",
+        "win_tr": ["Pastırmalı yumurta kokusu bile ihaleyi kazandı!"],
+        "win_en": ["Sizzling pastirma and eggs claimed with zero hesitation!"],
+        "overpay_tr": ["Pastırma dilimine borsa fiyatından girdim."],
+        "overpay_en": ["Paid steakhouse premiums for cured pastirma."],
+        "pass_tr": ["Çemen bütçemi aşıyor."],
+        "pass_en": ["Too steep for pastirma this morning."],
+    },
+    {
+        "slug": "crispy-breakfast-fries-bowl",
+        "name_tr": "Çıtır Parmak Patates Kasesi",
+        "name_en": "Crispy Golden Breakfast Fries Bowl",
+        "desc_tr": "Kekik serpilmiş çıtır altın sarısı parmak patates dolu rustik kase.",
+        "desc_en": "Glazed stoneware bowl heaped with crispy golden thick-cut breakfast fries dusted with oregano.",
+        "height_class": "low",
+        "physical_scale": 0.92,
+        "real_size_cm": 20,
+        "base_value": 64,
+        "trap_score": 0,
+        "synergy_tags": ["hot", "street", "savory"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_bowl",
+        "win_tr": ["Kahvaltıda sıcak patates kızartması ayrı bir keyif!"],
+        "win_en": ["Crispy morning fries landed right on my side!"],
+        "overpay_tr": ["Patatese biraz fazla kaptırdım ama çıtır çıtır."],
+        "overpay_en": ["Overpaid for fries, still impossible to resist."],
+        "pass_tr": ["Patates yerine börek beklerim."],
+        "pass_en": ["Saving budget instead of fries."],
+    },
+    {
+        "slug": "grilled-halloumi-skillet",
+        "name_tr": "Izgara Hellim & Çeri Sahanı",
+        "name_en": "Grilled Halloumi & Cherry Tomato Skillet",
+        "desc_tr": "Döküm sahanda ızgara izli hellim dilimleri, köz çeri domates ve taze kekik.",
+        "desc_en": "Cast-iron skillet holding char-striped grilled halloumi slices beside blistered cherry tomatoes.",
+        "height_class": "low",
+        "physical_scale": 1.00,
+        "real_size_cm": 22,
+        "base_value": 76,
+        "trap_score": 0,
+        "synergy_tags": ["hot_pan", "dairy", "savory"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_pan",
+        "win_tr": ["Cızırdayan ızgara hellim sofraya indi!"],
+        "win_en": ["Charred halloumi skillet secured!"],
+        "overpay_tr": ["Kıbrıs hellimine yüksekten uçtum biraz."],
+        "overpay_en": ["Bid heavy on seared halloumi, no regrets."],
+        "pass_tr": ["Hellimi pas geçiyorum."],
+        "pass_en": ["Skipping the halloumi skillet."],
+    },
+    {
+        "slug": "butter-sauteed-mushrooms-pan",
+        "name_tr": "Tereyağlı Mantar Sote Sahanı",
+        "name_en": "Butter-Sauteed Garlic Mushrooms Pan",
+        "desc_tr": "Köy tereyağında sarımsak ve maydanozla kavrulmuş sıcak mantar sote tavası.",
+        "desc_en": "Dark cast-iron pan filled with glossy browned mushrooms, parsley flecks, and bubbling herb butter.",
+        "height_class": "low",
+        "physical_scale": 0.96,
+        "real_size_cm": 21,
+        "base_value": 72,
+        "trap_score": 0,
+        "synergy_tags": ["hot_pan", "savory", "fresh"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_pan",
+        "win_tr": ["Sarımsaklı tereyağlı mantar sote tam isabet!"],
+        "win_en": ["Garlic butter mushroom pan hits the savory spot!"],
+        "overpay_tr": ["Orman mantarı tarifesinden ödedik ama mis gibi."],
+        "overpay_en": ["Paid truffle rates for button mushrooms."],
+        "pass_tr": ["Mantar yerine yumurta kovalarım."],
+        "pass_en": ["Holding off on the mushroom pan."],
+    },
+    {
+        "slug": "spiced-tomato-sausage-pan",
+        "name_tr": "Salçalı Sosis Tava",
+        "name_en": "Spiced Tomato Skillet Sausages",
+        "desc_tr": "Biber salçalı domates sosunda parlayan sıcak çentikli kahvaltılık sosis tava.",
+        "desc_en": "Glazed ceramic skillet of scored cocktail sausages simmered in rich tomato-pepper sauce.",
+        "height_class": "low",
+        "physical_scale": 1.00,
+        "real_size_cm": 22,
+        "base_value": 66,
+        "trap_score": 0,
+        "synergy_tags": ["hot_pan", "savory", "street"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_pan",
+        "win_tr": ["Salçalı sosis tava nostaljisi sofrada!"],
+        "win_en": ["Spiced tomato skillet sausages claimed!"],
+        "overpay_tr": ["Sosis tavaya biraz gaza geldim."],
+        "overpay_en": ["Got carried away bidding on skillet sausages."],
+        "pass_tr": ["Salçalı sosiste yokum."],
+        "pass_en": ["Passing on the sausage skillet."],
+    },
+    {
+        "slug": "turkish-cilbir-egg-bowl",
+        "name_tr": "Sarımsaklı Yoğurtlu Çılbır Kasesi",
+        "name_en": "Poached Eggs Cilbir Bowl",
+        "desc_tr": "Süzme sarımsaklı yoğurt üstünde iki poşe yumurta ve pul biberli kızgın tereyağı.",
+        "desc_en": "Stoneware bowl of velvety strained yogurt topped with poached eggs and Aleppo pepper butter.",
+        "height_class": "low",
+        "physical_scale": 0.88,
+        "real_size_cm": 19,
+        "base_value": 82,
+        "trap_score": 0,
+        "synergy_tags": ["dairy", "hot", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_bowl",
+        "win_tr": ["Pul biberli tereyağlı çılbır benim masada!"],
+        "win_en": ["Poached eggs cilbir with spiced butter secured!"],
+        "overpay_tr": ["Saray kahvaltısı çılbıra değer bence."],
+        "overpay_en": ["Paid royal brunch prices for classic cilbir."],
+        "pass_tr": ["Yoğurtlu yumurtayı bırakıyorum."],
+        "pass_en": ["Skipping the cilbir bowl."],
+    },
+    {
+        "slug": "charred-pepper-eggplant-plate",
+        "name_tr": "Közlenmiş Kapya & Patlıcan Tabağı",
+        "name_en": "Charred Red Pepper & Eggplant Plate",
+        "desc_tr": "Zeytinyağında dinlendirilmiş köz kırmızı kapya biber ve isli patlıcan söğüş tabağı.",
+        "desc_en": "Oval handmade ceramic plate arranged with olive-oil roasted red kapya peppers and smoky eggplant.",
+        "height_class": "low",
+        "physical_scale": 0.96,
+        "real_size_cm": 21,
+        "base_value": 62,
+        "trap_score": 0,
+        "synergy_tags": ["savory", "fresh", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Köz kapya ve patlıcan sofraya renk kattı."],
+        "win_en": ["Smoky charred peppers and eggplant added to the spread."],
+        "overpay_tr": ["Közlenmiş bibere gurme meze parası ödedim."],
+        "overpay_en": ["Paid meze-bar prices for roasted peppers."],
+        "pass_tr": ["Köz tabağa yer kalmadı."],
+        "pass_en": ["Passing on the roasted pepper plate."],
+    },
+    {
+        "slug": "griddle-cheese-gozleme-plate",
+        "name_tr": "Peynirli Sac Gözlemesi",
+        "name_en": "Griddle-Baked Cheese Gozleme Plate",
+        "desc_tr": "Tereyağı sürülmüş sıcacık el açması maydanozlu peynirli sac gözlemesi.",
+        "desc_en": "Rustic ceramic plate stacked with blistered butter-brushed folded cheese and parsley gozleme.",
+        "height_class": "low",
+        "physical_scale": 1.11,
+        "real_size_cm": 25,
+        "base_value": 84,
+        "trap_score": 0,
+        "synergy_tags": ["pastry", "dairy", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Sac gözlemesi sıcak sıcak masaya geldi!"],
+        "win_en": ["Blistered cheese gozleme locked in hot off the griddle!"],
+        "overpay_tr": ["Yufka açan teyzenin emeğine feda olsun."],
+        "overpay_en": ["Steep bid for handmade gozleme, still worth every fold."],
+        "pass_tr": ["Hamur işinden şimdilik çekildim."],
+        "pass_en": ["Letting the gozleme go."],
+    },
+    {
+        "slug": "crispy-sigara-boregi-plate",
+        "name_tr": "Çıtır Sigara Böreği Tabağı",
+        "name_en": "Crispy Rolled Cheese Borek Plate",
+        "desc_tr": "Altın rengi kızarmış çıtır yufka içinde beyaz peynirli sigara böreği yığını.",
+        "desc_en": "Stoneware plate piled with crisp golden cigar-shaped fried phyllo feta cheese rolls.",
+        "height_class": "low",
+        "physical_scale": 0.96,
+        "real_size_cm": 21,
+        "base_value": 78,
+        "trap_score": 0,
+        "synergy_tags": ["pastry", "savory", "tea"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Çıtır sigara böreği olmadan çay içilmez!"],
+        "win_en": ["Crispy rolled cheese borek secured for tea pairing!"],
+        "overpay_tr": ["Çıtırtıya kulak verip bütçeyi aştım."],
+        "overpay_en": ["Overpaid chasing that phyllo crunch."],
+        "pass_tr": ["Börek tabağını bırakıyorum."],
+        "pass_en": ["Passing on the borek plate."],
+    },
+    {
+        "slug": "pistachio-warm-katmer-plate",
+        "name_tr": "Fıstıklı Sıcak Katmer",
+        "name_en": "Warm Pistachio Clotted-Cream Katmer",
+        "desc_tr": "Bol Antep fıstığı ve kaymakla fırınlanmış çıtır sıcak Gaziantep katmeri.",
+        "desc_en": "Flaky square golden-baked Gaziantep katmer dusted generously with vibrant crushed green pistachios.",
+        "height_class": "low",
+        "physical_scale": 1.08,
+        "real_size_cm": 24,
+        "base_value": 89,
+        "trap_score": 0,
+        "synergy_tags": ["pastry", "sweet", "dairy"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Antep fıstıklı sıcak katmer finali garantiledi!"],
+        "win_en": ["Warm pistachio katmer just crowned my table!"],
+        "overpay_tr": ["Yeşil altın Antep fıstığına değer!"],
+        "overpay_en": ["Paid emerald-gold rates for Gaziantep pistachios."],
+        "pass_tr": ["Katmere bütçe yetmedi."],
+        "pass_en": ["Too steep for warm katmer."],
+    },
+    {
+        "slug": "warm-acma-croissant-basket",
+        "name_tr": "Sıcak Açma & Kruvasan Sepeti",
+        "name_en": "Warm Acma & Butter Croissant Basket",
+        "desc_tr": "Keten örtülü hasır sepette pamuk gibi örgülü sıcak açmalar ve tereyağlı kruvasan.",
+        "desc_en": "Linen-lined woven rattan basket holding glossy braided Turkish acma rings and a flaky butter croissant.",
+        "height_class": "medium",
+        "physical_scale": 1.04,
+        "real_size_cm": 23,
+        "base_value": 70,
+        "trap_score": 0,
+        "synergy_tags": ["pastry", "sweet", "tea"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_basket",
+        "win_tr": ["Pastane kokulu sıcak sepet masada!"],
+        "win_en": ["Warm bakery basket of acma and croissant landed!"],
+        "overpay_tr": ["Sabah fırınına biraz fazla kaptırdım."],
+        "overpay_en": ["Splurged a little on fresh morning pastries."],
+        "pass_tr": ["Sepete yer yok."],
+        "pass_en": ["Passing on the pastry basket."],
+    },
+    {
+        "slug": "maple-berry-pancake-stack",
+        "name_tr": "Akçaağaç Şuruplu Pankek Kulesi",
+        "name_en": "Berry & Maple Pancake Stack",
+        "desc_tr": "Üstünde eriyen tereyağı, böğürtlen ve akçaağaç şurubuyla dört katlı pankek kulesi.",
+        "desc_en": "Warm stoneware plate with a tall stack of four fluffy pancakes, melting butter, berries, and maple syrup.",
+        "height_class": "medium",
+        "physical_scale": 0.92,
+        "real_size_cm": 20,
+        "base_value": 74,
+        "trap_score": 0,
+        "synergy_tags": ["pastry", "sweet", "modern"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Şuruplu pankek kulesi tatlı açığını kapattı!"],
+        "win_en": ["Maple berry pancake stack claimed!"],
+        "overpay_tr": ["İthal akçaağaç şurubu faturayı kabarttı."],
+        "overpay_en": ["Paid luxury brunch rates for that pancake stack."],
+        "pass_tr": ["Pankek bana ağır geldi."],
+        "pass_en": ["Skipping the pancake tower."],
+    },
+    {
+        "slug": "avocado-sourdough-toast-plate",
+        "name_tr": "Avokadolu Ekşi Maya Tost",
+        "name_en": "Avocado Sourdough Toast",
+        "desc_tr": "Kızarmış kalın ekşi maya ekmeği üstünde dilimlenmiş avokado, susam ve pul biber.",
+        "desc_en": "Thick toasted artisan sourdough topped with fanned ripe avocado slices, chili flakes, and sesame seeds.",
+        "height_class": "low",
+        "physical_scale": 0.96,
+        "real_size_cm": 21,
+        "base_value": 68,
+        "trap_score": 0,
+        "synergy_tags": ["fresh", "modern", "pastry"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Modern dokunuşlu avokado tost masaya yerleşti."],
+        "win_en": ["Artisan avocado sourdough toast secured!"],
+        "overpay_tr": ["Üçüncü dalga kahvaltı fiyatından ödedim."],
+        "overpay_en": ["Paid trendy café prices for avocado toast."],
+        "pass_tr": ["Avokadoyu başkası yesin."],
+        "pass_en": ["Passing on avocado toast."],
+    },
+    {
+        "slug": "izmir-flaky-boyoz-plate",
+        "name_tr": "İzmir Çıtır Boyoz Tabağı",
+        "name_en": "Flaky Izmir Boyoz Pastry Plate",
+        "desc_tr": "İki kat kat çıtır İzmir boyozu ve yanında soyulmuş yarım rafadan yumurta.",
+        "desc_en": "Two round golden multi-layered Izmir boyoz pastries alongside a halved soft-boiled egg on cobalt-rimmed plate.",
+        "height_class": "low",
+        "physical_scale": 0.88,
+        "real_size_cm": 19,
+        "base_value": 71,
+        "trap_score": 0,
+        "synergy_tags": ["pastry", "street", "tea"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Kordon sabahı boyoz ve yumurta tabağı geldi!"],
+        "win_en": ["Flaky Izmir boyoz and egg combo claimed!"],
+        "overpay_tr": ["İzmir hasretinden fiyatı görmedim."],
+        "overpay_en": ["Overbid out of pure boyoz nostalgia."],
+        "pass_tr": ["Boyozu pas geçtim."],
+        "pass_en": ["Letting the boyoz go."],
+    },
+    {
+        "slug": "warm-tahini-pide-slices",
+        "name_tr": "Sıcak Tahinli Pide Dilimleri",
+        "name_en": "Warm Sweet Tahini Pide Plate",
+        "desc_tr": "Fırından taze çıkmış karamelize şekerli tahinli sıcak çörek dilimleri.",
+        "desc_en": "Freshly baked caramelized golden-brown sweet tahini flatbread wedges glistening on an oval plate.",
+        "height_class": "low",
+        "physical_scale": 1.04,
+        "real_size_cm": 23,
+        "base_value": 75,
+        "trap_score": 0,
+        "synergy_tags": ["pastry", "sweet", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Sıcak tahinli pide mis gibi kokusuyla geldi!"],
+        "win_en": ["Warm caramelized tahini pide landed cleanly!"],
+        "overpay_tr": ["Tahinli pideye biraz yüksek çıktım ama değer."],
+        "overpay_en": ["Paid steep for warm tahini swirl pastry."],
+        "pass_tr": ["Tahinliyi sonraya bıraktım."],
+        "pass_en": ["Passing on sweet tahini pide."],
+    },
+    # --- Sheet 3 (Items 33-48) ---
+    {
+        "slug": "walnut-spiced-acuka-bowl",
+        "name_tr": "Cevizli Ev Yapımı Acuka",
+        "name_en": "Walnut Spiced Red Pepper Acuka Bowl",
+        "desc_tr": "Toprak kasede ceviz içi ve zeytinyağıyla süslenmiş baharatlı ev yapımı acuka.",
+        "desc_en": "Terracotta glazed bowl of rich crimson tomato-pepper walnut acuka garnished with walnut halves.",
+        "height_class": "low",
+        "physical_scale": 0.76,
+        "real_size_cm": 16,
+        "base_value": 65,
+        "trap_score": 0,
+        "synergy_tags": ["savory", "classic", "pastry"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_bowl",
+        "win_tr": ["Ekmek üstü cevizli acuka sofrada!"],
+        "win_en": ["Homemade walnut acuka secured for bread dipping!"],
+        "overpay_tr": ["Acukaya biraz acı bir fiyat ödedim."],
+        "overpay_en": ["Paid spicy prices for walnut acuka."],
+        "pass_tr": ["Acukayı pas geçiyorum."],
+        "pass_en": ["Skipping the acuka bowl."],
+    },
+    {
+        "slug": "tahini-grape-molasses-bowl",
+        "name_tr": "Tahin & Üzüm Pekmezi Kasesi",
+        "name_en": "Swirled Tahini & Grape Molasses Bowl",
+        "desc_tr": "Krem seramik kasede ebruli desenle karıştırılmış çifte kavrulmuş tahin ve üzüm pekmezi.",
+        "desc_en": "Ceramic bowl filled with marbled golden tahini swirled into glossy dark-mahogany grape molasses.",
+        "height_class": "low",
+        "physical_scale": 0.76,
+        "real_size_cm": 16,
+        "base_value": 73,
+        "trap_score": 0,
+        "synergy_tags": ["sweet", "classic", "pastry"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_bowl",
+        "win_tr": ["Tahin-pekmez enerjisi masaya geldi!"],
+        "win_en": ["Swirled tahini & pekmez locked in!"],
+        "overpay_tr": ["Kış kahvaltısının şampiyonuna fazla ödedim."],
+        "overpay_en": ["Overpaid for liquid sesame-molasses energy."],
+        "pass_tr": ["Pekmeze bütçe ayırmadım."],
+        "pass_en": ["Passing on tahini & molasses."],
+    },
+    {
+        "slug": "garden-tomato-cucumber-platter",
+        "name_tr": "Bahçe Söğüş Tabağı",
+        "name_en": "Fresh Garden Tomato & Cucumber Platter",
+        "desc_tr": "Tarla domatesi, çıtır salatalık, yeşil sivri biber ve taze maydanoz söğüş kayık tabağı.",
+        "desc_en": "Long ceramic platter arranged with sliced heirloom tomatoes, crisp cucumbers, green peppers, and parsley.",
+        "height_class": "low",
+        "physical_scale": 1.00,
+        "real_size_cm": 22,
+        "base_value": 60,
+        "trap_score": 0,
+        "synergy_tags": ["fresh", "classic", "savory"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Taptaze bahçe söğüşü masayı ferahlattı!"],
+        "win_en": ["Crisp garden tomato & cucumber platter landed!"],
+        "overpay_tr": ["Domates-salatalığa manavı satın alır gibi ödedim."],
+        "overpay_en": ["Paid farmer's market boutique rates for fresh veggies."],
+        "pass_tr": ["Söğüşe yer bırakmadım."],
+        "pass_en": ["Skipping the garden platter."],
+    },
+    {
+        "slug": "sour-cherry-fig-jam-jars",
+        "name_tr": "Vişne & İncir Reçeli Kavanozları",
+        "name_en": "Artisanal Sour Cherry & Fig Jam Jars",
+        "desc_tr": "Pirinç kapaklı iki küçük cam kavanozda tane vişne ve altın incir ev reçeli.",
+        "desc_en": "Pair of small unbranded glass jam jars with open brass lids showing ruby sour cherry and golden fig preserves.",
+        "height_class": "medium",
+        "physical_scale": 0.76,
+        "real_size_cm": 16,
+        "base_value": 67,
+        "trap_score": 0,
+        "synergy_tags": ["sweet", "dairy", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_bowl",
+        "win_tr": ["Ev yapımı vişne ve incir reçelleri masada!"],
+        "win_en": ["Artisanal sour cherry & fig jam jars secured!"],
+        "overpay_tr": ["İki küçük kavanoza biraz fazla çıktım."],
+        "overpay_en": ["Paid steep for artisanal jam jars."],
+        "pass_tr": ["Reçeli başkası alsın."],
+        "pass_en": ["Passing on the jam jars."],
+    },
+    {
+        "slug": "tulum-cheese-walnut-board",
+        "name_tr": "Erzincan Tulum & Ceviz İçi Tahtası",
+        "name_en": "Erzincan Tulum & Walnut Wood Board",
+        "desc_tr": "Zeytin ağacı sunum tahtasında ufalanmış Erzincan tulum peyniri ve taze ceviz içi.",
+        "desc_en": "Live-edge olive wood board mounded with crumbly aged white Erzincan tulum cheese and walnut halves.",
+        "height_class": "low",
+        "physical_scale": 1.00,
+        "real_size_cm": 22,
+        "base_value": 79,
+        "trap_score": 0,
+        "synergy_tags": ["dairy", "classic", "savory"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Erzincan tulum ve ceviz ikilisi efsane!"],
+        "win_en": ["Aged tulum cheese & walnuts claimed!"],
+        "overpay_tr": ["Yayla tulumuna açık artırmada rekor kırdım."],
+        "overpay_en": ["Paid mountain-artisan prices for tulum & walnuts."],
+        "pass_tr": ["Tulumu pas geçtim."],
+        "pass_en": ["Passing on the tulum board."],
+    },
+    {
+        "slug": "berry-granola-yogurt-bowl",
+        "name_tr": "Böğürtlenli Granola Yoğurt Kasesi",
+        "name_en": "Strained Yogurt & Berry Granola Bowl",
+        "desc_tr": "Süzme yoğurt üstünde ballı çıtır yulaf granola, yaban mersini ve taze ahududu kasesi.",
+        "desc_en": "Speckled ceramic bowl of thick strained yogurt topped with honey oat granola, blueberries, and raspberries.",
+        "height_class": "low",
+        "physical_scale": 0.80,
+        "real_size_cm": 17,
+        "base_value": 58,
+        "trap_score": 0,
+        "synergy_tags": ["dairy", "sweet", "modern"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_bowl",
+        "win_tr": ["Sağlıklı granola yoğurt kasesi masada!"],
+        "win_en": ["Berry granola yogurt bowl secured!"],
+        "overpay_tr": ["Kahvaltı kasesine detoks spa fiyatı verdim."],
+        "overpay_en": ["Paid wellness-retreat rates for yogurt & berries."],
+        "pass_tr": ["Granola bana göre değil."],
+        "pass_en": ["Skipping the granola bowl."],
+    },
+    {
+        "slug": "hazelnut-cocoa-banana-dish",
+        "name_tr": "Çikolatalı Fındık Ezmesi & Muz Tabağı",
+        "name_en": "Hazelnut Cocoa Spread & Banana Dish",
+        "desc_tr": "Seramik tabakta parlak kakaolu fındık ezmesi, muz dilimleri ve kavrulmuş Karadeniz fındığı.",
+        "desc_en": "Porcelain dish holding a swirl of glossy hazelnut-cocoa spread surrounded by banana slices and hazelnuts.",
+        "height_class": "low",
+        "physical_scale": 0.84,
+        "real_size_cm": 18,
+        "base_value": 63,
+        "trap_score": 0,
+        "synergy_tags": ["sweet", "modern", "pastry"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Fındıklı çikolata ve muz tatlı krizi için birebir!"],
+        "win_en": ["Hazelnut cocoa & banana dish claimed!"],
+        "overpay_tr": ["Çikolata krizine biraz pahalı yakalandım."],
+        "overpay_en": ["Overbid chasing chocolate hazelnut comfort."],
+        "pass_tr": ["Çikolatayı sonraya bıraktım."],
+        "pass_en": ["Passing on the chocolate spread."],
+    },
+    {
+        "slug": "fresh-fig-strawberry-platter",
+        "name_tr": "Taze Çilek & İncir Meyve Tabağı",
+        "name_en": "Fresh Figs & Strawberries Platter",
+        "desc_tr": "Taş kayık tabakta ikiye bölünmüş olgun Bursa siyah inciri ve taze çilekler.",
+        "desc_en": "Stoneware platter arranged with halved ruby-flesh purple Bursa figs and fresh leafy strawberries.",
+        "height_class": "low",
+        "physical_scale": 1.00,
+        "real_size_cm": 22,
+        "base_value": 69,
+        "trap_score": 0,
+        "synergy_tags": ["fresh", "sweet", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_plate",
+        "win_tr": ["Taze Bursa inciri ve çilekle sofra ışıldadı!"],
+        "win_en": ["Fresh figs & strawberries platter brightens the feast!"],
+        "overpay_tr": ["Mevsim meyvesine biraz yüksek çıktım."],
+        "overpay_en": ["Paid orchard-luxury rates for fresh figs."],
+        "pass_tr": ["Meyve tabağını pas geçiyorum."],
+        "pass_en": ["Passing on the fruit platter."],
+    },
+    {
+        "slug": "cherry-tomato-feta-baked-dish",
+        "name_tr": "Fırında Zeytinyağlı Çeri & Beyaz Peynir",
+        "name_en": "Baked Olive-Oil Feta & Tomatoes Dish",
+        "desc_tr": "Fırın kabında zeytinyağı, kekik ve közlenmiş çeri domateslerle erimiş kalıp beyaz peynir.",
+        "desc_en": "Glazed terracotta baking dish holding golden-edged baked feta surrounded by roasted cherry tomatoes.",
+        "height_class": "low",
+        "physical_scale": 0.92,
+        "real_size_cm": 20,
+        "base_value": 77,
+        "trap_score": 0,
+        "synergy_tags": ["dairy", "hot_pan", "savory"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_pan",
+        "win_tr": ["Fırından sıcak zeytinyağlı peynir indi!"],
+        "win_en": ["Bubbling baked feta & cherry tomatoes claimed!"],
+        "overpay_tr": ["Fırın kabına biraz fazla bastım ama efsane."],
+        "overpay_en": ["Overpaid for roasted feta, zero regrets."],
+        "pass_tr": ["Fırın peynirini bırakıyorum."],
+        "pass_en": ["Skipping the baked feta dish."],
+    },
+    {
+        "slug": "antique-copper-samovar",
+        "name_tr": "Antika Bakır Semaver",
+        "name_en": "Hammered Brass & Copper Tea Samovar",
+        "desc_tr": "Üstünde beyaz porselen demliği ve musluğuyla görkemli el dövmesi antika bakır semaver.",
+        "desc_en": "Ornate tall hammered copper and brass traditional Turkish tea samovar with porcelain teapot perched on top.",
+        "height_class": "tall",
+        "physical_scale": 1.45,
+        "real_size_cm": 34,
+        "base_value": 95,
+        "trap_score": 0,
+        "synergy_tags": ["tea", "classic", "hot"],
+        "anti_synergy_tags": ["trap", "cold"],
+        "slot_key": "table_tall",
+        "win_tr": ["Antika bakır semaver geldi, masanın kralı belli oldu!"],
+        "win_en": ["Antique copper samovar claimed — instant centerpiece royalty!"],
+        "overpay_tr": ["Antikacıdan açık artırma kazandık ama çay hiç bitmeyecek!"],
+        "overpay_en": ["Paid heirloom prices for endless samovar tea!"],
+        "pass_tr": ["Semaver bütçemi aşıyor."],
+        "pass_en": ["Too steep for the grand samovar."],
+    },
+    {
+        "slug": "copper-turkish-coffee-set",
+        "name_tr": "Bakır Cezvede Türk Kahvesi Seti",
+        "name_en": "Copper Cezve Turkish Coffee Tray",
+        "desc_tr": "Pirinç tepside bakır cezve, bol köpüklü iki fincan Türk kahvesi ve güllü lokum.",
+        "desc_en": "Hammered brass tray carrying a copper cezve pot, two foamy Turkish coffee cups, and Turkish delight.",
+        "height_class": "medium",
+        "physical_scale": 0.92,
+        "real_size_cm": 20,
+        "base_value": 85,
+        "trap_score": 0,
+        "synergy_tags": ["drink", "hot", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_tall",
+        "win_tr": ["Kırk yıl hatırı olan bakır cezve takımı benim!"],
+        "win_en": ["Copper cezve Turkish coffee set secured!"],
+        "overpay_tr": ["Lokumlu kahve keyfine cömert davrandım."],
+        "overpay_en": ["Paid generously for foamy cezve coffee & delight."],
+        "pass_tr": ["Kahveyi yemek sonrasına bıraktım."],
+        "pass_en": ["Passing on the coffee tray."],
+    },
+    {
+        "slug": "mint-homemade-lemonade-pitcher",
+        "name_tr": "Naneli Ev Yapımı Limonata Sürahisi",
+        "name_en": "Fresh Mint Homemade Lemonade Pitcher",
+        "desc_tr": "Buzlu, limon dilimli ve taze nane yapraklı cam sürahide buz gibi ev limonatası.",
+        "desc_en": "Fluted clear glass pitcher filled with cloudy homemade lemonade, ice cubes, lemon wheels, and mint.",
+        "height_class": "tall",
+        "physical_scale": 1.11,
+        "real_size_cm": 25,
+        "base_value": 72,
+        "trap_score": 0,
+        "synergy_tags": ["drink", "fresh", "cold"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_tall",
+        "win_tr": ["Naneli buz gibi limonata masayı serinletti!"],
+        "win_en": ["Fresh mint homemade lemonade pitcher claimed!"],
+        "overpay_tr": ["Limonataya yazlık sahil tarifesinden ödedim."],
+        "overpay_en": ["Paid beach-club rates for homemade lemonade."],
+        "pass_tr": ["Sabah limonata içmem."],
+        "pass_en": ["Passing on cold lemonade."],
+    },
+    {
+        "slug": "fresh-pomegranate-juice-pitcher",
+        "name_tr": "Taze Sıkılmış Nar Suyu Sürahisi",
+        "name_en": "Fresh Pressed Pomegranate Juice Carafe",
+        "desc_tr": "Terlemiş cam karaf içinde yakut kırmızısı taze sıkılmış doğal nar suyu.",
+        "desc_en": "Clear glass carafe brimming with deep jewel-ruby freshly pressed pomegranate juice and condensation.",
+        "height_class": "tall",
+        "physical_scale": 1.11,
+        "real_size_cm": 25,
+        "base_value": 76,
+        "trap_score": 0,
+        "synergy_tags": ["drink", "fresh", "sweet"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_tall",
+        "win_tr": ["Yakut gibi taze nar suyu sürahisi geldi!"],
+        "win_en": ["Ruby fresh-pressed pomegranate carafe secured!"],
+        "overpay_tr": ["Bir sürahi nar suyuna bahçe kirası verdik."],
+        "overpay_en": ["Paid premium orchard prices for pressed pomegranate."],
+        "pass_tr": ["Nar suyunu bırakıyorum."],
+        "pass_en": ["Skipping the pomegranate carafe."],
+    },
+    {
+        "slug": "tulip-tea-glasses-tray",
+        "name_tr": "İnce Belli Çay Bardakları Tepsisi",
+        "name_en": "Brass Tray of Tulip Tea Glasses",
+        "desc_tr": "İşlemeli pirinç tepside tavşan kanı demli üç ince belli cam çay bardağı ve kaşıkları.",
+        "desc_en": "Engraved brass tray holding three clear Turkish tulip glasses filled with glowing crimson black tea.",
+        "height_class": "medium",
+        "physical_scale": 1.00,
+        "real_size_cm": 22,
+        "base_value": 81,
+        "trap_score": 0,
+        "synergy_tags": ["tea", "classic", "hot"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_tall",
+        "win_tr": ["Tavşan kanı ince belli çay tepsisi masada!"],
+        "win_en": ["Brass tray of crimson tulip tea glasses claimed!"],
+        "overpay_tr": ["Üç bardak çaya biraz fazla çıktım ama sohbet bedava."],
+        "overpay_en": ["Paid steep for three tulip glasses of crimson tea."],
+        "pass_tr": ["Çay servisini pas geçtim."],
+        "pass_en": ["Passing on the tea tray."],
+    },
+    {
+        "slug": "stale-rock-hard-bread-heel",
+        "name_tr": "Taşlaşmış Bayat Ekmek Ucu",
+        "name_en": "Rock-Hard Stale Bread Heel",
+        "desc_tr": "Kırık porselen altlıkta unutulmuş taş gibi kurumuş çatlak bayat ekmek ucu.",
+        "desc_en": "Cracked, shriveled dry end-heel crust of stale bread sitting bleakly on a chipped saucer.",
+        "height_class": "low",
+        "physical_scale": 0.68,
+        "real_size_cm": 14,
+        "base_value": 14,
+        "trap_score": 86,
+        "synergy_tags": ["trap"],
+        "anti_synergy_tags": ["classic", "pastry"],
+        "slot_key": "table_trap",
+        "win_tr": ["Kuşlara ufalamak için aldık herhalde..."],
+        "win_en": ["Guess I won a fossilized bread crust..."],
+        "overpay_tr": ["Taş gibi bayat ekmeğe para ödedim, diş kırılacak!"],
+        "overpay_en": ["Overpaid for a rock-hard stale bread heel — dentist bill incoming!"],
+        "pass_tr": ["Bayat ekmek ucuna elimi sürmem!"],
+        "pass_en": ["Hard pass on stale fossil bread!"],
+    },
+    {
+        "slug": "melted-hotel-butter-foil",
+        "name_tr": "Erimiş Tekli Otel Tereyağı Paketi",
+        "name_en": "Melted Single Hotel Butter Foil",
+        "desc_tr": "Folyo kapağı sıyrılmış içinde yağı eriyip dağılmış minik açık büfe tereyağı kutusu.",
+        "desc_en": "Peeled-back crinkled miniature silver-foil hotel butter portion tray with melted yellow butter inside.",
+        "height_class": "low",
+        "physical_scale": 0.52,
+        "real_size_cm": 10,
+        "base_value": 12,
+        "trap_score": 88,
+        "synergy_tags": ["trap"],
+        "anti_synergy_tags": ["dairy", "classic"],
+        "slot_key": "table_trap",
+        "win_tr": ["Erimiş tekli otel yağı düştü kısmetimize..."],
+        "win_en": ["Won a sad melted hotel butter blister pack..."],
+        "overpay_tr": ["Bir kaşık erimiş folyoya servet verdim, rezalet!"],
+        "overpay_en": ["Paid artisan dairy prices for melted hotel foil butter!"],
+        "pass_tr": ["Bunu masama yaklaştırmam!"],
+        "pass_en": ["Keep that greasy hotel foil off my table!"],
+    },
 ]
+
+# Thin/glass/white-porcelain items needing exterior-preserving BiRefNet + gray-corner rescue
+DEFAULT_RESCUE_SLUGS = {
+    "garden-tomato-cucumber-platter",
+    "sour-cherry-fig-jam-jars",
+    "tulum-cheese-walnut-board",
+    "berry-granola-yogurt-bowl",
+    "hazelnut-cocoa-banana-dish",
+    "fresh-fig-strawberry-platter",
+    "cherry-tomato-feta-baked-dish",
+    "mint-homemade-lemonade-pitcher",
+    "fresh-pomegranate-juice-pitcher",
+    "tulip-tea-glasses-tray",
+    "stale-rock-hard-bread-heel",
+}
+
+# Sheet 2 ceramic plates, bowls & woven basket whose rims blend with #888C94 under BiRefNet
+PLATE_RESCUE_SLUGS = {
+    "crispy-breakfast-fries-bowl",
+    "turkish-cilbir-egg-bowl",
+    "charred-pepper-eggplant-plate",
+    "griddle-cheese-gozleme-plate",
+    "crispy-sigara-boregi-plate",
+    "pistachio-warm-katmer-plate",
+    "warm-acma-croissant-basket",
+    "maple-berry-pancake-stack",
+    "avocado-sourdough-toast-plate",
+    "izmir-flaky-boyoz-plate",
+    "warm-tahini-pide-slices",
+}
+
+
+def rescue_plate_cell(
+    cell: Image.Image,
+    shadow_chroma_tol: int = 9,
+    shadow_rb_tol: int = 7,
+    fringe_chroma_tol: int = 10,
+    fringe_br_min: int = -5,
+) -> Image.Image:
+    """
+    Gradient-aware neutral-backdrop + cast-shadow exterior BFS that preserves ceramic plates,
+    stoneware bowls, and woven baskets intact while stripping #888C94 studio gradients and floor shadows.
+    """
+    from collections import deque
+
+    rgba = cell.convert("RGBA")
+    w, h = rgba.size
+    src = rgba.load()
+    if src is None:
+        return rgba
+
+    def is_neutral_bg_or_shadow(x: int, y: int) -> bool:
+        r, g, b, _ = src[x, y]
+        chroma = max(r, g, b) - min(r, g, b)
+        lum = (r + g + b) / 3.0
+        # Studio backdrop: cool-neutral gray gradient
+        if chroma <= 13 and (b - r) >= 1 and 105 <= lum <= 188:
+            return True
+        # Cast shadow on gray backdrop: neutral gray down to dark shadow
+        if chroma <= shadow_chroma_tol and abs(r - b) <= shadow_rb_tol and 22 <= lum <= 165:
+            return True
+        return False
+
+    ext = bytearray(w * h)
+    q: deque[tuple[int, int]] = deque()
+    for x in range(w):
+        for y in (0, h - 1):
+            idx = y * w + x
+            if not ext[idx] and is_neutral_bg_or_shadow(x, y):
+                ext[idx] = 1
+                q.append((x, y))
+    for y in range(h):
+        for x in (0, w - 1):
+            idx = y * w + x
+            if not ext[idx] and is_neutral_bg_or_shadow(x, y):
+                ext[idx] = 1
+                q.append((x, y))
+
+    while q:
+        cx, cy = q.popleft()
+        cr, cg, cb, _ = src[cx, cy]
+        for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+            if 0 <= nx < w and 0 <= ny < h:
+                idx = ny * w + nx
+                if not ext[idx] and is_neutral_bg_or_shadow(nx, ny):
+                    nr, ng, nb, _ = src[nx, ny]
+                    if abs(nr - cr) + abs(ng - cg) + abs(nb - cb) <= 45:
+                        ext[idx] = 1
+                        q.append((nx, ny))
+
+    # Remove disconnected small shadow crescents / compression speckles
+    seen = bytearray(w * h)
+    for y in range(h):
+        for x in range(w):
+            idx = y * w + x
+            if ext[idx] or seen[idx]:
+                continue
+            comp: list[tuple[int, int]] = []
+            cq: deque[tuple[int, int]] = deque([(x, y)])
+            seen[idx] = 1
+            while cq:
+                px, py = cq.popleft()
+                comp.append((px, py))
+                for nx, ny in ((px - 1, py), (px + 1, py), (px, py - 1), (px, py + 1)):
+                    if 0 <= nx < w and 0 <= ny < h:
+                        nidx = ny * w + nx
+                        if not ext[nidx] and not seen[nidx]:
+                            seen[nidx] = 1
+                            cq.append((nx, ny))
+            if len(comp) < 400:
+                for px, py in comp:
+                    ext[py * w + px] = 1
+
+    # 2-pass prune of residual 2px neutral cast-shadow fringe (plus warm-neutral shadow under rattan)
+    for _pass in range(2):
+        to_remove: list[tuple[int, int]] = []
+        for y in range(h):
+            for x in range(w):
+                if ext[y * w + x]:
+                    continue
+                r, g, b, _ = src[x, y]
+                chroma = max(r, g, b) - min(r, g, b)
+                lum = (r + g + b) / 3.0
+                if chroma <= fringe_chroma_tol and (b - r) >= fringe_br_min and lum <= 168:
+                    if any(
+                        0 <= nx < w and 0 <= ny < h and ext[ny * w + nx]
+                        for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+                    ):
+                        to_remove.append((x, y))
+        for x, y in to_remove:
+            ext[y * w + x] = 1
+
+    out = rgba.copy()
+    dst = out.load()
+    assert dst is not None
+    for y in range(h):
+        for x in range(w):
+            if ext[y * w + x]:
+                dst[x, y] = (0, 0, 0, 0)
+            else:
+                r, g, b, _ = src[x, y]
+                touch_ext = any(
+                    0 <= nx < w and 0 <= ny < h and ext[ny * w + nx]
+                    for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+                )
+                if (
+                    touch_ext
+                    and (max(r, g, b) - min(r, g, b)) <= 13
+                    and (b - r) >= fringe_br_min
+                    and (r + g + b) / 3.0 <= 175
+                ):
+                    dst[x, y] = (r, g, b, 110)
+    return crop_alpha_bounds(out)
 
 
 def rescue_thin_cell(cell: Image.Image) -> Image.Image:
@@ -391,7 +1220,7 @@ def rescue_thin_cell(cell: Image.Image) -> Image.Image:
     bg_g = sum(c[1] for c in corners) / 4.0
     bg_b = sum(c[2] for c in corners) / 4.0
 
-    # Exterior BFS over gray backdrop so interior shadows on white ceramic plates stay solid
+    # Exterior BFS over gray backdrop so interior shadows on white ceramic bowls & glass stay solid
     exterior = bytearray(w * h)
     q: deque[tuple[int, int]] = deque()
     for x in range(w):
@@ -422,10 +1251,15 @@ def rescue_thin_cell(cell: Image.Image) -> Image.Image:
     for y in range(h):
         for x in range(w):
             r, g, b, _ = src[x, y]
-            if not exterior[y * w + x]:
-                dst[x, y] = (r, g, b, 255)
-                continue
             dist = ((r - bg_r) ** 2 + (g - bg_g) ** 2 + (b - bg_b) ** 2) ** 0.5
+            chroma = max(r, g, b) - min(r, g, b)
+            if not exterior[y * w + x]:
+                # Preserve BiRefNet transparency inside enclosed handle/loop holes on neutral studio gray
+                if dst[x, y][3] >= 32 or dist > 28 or chroma > 14:
+                    dst[x, y] = (r, g, b, 255)
+                else:
+                    dst[x, y] = (0, 0, 0, 0)
+                continue
             if dist > 24:
                 wire_a = min(255, int((dist - 16) * 10))
                 if wire_a > dst[x, y][3]:
@@ -517,10 +1351,10 @@ def analyze_table_ambient(bg_webp: Path) -> dict[str, object]:
 
 
 def render_dark_audit(items_dir: Path, slugs: list[str], out_png: Path) -> None:
-    cell = 220
-    pad = 16
-    cols = 4
-    rows = 4
+    cell = 200
+    pad = 14
+    cols = 8 if len(slugs) > 16 else 4
+    rows = max(1, math.ceil(len(slugs) / cols))
     canvas = Image.new("RGB", (cols * cell, rows * cell), (20, 24, 33))
     for idx, slug in enumerate(slugs):
         p = items_dir / f"{slug}.webp"
@@ -540,10 +1374,10 @@ def _sql_quote(value: str | None) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def write_local_seed_sql(out_sql: Path) -> None:
+def write_seed_sql(out_sql: Path) -> None:
     created_at_ms = 1700000000000
     lines = [
-        "-- LOCAL-ONLY experimental D1 seed for breakfast-table POC (NEVER apply --remote)",
+        "-- Idempotent D1 seed for breakfast-table live 2.5D scene theme (48 items)",
         (
             "INSERT INTO themes (id, slug, title_tr, title_en, desc_tr, desc_en, layout_mode, aspect_ratio, bg_r2_key, is_active, created_at) "
             f"VALUES ({_sql_quote(THEME_ID)}, {_sql_quote(THEME_SLUG)}, "
@@ -559,7 +1393,7 @@ def write_local_seed_sql(out_sql: Path) -> None:
     ]
     for idx, item in enumerate(ITEMS_SPEC):
         item_id = f"{THEME_SLUG}-{item['slug']}"
-        r2_key = f"exp-assets/themes/{THEME_SLUG}/items/{item['slug']}.webp"
+        r2_key = f"themes/{THEME_SLUG}/items/{item['slug']}.webp"
         bot_json = json.dumps(
             {
                 "onWin": {"tr": item["win_tr"], "en": item["win_en"]},
@@ -571,7 +1405,7 @@ def write_local_seed_sql(out_sql: Path) -> None:
         syn_json = json.dumps(item["synergy_tags"], ensure_ascii=False)
         anti_json = json.dumps(item["anti_synergy_tags"], ensure_ascii=False)
         scene_x = round(10.0 + (idx % 4) * 20.0, 2)
-        scene_y = round(28.0 + (idx // 4) * 14.0, 2)
+        scene_y = round(28.0 + ((idx // 4) % 4) * 14.0, 2)
         lines.append(
             "INSERT INTO items (id, theme_id, slug, name_tr, name_en, desc_tr, desc_en, base_value, slot_key, scene_x, scene_y, scene_w, z_index, synergy_tags_json, anti_synergy_tags_json, trap_score, bot_lines_json, r2_key) "
             f"VALUES ({_sql_quote(item_id)}, {_sql_quote(THEME_ID)}, {_sql_quote(item['slug'])}, "
@@ -586,7 +1420,7 @@ def write_local_seed_sql(out_sql: Path) -> None:
             "trap_score=excluded.trap_score, bot_lines_json=excluded.bot_lines_json, r2_key=excluded.r2_key;"
         )
     out_sql.parent.mkdir(parents=True, exist_ok=True)
-    out_sql.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out_sql.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def write_ts_config(
@@ -599,39 +1433,46 @@ def write_ts_config(
         slug = item["slug"]
         g = item_metas[slug]
         items_block.append(
-            f"""  "{slug}": {{
-    slug: "{slug}",
-    name: {{ tr: {json.dumps(item["name_tr"], ensure_ascii=False)}, en: {json.dumps(item["name_en"], ensure_ascii=False)} }},
-    heightClass: "{item["height_class"]}",
-    physicalScale: {item["physical_scale"]:.2f},
-    realSizeCm: {item["real_size_cm"]},
-    synergyTags: {json.dumps(item["synergy_tags"])},
-    r2Key: "exp-assets/themes/breakfast-table/items/{slug}.webp",
-    naturalWidth: {g["naturalWidth"]},
-    naturalHeight: {g["naturalHeight"]},
-    aspectRatio: {g["aspectRatio"]},
-    baselineY: {g["baselineY"]},
-    footprintWidthRatio: {g["footprintWidthRatio"]},
-  }}"""
+            f"""    "{slug}": {{
+      slug: "{slug}",
+      name: {{ tr: {json.dumps(item["name_tr"], ensure_ascii=False)}, en: {json.dumps(item["name_en"], ensure_ascii=False)} }},
+      heightClass: "{item["height_class"]}",
+      physicalScale: {item["physical_scale"]:.2f},
+      realSizeCm: {item["real_size_cm"]},
+      synergyTags: {json.dumps(item["synergy_tags"])},
+      r2Key: "themes/breakfast-table/items/{slug}.webp",
+      naturalWidth: {g["naturalWidth"]},
+      naturalHeight: {g["naturalHeight"]},
+      aspectRatio: {g["aspectRatio"]},
+      baselineY: {g["baselineY"]},
+      footprintWidthRatio: {g["footprintWidthRatio"]},
+    }}"""
         )
 
     content = f"""// Auto-generated by tools/pipeline/scripts/build_exp_breakfast.py
+import type {{ PerspectiveSurface }} from "@overbid/game-core";
 import type {{ LiveSceneThemeConfig }} from "./types.js";
+
+const TABLETOP_SURFACE: PerspectiveSurface = {{
+  tableQuad: {{
+    topLeft: {{ x: {TABLE_QUAD["topLeft"]["x"]}, y: {TABLE_QUAD["topLeft"]["y"]} }},
+    topRight: {{ x: {TABLE_QUAD["topRight"]["x"]}, y: {TABLE_QUAD["topRight"]["y"]} }},
+    bottomRight: {{ x: {TABLE_QUAD["bottomRight"]["x"]}, y: {TABLE_QUAD["bottomRight"]["y"]} }},
+    bottomLeft: {{ x: {TABLE_QUAD["bottomLeft"]["x"]}, y: {TABLE_QUAD["bottomLeft"]["y"]} }},
+  }},
+  farScale: 0.88,
+  nearScale: 1.03,
+  baseItemWidthRatio: 0.235,
+  referenceSizeCm: 22,
+}};
 
 export const BREAKFAST_TABLE_CONFIG: LiveSceneThemeConfig = {{
   themeSlug: "{THEME_SLUG}",
   bgKey: "{BG_KEY}",
-  surface: {{
-    tableQuad: {{
-      topLeft: {{ x: {TABLE_QUAD["topLeft"]["x"]}, y: {TABLE_QUAD["topLeft"]["y"]} }},
-      topRight: {{ x: {TABLE_QUAD["topRight"]["x"]}, y: {TABLE_QUAD["topRight"]["y"]} }},
-      bottomRight: {{ x: {TABLE_QUAD["bottomRight"]["x"]}, y: {TABLE_QUAD["bottomRight"]["y"]} }},
-      bottomLeft: {{ x: {TABLE_QUAD["bottomLeft"]["x"]}, y: {TABLE_QUAD["bottomLeft"]["y"]} }},
-    }},
-    farScale: 0.88,
-    nearScale: 1.03,
-    baseItemWidthRatio: 0.235,
-    referenceSizeCm: 22,
+  surface: TABLETOP_SURFACE,
+  defaultZone: "tabletop",
+  zones: {{
+    tabletop: TABLETOP_SURFACE,
   }},
   ambient: {{
     ambientRgb: [{ambient["ambientRgb"][0]}, {ambient["ambientRgb"][1]}, {ambient["ambientRgb"][2]}],
@@ -639,14 +1480,14 @@ export const BREAKFAST_TABLE_CONFIG: LiveSceneThemeConfig = {{
     meanLuminance: {ambient["meanLuminance"]},
   }},
   defaultStyle: {{
-    shadowOpacity: 0.42,
+    shadowOpacity: 0.48,
     shadowSkewX: 0.44,
     shadowScaleY: 0.28,
-    shadowBlurPx: 8,
-    contactAoOpacity: 0.56,
-    warmTintAlpha: 0.14,
+    shadowBlurPx: 7,
+    contactAoOpacity: 0.64,
+    warmTintAlpha: 0.15,
     brightness: 1.01,
-    contrast: 1.02,
+    contrast: 1.03,
     saturate: 1.04,
   }},
   items: {{
@@ -655,58 +1496,129 @@ export const BREAKFAST_TABLE_CONFIG: LiveSceneThemeConfig = {{
 }};
 """
     out_ts.parent.mkdir(parents=True, exist_ok=True)
-    out_ts.write_text(content, encoding="utf-8")
+    out_ts.write_text(content, encoding="utf-8", newline="\n")
+
+
+def _find_sheet(stem: str) -> Path | None:
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        p = RAW_DIR / f"{stem}{ext}"
+        if p.exists():
+            return p
+    return None
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--rescue",
-        default="",
-        help="Comma-separated item slugs to re-cut with alpha_matting=False thin-object rescue",
+        default=",".join(sorted(DEFAULT_RESCUE_SLUGS)),
+        help="Comma-separated item slugs to re-cut with exterior-preserving thin-object rescue",
+    )
+    parser.add_argument(
+        "--plate-rescue",
+        default=",".join(sorted(PLATE_RESCUE_SLUGS)),
+        help="Comma-separated item slugs to re-cut with gradient-aware plate/bowl/basket BFS",
     )
     parser.add_argument(
         "--skip-slice",
         action="store_true",
         help="Skip slicing and only regenerate audit/config/sql from existing WebPs",
     )
+    parser.add_argument(
+        "--reslice-sheet1",
+        action="store_true",
+        help="Re-slice Sheet 1 even if existing 16 WebPs are already present",
+    )
     args = parser.parse_args()
 
-    bg_raw = RAW_DIR / "bg_raw.jpg"
-    sheet_raw = RAW_DIR / "sheet_raw.jpg"
-    if not bg_raw.exists() or not sheet_raw.exists():
-        raise FileNotFoundError(f"Expected {bg_raw} and {sheet_raw}")
+    bg_dest = R2_OUT_DIR / "bg.webp"
+    items_dir = R2_OUT_DIR / "items"
+    items_dir.mkdir(parents=True, exist_ok=True)
 
-    bg_dest = PUBLIC_EXP_DIR / "bg.webp"
-    items_dir = PUBLIC_EXP_DIR / "items"
+    if not bg_dest.exists():
+        bg_raw = RAW_DIR / "bg_raw.jpg"
+        if bg_raw.exists():
+            process_background_image(bg_raw, bg_dest, max_width=1280)
+        else:
+            raise FileNotFoundError(f"Expected {bg_dest} or {bg_raw}")
+
     slugs = [item["slug"] for item in ITEMS_SPEC]
+    sheet_batches = [
+        (_find_sheet("sheet_raw"), slugs[0:16]),
+        (_find_sheet("sheet_raw_2"), slugs[16:32]),
+        (_find_sheet("sheet_raw_3"), slugs[32:48]),
+    ]
 
     if not args.skip_slice:
-        process_background_image(bg_raw, bg_dest, max_width=1280)
-        slice_grid_sheet(
-            sheet_raw,
-            rows=4,
-            cols=4,
-            slugs=slugs,
-            output_dir=items_dir,
-            use_rembg=True,
-        )
+        for idx, (sheet_path, batch_slugs) in enumerate(sheet_batches, start=1):
+            if idx == 1 and not args.reslice_sheet1:
+                if all((items_dir / f"{s}.webp").exists() for s in batch_slugs):
+                    print("Sheet 1 already preserved (16/16 WebPs); skipping slice.")
+                    continue
+            if sheet_path is None:
+                raise FileNotFoundError(f"Missing sheet {idx} in {RAW_DIR}")
+            print(f"Slicing Sheet {idx} ({sheet_path.name}) -> {len(batch_slugs)} items...")
+            slice_grid_sheet(
+                sheet_path,
+                rows=4,
+                cols=4,
+                slugs=batch_slugs,
+                output_dir=items_dir,
+                use_rembg=True,
+            )
 
     rescue_slugs = {s.strip() for s in args.rescue.split(",") if s.strip()}
     if rescue_slugs:
-        sheet = Image.open(sheet_raw).convert("RGBA")
-        cw, ch = sheet.width // 4, sheet.height // 4
-        for idx, slug in enumerate(slugs):
-            if slug not in rescue_slugs:
+        for sheet_path, batch_slugs in sheet_batches:
+            if sheet_path is None:
                 continue
-            r, c = divmod(idx, 4)
-            px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
-            cell = sheet.crop((c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py))
-            rescued = rescue_thin_cell(cell)
-            (items_dir / f"{slug}.webp").write_bytes(
-                encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
-            )
-            print(f"RESCUED {slug}")
+            needed = [s for s in batch_slugs if s in rescue_slugs]
+            if not needed:
+                continue
+            sheet = Image.open(sheet_path).convert("RGBA")
+            cw, ch = sheet.width // 4, sheet.height // 4
+            for idx, slug in enumerate(batch_slugs):
+                if slug not in rescue_slugs:
+                    continue
+                r, c = divmod(idx, 4)
+                px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
+                cell = sheet.crop((c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py))
+                rescued = rescue_thin_cell(cell)
+                (items_dir / f"{slug}.webp").write_bytes(
+                    encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
+                )
+                print(f"RESCUED {slug}")
+
+    plate_rescue_slugs = {s.strip() for s in args.plate_rescue.split(",") if s.strip()}
+    if plate_rescue_slugs:
+        for sheet_path, batch_slugs in sheet_batches:
+            if sheet_path is None:
+                continue
+            needed = [s for s in batch_slugs if s in plate_rescue_slugs]
+            if not needed:
+                continue
+            sheet = Image.open(sheet_path).convert("RGBA")
+            cw, ch = sheet.width // 4, sheet.height // 4
+            for idx, slug in enumerate(batch_slugs):
+                if slug not in plate_rescue_slugs:
+                    continue
+                r, c = divmod(idx, 4)
+                px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
+                cell = sheet.crop((c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py))
+                if slug == "warm-acma-croissant-basket":
+                    rescued = rescue_plate_cell(
+                        cell,
+                        shadow_chroma_tol=11,
+                        shadow_rb_tol=10,
+                        fringe_chroma_tol=12,
+                        fringe_br_min=-6,
+                    )
+                else:
+                    rescued = rescue_plate_cell(cell)
+                (items_dir / f"{slug}.webp").write_bytes(
+                    encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
+                )
+                print(f"PLATE_RESCUED {slug}")
 
     bg_size = bg_dest.stat().st_size
     assert bg_size <= MAX_BG_WEBP_BYTES, f"bg.webp too big: {bg_size}"
@@ -715,6 +1627,7 @@ def main() -> None:
     item_metas: dict[str, dict[str, float | int]] = {}
     for slug in slugs:
         p = items_dir / f"{slug}.webp"
+        assert p.exists(), f"Missing item WebP: {p}"
         sz = p.stat().st_size
         meta = analyze_item_geometry(p)
         item_metas[slug] = meta
@@ -722,16 +1635,16 @@ def main() -> None:
         assert meta["naturalWidth"] >= 40 and meta["naturalHeight"] >= 40
         assert meta["alphaFillRatio"] >= 0.08, f"{slug}.webp alpha fill too low: {meta}"
         print(
-            f"  {slug:<28} {meta['naturalWidth']}x{meta['naturalHeight']} "
+            f"  {slug:<34} {meta['naturalWidth']}x{meta['naturalHeight']} "
             f"{sz:5d}B fill={meta['alphaFillRatio']:.2f} baseY={meta['baselineY']:.3f} footW={meta['footprintWidthRatio']:.3f}"
         )
 
-    audit_png = AUDIT_DIR / "breakfast-table_dark_audit.png"
-    render_dark_audit(items_dir, slugs, audit_png)
+    audit_png = AUDIT_DIR / "breakfast-table_expand48_dark_audit.png"
+    render_dark_audit(items_dir, slugs[16:48], audit_png)
     ambient = analyze_table_ambient(bg_dest)
     write_ts_config(CONFIG_OUT, ambient, item_metas)
-    write_local_seed_sql(SQL_OUT)
-    print(f"AUDIT: {audit_png}")
+    write_seed_sql(SQL_OUT)
+    print(f"AUDIT (32 new items): {audit_png}")
     print(f"AMBIENT: {ambient}")
     print(f"CONFIG: {CONFIG_OUT}")
     print(f"SQL: {SQL_OUT}")

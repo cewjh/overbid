@@ -1166,6 +1166,630 @@
             }
           },
           "r2_key": "themes/dream-room/items/velvet-hammock-swing.webp"
+        },
+        {
+          "id": "dream-room-white-grand-piano",
+          "slug": "white-grand-piano",
+          "name": {
+            "tr": "Beyaz Kuyruklu Piyano",
+            "en": "Glossy White Baby Grand Piano"
+          },
+          "desc": {
+            "tr": "Açık kapağının altında pirinç telleri parlayan, inci beyazı lake kaplamalı kuyruklu salon piyanosu ve uyumlu deri taburesi.",
+            "en": "A glossy pearl-white lacquered baby grand piano with an open lid revealing gleaming brass strings and a matching white leather bench."
+          },
+          "base_value": 92,
+          "slot_key": "floor_center",
+          "scene_x": 32,
+          "scene_y": 38,
+          "scene_w": 28,
+          "z_index": 18,
+          "synergy_tags": ["luxury", "music", "art"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Çatı katında gece yarısı Chopin resitali başlıyor!"],
+              "en": ["Midnight Chopin recital in the penthouse starts now!"]
+            },
+            "onOverpay": {
+              "tr": [
+                "Bir do-re-mi çalamadan bütçeyi akort ettik, ama salonda efsane duruyor."
+              ],
+              "en": ["Bought a grand piano and all I can play is Chopsticks."]
+            },
+            "onPass": {
+              "tr": ["Asansöre sığmazsa vinç çağırmak gerekecek."],
+              "en": ["If it doesn't fit in the elevator, we'll need a crane."]
+            }
+          },
+          "r2_key": "themes/dream-room/items/white-grand-piano.webp"
+        },
+        {
+          "id": "dream-room-glass-wine-cellar-cabinet",
+          "slug": "glass-wine-cellar-cabinet",
+          "name": {
+            "tr": "Cam Duvarlı Şarap Mahzeni Dolabı",
+            "en": "Glass-Front Wine Cellar Cabinet"
+          },
+          "desc": {
+            "tr": "Fırçalanmış koyu ceviz çerçeveli, içi loş ışıkla aydınlatılmış şişe raflı temperli cam şarap mahzeni dolabı.",
+            "en": "A tall brushed dark walnut and tempered glass wine refrigerator glowing softly inside with neatly racked dark bottles."
+          },
+          "base_value": 86,
+          "slot_key": "wall_right",
+          "scene_x": 76,
+          "scene_y": 20,
+          "scene_w": 18,
+          "z_index": 13,
+          "synergy_tags": ["luxury", "bar", "drinks"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Misafirleri bu mahzenle etkilemek çocuk oyuncağı."],
+              "en": ["Impressing guests just got effortlessly classy."]
+            },
+            "onOverpay": {
+              "tr": ["Dolap kendi içindeki şişelerden daha pahalıya geldi."],
+              "en": [
+                "The cabinet cost more than the entire vintage collection inside."
+              ]
+            },
+            "onPass": {
+              "tr": ["Elektrik kesilirse 40 şişe sirkeye dönebilir."],
+              "en": [
+                "One power outage and that's forty bottles of expensive vinegar."
+              ]
+            }
+          },
+          "r2_key": "themes/dream-room/items/glass-wine-cellar-cabinet.webp"
+        },
+        {
+          "id": "dream-room-zero-gravity-massage-pod",
+          "slug": "zero-gravity-massage-pod",
+          "name": {
+            "tr": "Sıfır Yerçekimi Masaj Kapsülü",
+            "en": "Zero-Gravity Luxury Massage Pod"
+          },
+          "desc": {
+            "tr": "Şampanya altını gövdesi ve krem rengi yumuşak derisiyle omurgayı tamamen rahatlatan fütüristik masaj kapsülü.",
+            "en": "A sleek champagne-gold and cream leather futuristic zero-gravity massage capsule recliner built for total weightless relaxation."
+          },
+          "base_value": 84,
+          "slot_key": "corner_right",
+          "scene_x": 70,
+          "scene_y": 42,
+          "scene_w": 22,
+          "z_index": 20,
+          "synergy_tags": ["comfort", "tech", "luxury"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Artık ofise gitmek yerine bu kapsülde yaşayacağım."],
+              "en": ["Officially moving my permanent address into this pod."]
+            },
+            "onOverpay": {
+              "tr": ["Sırt ağrım geçsin diye cüzdanımı feda ettim."],
+              "en": [
+                "Sacrificed my bank account on the altar of lumbar support."
+              ]
+            },
+            "onPass": {
+              "tr": ["İçine girince bir daha dışarı çıkamam diye korkuyorum."],
+              "en": ["If I sit in that, I might never rejoin society."]
+            }
+          },
+          "r2_key": "themes/dream-room/items/zero-gravity-massage-pod.webp"
+        },
+        {
+          "id": "dream-room-marble-indoor-waterfall-wall",
+          "slug": "marble-indoor-waterfall-wall",
+          "name": {
+            "tr": "Mermer İç Mekan Şelale Duvarı",
+            "en": "Marble Indoor Waterfall Wall"
+          },
+          "desc": {
+            "tr": "Fırçalanmış pirinç çerçeveli koyu damarlı Nero Marquina mermerinden taş havuza berrak su akıtan lüks duvar şelalesi.",
+            "en": "A vertical slab of dark veined Nero Marquina marble framed in brushed brass, cascading a calm sheet of water into a stone basin."
+          },
+          "base_value": 88,
+          "slot_key": "wall_left",
+          "scene_x": 6,
+          "scene_y": 16,
+          "scene_w": 22,
+          "z_index": 11,
+          "synergy_tags": ["water", "luxury", "chill"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Salonun ortasında spa huzuru, su sesi paha biçilemez!"],
+              "en": ["Private spa acoustics right inside the living room!"]
+            },
+            "onOverpay": {
+              "tr": ["Mermer şelale diye girdik, baraj ihalesi aldık."],
+              "en": ["Bid on a water feature, paid for a hydroelectric dam."]
+            },
+            "onPass": {
+              "tr": [
+                "Bu su sesini duyunca insanın sürekli tuvalete gidesi gelir."
+              ],
+              "en": [
+                "Listening to running water all day sounds dangerously hypnotic."
+              ]
+            }
+          },
+          "r2_key": "themes/dream-room/items/marble-indoor-waterfall-wall.webp"
+        },
+        {
+          "id": "dream-room-mini-bowling-alley-console",
+          "slug": "mini-bowling-alley-console",
+          "name": {
+            "tr": "Mini Bowling Şeridi Konsolu",
+            "en": "Private Mini Bowling Lane Console"
+          },
+          "desc": {
+            "tr": "On adet beyaz lobut ve iki mermer desenli topuyla cilalı akçaağaçtan üretilmiş kompakt salon bowling şeridi konsolu.",
+            "en": "A compact polished maple-wood tabletop mini bowling lane console complete with ten crisp white pins and two marbled bowling balls."
+          },
+          "base_value": 82,
+          "slot_key": "floor_center",
+          "scene_x": 38,
+          "scene_y": 50,
+          "scene_w": 26,
+          "z_index": 21,
+          "synergy_tags": ["game", "party", "retro"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Ev partilerinde strike atmak için sıraya girecekler!"],
+              "en": ["House party tournament starts with a strike!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir bowling salonu kiralamaktan daha pahalıya geldi."],
+              "en": ["Could have rented an entire bowling alley for that bid."]
+            },
+            "onPass": {
+              "tr": ["O toplardan biri parkeye düşerse depozito yanar."],
+              "en": [
+                "One wild roll onto the hardwood floor and the deposit is gone."
+              ]
+            }
+          },
+          "r2_key": "themes/dream-room/items/mini-bowling-alley-console.webp"
+        },
+        {
+          "id": "dream-room-gilded-renaissance-mural",
+          "slug": "gilded-renaissance-mural",
+          "name": {
+            "tr": "Altın Çerçeveli Dev Rönesans Tablosu",
+            "en": "Gilded Renaissance Oil Painting"
+          },
+          "desc": {
+            "tr": "El oyması altın varaklı barok çerçeve içinde dramatik bulutlar ve klasik manzara betimleyen görkemli yağlı boya tablo.",
+            "en": "An ornate hand-carved gold-leaf baroque frame enclosing a dramatic classical landscape and billowing cloud oil painting on canvas."
+          },
+          "base_value": 78,
+          "slot_key": "wall_left",
+          "scene_x": 14,
+          "scene_y": 10,
+          "scene_w": 22,
+          "z_index": 9,
+          "synergy_tags": ["art", "historic", "luxury"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Müze küratörleri bile bu duvara kıskançlıkla bakacak!"],
+              "en": ["Even museum curators will envy this living room wall!"]
+            },
+            "onOverpay": {
+              "tr": ["Altın çerçeveye kanıp ressamın borcunu da ödedim."],
+              "en": ["Fell for the gold leaf and paid Louvre prices."]
+            },
+            "onPass": {
+              "tr": ["Tablodaki bulutlar bana yargılayıcı bakıyor sanki."],
+              "en": ["Those classical clouds look a little too judgmental."]
+            }
+          },
+          "r2_key": "themes/dream-room/items/gilded-renaissance-mural.webp"
+        },
+        {
+          "id": "dream-room-japanese-koi-floor-table",
+          "slug": "japanese-koi-floor-table",
+          "name": {
+            "tr": "Japon Koi Balıklı Cam Sehpa",
+            "en": "Glass-Top Indoor Koi Coffee Table"
+          },
+          "desc": {
+            "tr": "İçinde dere çakılları ve iki canlı turuncu-beyaz koi balığı yüzen aydınlatmalı mini havuzlu ceviz ve cam orta sehpa.",
+            "en": "A low walnut-framed tempered glass coffee table enclosing an illuminated mini pond with river pebbles and two vivid orange-white koi."
+          },
+          "base_value": 85,
+          "slot_key": "floor_center",
+          "scene_x": 36,
+          "scene_y": 56,
+          "scene_w": 24,
+          "z_index": 22,
+          "synergy_tags": ["water", "exotic", "luxury"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kahve içerken koi balığı izlemek tam bir zen lüksü!"],
+              "en": [
+                "Sipping espresso over a living koi pond is pure zen luxury!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Balıklara su altı sarayı kurdum resmen."],
+              "en": ["Just financed an underwater penthouse for two fish."]
+            },
+            "onPass": {
+              "tr": ["Sehpaya kumanda bırakınca balıklar ürker diye korkarım."],
+              "en": [
+                "I'd be terrified of startling the koi every time I set a mug down."
+              ]
+            }
+          },
+          "r2_key": "themes/dream-room/items/japanese-koi-floor-table.webp"
+        },
+        {
+          "id": "dream-room-gold-plated-drum-kit",
+          "slug": "gold-plated-drum-kit",
+          "name": {
+            "tr": "Altın Kaplama Akustik Bateri Seti",
+            "en": "Gold-Plated Acoustic Drum Kit"
+          },
+          "desc": {
+            "tr": "İnce krom sehpalar üzerinde pirinç zilleri, şampanya altını 5 parçalı kasnakları ve siyah taburesiyle sahne bateri seti.",
+            "en": "A compact 5-piece metallic champagne-gold acoustic drum kit with gleaming brass cymbals on slim chrome stands and a black drum throne."
+          },
+          "base_value": 83,
+          "slot_key": "floor_center",
+          "scene_x": 52,
+          "scene_y": 38,
+          "scene_w": 24,
+          "z_index": 16,
+          "synergy_tags": ["music", "party", "gold"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Alt komşunun kulakları şimdiden çınlamaya başladı!"],
+              "en": ["My downstairs neighbors are about to learn the solo!"]
+            },
+            "onOverpay": {
+              "tr": ["Altın kaplama diye girdik, stüdyo bütçesini erittik."],
+              "en": ["Chased the gold finish right past my budget limit."]
+            },
+            "onPass": {
+              "tr": ["Apartman yönetmeliği bu zilleri gördüğü an alarm verir."],
+              "en": ["The HOA board would ban me before the first rimshot."]
+            }
+          },
+          "r2_key": "themes/dream-room/items/gold-plated-drum-kit.webp"
+        },
+        {
+          "id": "dream-room-retro-crimson-cocktail-cart",
+          "slug": "retro-crimson-cocktail-cart",
+          "name": {
+            "tr": "Retro Kırmızı Kokteyl Servis Arabası",
+            "en": "Retro Crimson Bar Cart"
+          },
+          "desc": {
+            "tr": "Üzerinde kristal shaker, buz kovası ve kesme cam bardaklar taşıyan fırçalanmış pirinç ve vişne kırmızısı tekerlekli servis arabası.",
+            "en": "A mid-century crimson enamel and brushed brass rolling bar cart stocked with a crystal shaker, ice bucket, and cut-glass tumblers."
+          },
+          "base_value": 66,
+          "slot_key": "corner_left",
+          "scene_x": 14,
+          "scene_y": 46,
+          "scene_w": 18,
+          "z_index": 19,
+          "synergy_tags": ["retro", "bar", "drinks"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kokteyl saati odanın her köşesine tekerlekle gelir!"],
+              "en": [
+                "Happy hour now rolls effortlessly to any corner of the loft!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["İki kristal bardak için biraz fazla gaza geldim."],
+              "en": ["Got carried away over a pair of cut-glass tumblers."]
+            },
+            "onPass": {
+              "tr": ["Tekerlekli araba halıda takılırsa buzlar dökülür."],
+              "en": ["One snag on the rug and that ice bucket goes flying."]
+            }
+          },
+          "r2_key": "themes/dream-room/items/retro-crimson-cocktail-cart.webp"
+        },
+        {
+          "id": "dream-room-audiophile-vinyl-turntable-tower",
+          "slug": "audiophile-vinyl-turntable-tower",
+          "name": {
+            "tr": "Hi-Fi Pikap & Plak Kulesi",
+            "en": "Audiophile Vinyl Turntable Tower"
+          },
+          "desc": {
+            "tr": "Pirinç kolu ve ceviz gövdeli kayış tahrikli pikap ile altında renkli plak sırtlarıyla dolu zarif ceviz plak dolabı.",
+            "en": "A walnut-plinth belt-drive turntable with brass tonearm resting atop a tailored walnut cabinet packed with colorful unbranded vinyl spines."
+          },
+          "base_value": 68,
+          "slot_key": "corner_left",
+          "scene_x": 4,
+          "scene_y": 38,
+          "scene_w": 17,
+          "z_index": 17,
+          "synergy_tags": ["music", "retro", "vintage"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "Analog plak çıtırtısı olmadan lüks çatı katı eksik kalırdı!"
+              ],
+              "en": [
+                "Nothing beats warm analog vinyl crackle in a luxury loft!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Odyofil sevdası bütçeyi iğne gibi deldi."],
+              "en": ["Audiophile snobbery just punctured my wallet."]
+            },
+            "onPass": {
+              "tr": ["Her 20 dakikada bir plağı çevirmeye üşenirim ben."],
+              "en": [
+                "Flipping records every twenty minutes sounds like cardio."
+              ]
+            }
+          },
+          "r2_key": "themes/dream-room/items/audiophile-vinyl-turntable-tower.webp"
+        },
+        {
+          "id": "dream-room-faux-polar-bear-loft-rug",
+          "slug": "faux-polar-bear-loft-rug",
+          "name": {
+            "tr": "Peluş Dev Kutup Ayısı Postu Halısı",
+            "en": "Plush Faux Polar Bear Loft Rug"
+          },
+          "desc": {
+            "tr": "Kar beyazı yumuşacık peluş dokusu ve sevimli kutup ayısı siluetiyle şömine önüne yakışan gösterişli suni post halı.",
+            "en": "A plush snow-white sculpted faux-fur polar bear silhouette area rug crafted for cozy fireside lounging."
+          },
+          "base_value": 54,
+          "slot_key": "floor_center",
+          "scene_x": 26,
+          "scene_y": 64,
+          "scene_w": 24,
+          "z_index": 15,
+          "synergy_tags": ["comfort", "funny", "chill"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 10,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Hem hayvan dostu hem de ayakları bulut gibi sarıyor!"],
+              "en": ["Cruelty-free plush luxury straight under my slippers!"]
+            },
+            "onOverpay": {
+              "tr": ["Peluş halıya neredeyse gerçek kürk parası verdim."],
+              "en": ["Paid fur-coat money for faux-fur floor decor."]
+            },
+            "onPass": {
+              "tr": ["Bembeyaz halıya ilk kahve dökülene kadar ömrü var."],
+              "en": [
+                "That snow-white fluff won't survive a single espresso spill."
+              ]
+            }
+          },
+          "r2_key": "themes/dream-room/items/faux-polar-bear-loft-rug.webp"
+        },
+        {
+          "id": "dream-room-illuminated-moss-terrarium-wall",
+          "slug": "illuminated-moss-terrarium-wall",
+          "name": {
+            "tr": "Işıklı Yosun Teraryum Duvarı",
+            "en": "Illuminated Living Moss Terrarium Wall"
+          },
+          "desc": {
+            "tr": "Fırçalanmış bronz altıgen çerçeve içinde zümrüt yeşili korunmuş yosunlar, eğrelti otları ve sıcak gizli LED aydınlatma.",
+            "en": "A brushed bronze hexagonal wall frame filled with lush emerald preserved moss, delicate ferns, and warm recessed perimeter lighting."
+          },
+          "base_value": 64,
+          "slot_key": "wall_right",
+          "scene_x": 72,
+          "scene_y": 14,
+          "scene_w": 18,
+          "z_index": 10,
+          "synergy_tags": ["plant", "modern", "art"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Sulama derdi olmadan duvarda canlı orman estetiği!"],
+              "en": [
+                "A thriving emerald forest on the wall with zero watering needed!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Bir avuç yosun için botanik bahçesi kurardım."],
+              "en": ["Could have landscaped a whole backyard for that price."]
+            },
+            "onPass": {
+              "tr": ["İçinden böcek çıkarsa gece uyuyamam."],
+              "en": [
+                "What if a tiny forest beetle decides to move into my pillow?"
+              ]
+            }
+          },
+          "r2_key": "themes/dream-room/items/illuminated-moss-terrarium-wall.webp"
+        },
+        {
+          "id": "dream-room-brass-observatory-telescope",
+          "slug": "brass-observatory-telescope",
+          "name": {
+            "tr": "Pirinç Gözlem Teleskobu",
+            "en": "Brass Tripod Observatory Telescope"
+          },
+          "desc": {
+            "tr": "Pirinç destek halkalı yüksek maun üçayak üzerine kurulu, parlatılmış antika pirinç mercekli gözlem teleskobu.",
+            "en": "A polished antique brass refractor telescope mounted on a tall mahogany tripod with precision brass leg braces."
+          },
+          "base_value": 62,
+          "slot_key": "corner_right",
+          "scene_x": 78,
+          "scene_y": 32,
+          "scene_w": 16,
+          "z_index": 18,
+          "synergy_tags": ["vintage", "optic", "luxury"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Teras penceresinden Satürn'ün halkalarını izleme vakti!"],
+              "en": ["Time to spot Saturn's rings right from the loft terrace!"]
+            },
+            "onOverpay": {
+              "tr": ["Yıldızlara bakacağım derken bütçeyi uzaya fırlattım."],
+              "en": ["Launched my budget into orbit over a brass lens."]
+            },
+            "onPass": {
+              "tr": ["Bununla karşı binadaki perdeleri izliyor sanmasınlar."],
+              "en": ["Neighbors across the street might get the wrong idea."]
+            }
+          },
+          "r2_key": "themes/dream-room/items/brass-observatory-telescope.webp"
+        },
+        {
+          "id": "dream-room-onyx-marble-chess-table",
+          "slug": "onyx-marble-chess-table",
+          "name": {
+            "tr": "Oniks Mermer Satranç Masası",
+            "en": "Onyx Marble Chess Table"
+          },
+          "desc": {
+            "tr": "Bal ve krem damarlı yarı saydam oniks mermerden oyulmuş kare kaideli masa ve el işçiliği oniks-obsidyen satranç taşları.",
+            "en": "A translucent honey-and-cream onyx marble square pedestal chess table set with hand-carved onyx and obsidian chess pieces."
+          },
+          "base_value": 58,
+          "slot_key": "desk_top",
+          "scene_x": 46,
+          "scene_y": 42,
+          "scene_w": 15,
+          "z_index": 20,
+          "synergy_tags": ["game", "luxury", "vintage"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Şah matı bile mermer asaletiyle yapmak gibisi yok!"],
+              "en": [
+                "Nothing beats delivering checkmate on solid translucent onyx!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["İlk hamlede veziri değil bütçeyi kaybettim."],
+              "en": ["Lost my budget in the opening gambit."]
+            },
+            "onPass": {
+              "tr": ["Taşın biri düşüp kırılsa satranç hayatım biter."],
+              "en": ["Chip one marble knight and the whole set is ruined."]
+            }
+          },
+          "r2_key": "themes/dream-room/items/onyx-marble-chess-table.webp"
+        },
+        {
+          "id": "dream-room-illuminated-sneaker-vault",
+          "slug": "illuminated-sneaker-vault",
+          "name": {
+            "tr": "Işıklı Sınırlı Üretim Sneaker Vitrini",
+            "en": "Illuminated Collector Sneaker Vault"
+          },
+          "desc": {
+            "tr": "İçinde dört renkli yüksek bilekli deri sneaker sergileyen, LED aydınlatmalı 2×2 şeffaf akrilik koleksiyon vitrini.",
+            "en": "A 2x2 stack of clear acrylic LED-lit sneaker display cubes showcasing four vibrant unbranded high-top leather sneakers."
+          },
+          "base_value": 65,
+          "slot_key": "wall_right",
+          "scene_x": 68,
+          "scene_y": 28,
+          "scene_w": 17,
+          "z_index": 15,
+          "synergy_tags": ["modern", "luxury", "neon"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "Ayakkabılar bile benden daha lüks dairede yaşıyor artık!"
+              ],
+              "en": [
+                "My sneakers now have better penthouse lighting than I do!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Dört çift ayakkabı vitrini için servet döktüm."],
+              "en": ["Dropped collector money on four glowing plastic boxes."]
+            },
+            "onPass": {
+              "tr": ["Giyilmeyen ayakkabıya vitrin yapmak bana ters."],
+              "en": [
+                "I prefer wearing my shoes instead of framing them like art."
+              ]
+            }
+          },
+          "r2_key": "themes/dream-room/items/illuminated-sneaker-vault.webp"
+        },
+        {
+          "id": "dream-room-laundry-piled-broken-treadmill",
+          "slug": "laundry-piled-broken-treadmill",
+          "name": {
+            "tr": "Çamaşır Yığılı Bozuk Koşu Bandı",
+            "en": "Laundry-Piled Broken Treadmill"
+          },
+          "desc": {
+            "tr": "Bandı kopmuş, konsolu yamulmuş ve iki tutamağına buruşuk çoraplarla kıyafetler yığılmış tozlu katlanır koşu bandı.",
+            "en": "A dusty charcoal folding treadmill with a snapped running belt, crooked console, and a chaotic heap of wrinkled socks and clothes draped over both handlebars."
+          },
+          "base_value": 16,
+          "slot_key": "corner_right",
+          "scene_x": 74,
+          "scene_y": 54,
+          "scene_w": 20,
+          "z_index": 24,
+          "synergy_tags": ["trap", "chaos", "junk"],
+          "anti_synergy_tags": ["luxury", "sport"],
+          "trap_score": 86,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "En azından dünyadaki en pahalı çamaşır askısını kazandım..."
+              ],
+              "en": [
+                "At least I won the world's most expensive laundry drying rack..."
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Bozuk koşu bandı üstündeki kirli çoraplara para ödedim!"],
+              "en": [
+                "I actually overpaid for a snapped belt buried under dirty socks!"
+              ]
+            },
+            "onPass": {
+              "tr": ["Ocak ayı hedefim bile bu enkazı salonuma sokmaz!"],
+              "en": [
+                "Not even a New Year's resolution could make me bid on that clothing rack!"
+              ]
+            }
+          },
+          "r2_key": "themes/dream-room/items/laundry-piled-broken-treadmill.webp"
         }
       ]
     },
@@ -2335,6 +2959,664 @@
             }
           },
           "r2_key": "themes/pirate-ship/items/sharks-jaw-trophy.webp"
+        },
+        {
+          "id": "pirate-ship-ornate-pipe-organ-console",
+          "slug": "ornate-pipe-organ-console",
+          "name": {
+            "tr": "Altın İşlemeli Kaptan Borulu Orgu",
+            "en": "Gilded Captain's Pipe Organ"
+          },
+          "desc": {
+            "tr": "Kararmış pirinç boruları, oyma maun kasası ve fildişi tuşlarıyla fırtınalı gecelere eşlik eden görkemli kaptan kamaralı orgu.",
+            "en": "An ornate carved mahogany and gilded brass nautical pipe organ with tarnished metal pipes and aged ivory keys."
+          },
+          "base_value": 91,
+          "slot_key": "wall_left",
+          "scene_x": 8.0,
+          "scene_y": 26.0,
+          "scene_w": 18.0,
+          "z_index": 14,
+          "synergy_tags": ["music", "luxury", "gold"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Okyanusun ortasında katedral akustiği kuruyorum!"],
+              "en": [
+                "Nothing strikes dread into rival captains like pipe organ chords on deck!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Bu altın borular kamaradan pahalıya patladı."],
+              "en": [
+                "Those gilded organ pipes cost more than a galleon's rudder."
+              ]
+            },
+            "onPass": {
+              "tr": ["Güvertede org çalacak kadar vaktim yok."],
+              "en": [
+                "I'll stick to shanties instead of hauling a whole pipe organ."
+              ]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/ornate-pipe-organ-console.webp"
+        },
+        {
+          "id": "pirate-ship-swordfish-bone-ship-chandelier",
+          "slug": "swordfish-bone-ship-chandelier",
+          "name": {
+            "tr": "Kılıçbalığı İskeleti Avize",
+            "en": "Swordfish-Bone Ship Chandelier"
+          },
+          "desc": {
+            "tr": "Ağartılmış kılıçbalığı kılıçları, pirinç çemberler ve altı balmumu mumun demir zincirlerle asıldığı gösterişli tavan avizesi.",
+            "en": "A dramatic ceiling chandelier crafted from curved bleached swordfish bills, brass rings, and six wax taper candles hung by iron chains."
+          },
+          "base_value": 84,
+          "slot_key": "ceiling",
+          "scene_x": 38.0,
+          "scene_y": 6.0,
+          "scene_w": 20.0,
+          "z_index": 28,
+          "synergy_tags": ["bone", "light", "monster"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Kamaramı derin deniz canavarlarının ışığı aydınlatacak!"],
+              "en": [
+                "Nothing lights a captain's feast like bleached swordfish bills!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Altı mum ve kemik için hazinenin yarısını verdim."],
+              "en": ["Paid royal treasure for six candles tied to fish bones."]
+            },
+            "onPass": {
+              "tr": [
+                "Fırtınada başımın üstünde sivri kemik sallansın istemem."
+              ],
+              "en": [
+                "Swaying razor-sharp fish bills overhead makes me nervous."
+              ]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/swordfish-bone-ship-chandelier.webp"
+        },
+        {
+          "id": "pirate-ship-ruby-eyed-golden-skull-idol",
+          "slug": "ruby-eyed-golden-skull-idol",
+          "name": {
+            "tr": "Yakut Gözlü Altın Kuru Kafa İdolü",
+            "en": "Ruby-Eyed Golden Skull Idol"
+          },
+          "desc": {
+            "tr": "Taş kaide üzerinde parlayan iki koyu kızıl yakut gözlü, ağır dövme antik altın Aztek tarzı kuru kafa heykeli.",
+            "en": "A heavy hammered ancient gold Aztec-style skull idol inset with two deep-crimson faceted ruby eyes resting on a carved stone plinth."
+          },
+          "base_value": 89,
+          "slot_key": "desk_top",
+          "scene_x": 44.0,
+          "scene_y": 36.0,
+          "scene_w": 11.0,
+          "z_index": 24,
+          "synergy_tags": ["gold", "treasure", "cursed"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Lanetli falan dinlemem, bu yakutlar benimdir!"],
+              "en": [
+                "Curse or no curse, those crimson rubies belong in my cabin!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["İdolün laneti daha ilk dakikadan kesemi kuruttu."],
+              "en": [
+                "The idol's curse struck my coin pouch before I even touched it."
+              ]
+            },
+            "onPass": {
+              "tr": ["Gözleri bana fazla manidar bakıyor, almayayım."],
+              "en": [
+                "Those ruby eyes are staring straight through my wallet. Hard pass."
+              ]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/ruby-eyed-golden-skull-idol.webp"
+        },
+        {
+          "id": "pirate-ship-spanish-silver-bullion-chest",
+          "slug": "spanish-silver-bullion-chest",
+          "name": {
+            "tr": "İspanyol Gümüş Külçe Sandığı",
+            "en": "Spanish Silver Bullion Chest"
+          },
+          "desc": {
+            "tr": "Kapağı ardına kadar açık, içi kararmış gümüş külçeler ve damgalı sekizlik sikkelerle dolu demir çemberli meşe hazine sandığı.",
+            "en": "An iron-banded weathered oak chest open wide revealing stacked tarnished silver bullion bars and stamped pieces-of-eight coins."
+          },
+          "base_value": 92,
+          "slot_key": "floor_center",
+          "scene_x": 36.0,
+          "scene_y": 52.0,
+          "scene_w": 22.0,
+          "z_index": 19,
+          "synergy_tags": ["treasure", "heavy", "luxury"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["İspanyol armadasının ganimeti güvertemde parlıyor!"],
+              "en": [
+                "Genuine Spanish silver bullion—now THAT is a proper plunder!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Altın yerine gümüşe biraz fazla altın ödedim galiba."],
+              "en": [
+                "Spent a mountain of gold just to haul home a chest of silver."
+              ]
+            },
+            "onPass": {
+              "tr": ["Bu sandık gemiyi su hattının altına batırır."],
+              "en": [
+                "Too heavy for my sloop—let someone else sink under all that silver."
+              ]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/spanish-silver-bullion-chest.webp"
+        },
+        {
+          "id": "pirate-ship-vintage-brass-diving-suit",
+          "slug": "vintage-brass-diving-suit",
+          "name": {
+            "tr": "Antika Bakır Dalgıç Zırhı Standı",
+            "en": "Vintage Copper Deep-Sea Diving Suit"
+          },
+          "desc": {
+            "tr": "Ahşap stant üzerinde duran, kafesli cam vizörlü bakır Mark-V miğferli, kanvas elbiseli ve kurşun çizmeli 19. yüzyıl derin deniz dalgıç zırhı.",
+            "en": "A full standing 19th-century riveted copper-and-brass Mark-V diving helmet with barred glass faceplate, canvas suit, and lead boots on a wooden stand."
+          },
+          "base_value": 86,
+          "slot_key": "corner_right",
+          "scene_x": 76.0,
+          "scene_y": 34.0,
+          "scene_w": 16.0,
+          "z_index": 16,
+          "synergy_tags": ["brass", "heavy", "deepsea"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "Batık hazineleri çıkarmak için artık derinlere inebilirim!"
+              ],
+              "en": [
+                "Ready to walk the ocean floor and claim every sunken galleon!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Kurşun çizmeler kadar ağır bir fatura çıktı."],
+              "en": ["My purse sank faster than those lead diving boots."]
+            },
+            "onPass": {
+              "tr": ["İçinde klostrofobiye girerim, su yüzü iyidir."],
+              "en": ["Bolt me inside a copper bucket underwater? No thank you!"]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/vintage-brass-diving-suit.webp"
+        },
+        {
+          "id": "pirate-ship-dragon-mouth-bronze-mortar",
+          "slug": "dragon-mouth-bronze-mortar",
+          "name": {
+            "tr": "Ejderha Ağızlı Bronz Havan Topu",
+            "en": "Dragon-Mouth Bronze Deck Mortar"
+          },
+          "desc": {
+            "tr": "Cıvatalı meşe kundak üzerine oturtulmuş, kükreyen ejderha ağzı kabartmalı kısa ve ağır dökme bronz güverte havan topu.",
+            "en": "A short heavy cast-bronze swivel deck mortar sculpted with a roaring dragon-mouth muzzle mounted on a bolted oak carriage."
+          },
+          "base_value": 88,
+          "slot_key": "floor_right",
+          "scene_x": 64.0,
+          "scene_y": 56.0,
+          "scene_w": 20.0,
+          "z_index": 20,
+          "synergy_tags": ["weapon", "bronze", "heavy"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "Limana girerken bu ejderhanın kükremesini herkes duyacak!"
+              ],
+              "en": [
+                "Let the navy hear this bronze dragon roar across the harbor!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Tek bir top namlusu için barut param bile kalmadı."],
+              "en": [
+                "Blew my entire gunpowder budget on a single ornate mortar."
+              ]
+            },
+            "onPass": {
+              "tr": ["Zaten yeterince ağır silahım var."],
+              "en": ["My deck already lists from too much bronze ordnance."]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/dragon-mouth-bronze-mortar.webp"
+        },
+        {
+          "id": "pirate-ship-celestial-brass-orrery",
+          "slug": "celestial-brass-orrery",
+          "name": {
+            "tr": "Pirinç Gök Küresi Gezegen Modeli",
+            "en": "Brass Celestial Navigation Orrery"
+          },
+          "desc": {
+            "tr": "Ceviz kaide üzerinde iç içe pirinç yörünge halkaları, ince dişliler ve minik fildişi-yeşim gezegen küreleriyle çalışan mekanik gök modeli.",
+            "en": "An intricate geared brass mechanical solar system orrery with concentric orbital rings and tiny painted ivory and jade spheres on a turned walnut base."
+          },
+          "base_value": 83,
+          "slot_key": "desk_top",
+          "scene_x": 39.0,
+          "scene_y": 37.0,
+          "scene_w": 13.0,
+          "z_index": 23,
+          "synergy_tags": ["brass", "navigation", "precision"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "Yıldızlar ve gezegenler artık rotamı şaşmaz biçimde gösterecek!"
+              ],
+              "en": [
+                "With the heavens geared in brass, I'll never miss an uncharted isle!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Evrenin sırrını çözdük ama keseyi boşalttık."],
+              "en": [
+                "Astronomical precision came with an astronomical price tag."
+              ]
+            },
+            "onPass": {
+              "tr": ["Kutup yıldızına bakmak bedava."],
+              "en": ["Looking up at the real sky costs zero doubloons."]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/celestial-brass-orrery.webp"
+        },
+        {
+          "id": "pirate-ship-coral-encrusted-trident",
+          "slug": "coral-encrusted-trident",
+          "name": {
+            "tr": "Mercan İşlemeli Altın Üç Dişli Mızrak",
+            "en": "Coral-Encrusted Golden Trident"
+          },
+          "desc": {
+            "tr": "Gövdesi doğal kızıl deniz mercanları ve kaya midyeleriyle sarılmış, antika altın kaplama deniz kralı üç dişli mızrağı.",
+            "en": "A tall antique gilded sea-king's three-pronged trident wrapped organically in red sea coral and barnacles."
+          },
+          "base_value": 85,
+          "slot_key": "wall_right",
+          "scene_x": 78.0,
+          "scene_y": 18.0,
+          "scene_w": 14.0,
+          "z_index": 15,
+          "synergy_tags": ["weapon", "gold", "monster"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Yedi denizin hükümdarlık asası artık benim elimde!"],
+              "en": [
+                "Poseidon himself would salute this coral-crowned golden trident!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Deniz tanrısına haraç öder gibi teklif verdim."],
+              "en": ["Paid a king's ransom for a fork covered in reef coral."]
+            },
+            "onPass": {
+              "tr": ["Kamara duvarına sığmayacak kadar uzun."],
+              "en": ["Too spiky for tight cabin quarters—pass."]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/coral-encrusted-trident.webp"
+        },
+        {
+          "id": "pirate-ship-crystal-rum-decanter-set",
+          "slug": "crystal-rum-decanter-set",
+          "name": {
+            "tr": "Kristal Rom Karafı & Kadeh Seti",
+            "en": "Cut-Crystal Rum Decanter Set"
+          },
+          "desc": {
+            "tr": "Sekizgen pirinç tepsi üzerinde amber renkli rom dolu ağır kare kesme kristal karaf ve iki uyumlu kristal kadeh.",
+            "en": "A heavy square cut-crystal ship's decanter filled with amber rum beside two matching crystal tumblers on an octagonal brass tray."
+          },
+          "base_value": 64,
+          "slot_key": "desk_top",
+          "scene_x": 50.0,
+          "scene_y": 41.0,
+          "scene_w": 13.0,
+          "z_index": 22,
+          "synergy_tags": ["drink", "luxury", "glass"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Korsan dediğin yıllanmış romunu kesme kristalden içer!"],
+              "en": [
+                "A civilized pirate toasts victory from genuine cut crystal!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Şişesi içindeki romdan kat kat pahalıya geldi."],
+              "en": ["Overpaid for crystal glassware that rolls in rough seas."]
+            },
+            "onPass": {
+              "tr": ["İlk büyük dalgada tuzla buz olur bu camlar."],
+              "en": ["Crystal tumblers and cannon recoil don't mix."]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/crystal-rum-decanter-set.webp"
+        },
+        {
+          "id": "pirate-ship-giant-brass-ship-hourglass",
+          "slug": "giant-brass-ship-hourglass",
+          "name": {
+            "tr": "Dev Pirinç Gemi Kum Saati",
+            "en": "Giant Brass Marine Hourglass"
+          },
+          "desc": {
+            "tr": "Dört burgu pirinç sütun arasına yerleştirilmiş berrak cam hazneli ve ince altın kumlu büyük boy denizci kum saati.",
+            "en": "A tall turned-brass ship's hourglass framed by four twisted brass pillars enclosing clear glass bulbs and fine golden sand."
+          },
+          "base_value": 60,
+          "slot_key": "desk_top",
+          "scene_x": 34.0,
+          "scene_y": 39.0,
+          "scene_w": 11.0,
+          "z_index": 21,
+          "synergy_tags": ["brass", "navigation", "classic"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Vardiya saatlerim artık şaşmaz!"],
+              "en": [
+                "Every watch on my deck will run to the exact grain of sand!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Zaman nakittir derlerdi, gerçekten öyleymiş."],
+              "en": ["Paid way too much gold just to watch sand trickle down."]
+            },
+            "onPass": {
+              "tr": ["Zamanı ölçmek için güneşe bakarım."],
+              "en": [
+                "A pirate doesn't need a brass timer to know it's rum o'clock."
+              ]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/giant-brass-ship-hourglass.webp"
+        },
+        {
+          "id": "pirate-ship-embroidered-jolly-roger-banner",
+          "slug": "embroidered-jolly-roger-banner",
+          "name": {
+            "tr": "Siyah İpek İşlemeli Jolly Roger Sancağı",
+            "en": "Embroidered Silk Jolly Roger Banner"
+          },
+          "desc": {
+            "tr": "Ahşap askı çubuğundan sarkan, gümüş iplikle kuru kafa ve çapraz pala arması işlenmiş yıpranmış siyah ham ipek duvar sancağı.",
+            "en": "A weathered black raw-silk pirate wall pennant embroidered in silver thread with a skull-and-cutlasses emblem hung from a wooden crossbar."
+          },
+          "base_value": 58,
+          "slot_key": "wall_left",
+          "scene_x": 14.0,
+          "scene_y": 14.0,
+          "scene_w": 16.0,
+          "z_index": 11,
+          "synergy_tags": ["fabric", "classic", "art"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "Sancağımız duvarı süslediğine göre artık resmi korsan olduk!"
+              ],
+              "en": [
+                "Silver-stitched silk colors—now every rival knows whose cabin this is!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Bir parça siyah ipeğe amiral maaşı ödedim."],
+              "en": ["Spent silk-trade fortune on a single wall banner."]
+            },
+            "onPass": {
+              "tr": ["Rüzgârda dalgalanmayan bayrak sarmadı."],
+              "en": [
+                "A banner belongs up the mainmast, not tucked on a cabin wall."
+              ]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/embroidered-jolly-roger-banner.webp"
+        },
+        {
+          "id": "pirate-ship-galleon-in-glass-bottle",
+          "slug": "galleon-in-glass-bottle",
+          "name": {
+            "tr": "Cam Şişe İçinde Altın Kalyon",
+            "en": "Golden Galleon in Glass Bottle"
+          },
+          "desc": {
+            "tr": "Minyatür ceviz beşik üzerinde yatay duran, mantar tıpalı üfleme cam şişe içinde ince halatlı ahşap ve altın maket kalyon.",
+            "en": "A cork-stoppered clear hand-blown glass bottle resting horizontally on a miniature walnut cradle containing a rigged wooden-and-gold model galleon."
+          },
+          "base_value": 66,
+          "slot_key": "desk_top",
+          "scene_x": 47.0,
+          "scene_y": 43.0,
+          "scene_w": 14.0,
+          "z_index": 25,
+          "synergy_tags": ["art", "glass", "classic"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Filoma bir gemi daha kattım—hem de hiç bakım istemiyor!"],
+              "en": [
+                "Added a whole rigged galleon to my fleet with zero barnacles!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Gerçek tekne alacak parayı şişe içi makete gömdüm."],
+              "en": [
+                "Could have bought a real dinghy for what this bottle model cost."
+              ]
+            },
+            "onPass": {
+              "tr": [
+                "Şişenin içine nasıl soktuklarını hâlâ anlamadım, kalsın."
+              ],
+              "en": ["Cute cabin trinket, but it won't fire a single cannon."]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/galleon-in-glass-bottle.webp"
+        },
+        {
+          "id": "pirate-ship-chained-iron-stern-lantern",
+          "slug": "chained-iron-stern-lantern",
+          "name": {
+            "tr": "Demir Zincirli Kıç Feneri",
+            "en": "Chained Wrought-Iron Stern Lantern"
+          },
+          "desc": {
+            "tr": "Kısa dövme demir zincirden sarkan, altıgen demir çerçeveli ve bizoteli cam panelli klasik gemi kıç feneri.",
+            "en": "A hexagonal wrought-iron ship's stern lantern with beveled glass panes hanging cleanly from a short forged iron chain."
+          },
+          "base_value": 62,
+          "slot_key": "ceiling",
+          "scene_x": 56.0,
+          "scene_y": 10.0,
+          "scene_w": 13.0,
+          "z_index": 27,
+          "synergy_tags": ["light", "iron", "classic"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Sisli okyanusta yolumu kaybetmeyeceğim artık!"],
+              "en": ["Forged iron and beveled glass—built to outlast any gale!"]
+            },
+            "onOverpay": {
+              "tr": ["Bir fener ışığı için gözümün nuru gitti."],
+              "en": [
+                "Overpaid heavily for a lantern that still needs whale oil."
+              ]
+            },
+            "onPass": {
+              "tr": ["Karanlıkta gizlenmek korsanın işine gelir."],
+              "en": ["Sailing dark keeps navy frigates off my tail."]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/chained-iron-stern-lantern.webp"
+        },
+        {
+          "id": "pirate-ship-admiral-velvet-coat-stand",
+          "slug": "admiral-velvet-coat-stand",
+          "name": {
+            "tr": "Kadife Amiral Paltosu & Şapka Standı",
+            "en": "Velvet Admiral Coat & Tricorn Stand"
+          },
+          "desc": {
+            "tr": "Torna maun askılık üzerinde sergilenen, altın sırmalı koyu kızıl kadife kaptan redingotu ve tüylü siyah üç köşeli korsan şapkası.",
+            "en": "A turned mahogany coat stand displaying a deep-crimson velvet captain's frock coat trimmed in gold braid topped with a feathered black tricorn hat."
+          },
+          "base_value": 67,
+          "slot_key": "floor_left",
+          "scene_x": 14.0,
+          "scene_y": 44.0,
+          "scene_w": 15.0,
+          "z_index": 18,
+          "synergy_tags": ["luxury", "classic", "fabric"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "Kaptanlık makamına yakışan kıyafet sonunda gardırobumda!"
+              ],
+              "en": [
+                "Crimson velvet and a plumed tricorn—every deckhand will salute now!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Terziye bu kadar altın dökseydim filo dikerdi."],
+              "en": [
+                "Paid admiral wages for a velvet coat that smells faintly of sea salt."
+              ]
+            },
+            "onPass": {
+              "tr": ["Deniz suyuna kadife dayanmaz."],
+              "en": ["Velvet and ocean spray are a tragic combination."]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/admiral-velvet-coat-stand.webp"
+        },
+        {
+          "id": "pirate-ship-weathered-sailor-accordion",
+          "slug": "weathered-sailor-accordion",
+          "name": {
+            "tr": "Denizci Akordeonu",
+            "en": "Weathered Brass-Trim Sailor Accordion"
+          },
+          "desc": {
+            "tr": "Fildişi tuş düğmeleri, koyu körüğü ve pirinç köşe süsleriyle tuzlu deniz havasından yıpranmış kompakt ceviz denizci konserto akordeonu.",
+            "en": "A compact salt-weathered walnut-and-brass sailor concertina accordion with aged ivory buttons and dark pleated bellows."
+          },
+          "base_value": 52,
+          "slot_key": "floor_left",
+          "scene_x": 22.0,
+          "scene_y": 60.0,
+          "scene_w": 13.0,
+          "z_index": 17,
+          "synergy_tags": ["music", "wood", "party"],
+          "anti_synergy_tags": ["trap"],
+          "trap_score": 5,
+          "bot_lines": {
+            "onWin": {
+              "tr": [
+                "Mürettebatın moralini yükseltecek denizci türküleri benden!"
+              ],
+              "en": ["Strike up the sea shanties—the crew morale just doubled!"]
+            },
+            "onOverpay": {
+              "tr": ["Körükten çıkan her nota altına mal oldu."],
+              "en": [
+                "Overpaid for a squeezebox that wheezes like an old bosun."
+              ]
+            },
+            "onPass": {
+              "tr": ["Gece yarısı akordeon sesine tahammülüm yok."],
+              "en": [
+                "Sixty days at sea with an accordion player sounds like mutiny fuel."
+              ]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/weathered-sailor-accordion.webp"
+        },
+        {
+          "id": "pirate-ship-bone-dry-empty-rum-keg",
+          "slug": "bone-dry-empty-rum-keg",
+          "name": {
+            "tr": "Tek Damla Kalmamış Boş Rom Fıçısı",
+            "en": "Bone-Dry Cracked Empty Rum Keg"
+          },
+          "desc": {
+            "tr": "Paslı demir çemberleri atmış, tahtaları kırılmış, içi örümcek ağı ve ters dönmüş boş teneke kupayla dolu kupkuru çatlak meşe fıçısı.",
+            "en": "A split open bone-dry oak rum barrel with popped rusted iron hoops, missing staves, dusty cobwebs, and an upside-down dry tin mug inside."
+          },
+          "base_value": 16,
+          "slot_key": "floor_right",
+          "scene_x": 68.0,
+          "scene_y": 58.0,
+          "scene_w": 18.0,
+          "z_index": 19,
+          "synergy_tags": ["trap", "useless", "wooden"],
+          "anti_synergy_tags": ["drink", "party"],
+          "trap_score": 84,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Dolu sandım, içinden örümcek ağıyla boş kupa çıktı!"],
+              "en": [
+                "I thought it was aged reserve rum—it's literally cobwebs and firewood!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Tek damla rom olmayan kırık fıçıya servet bastım!"],
+              "en": [
+                "I just bid real doubloons on a cracked barrel with zero rum inside!"
+              ]
+            },
+            "onPass": {
+              "tr": [
+                "İçinde rom yoksa o fıçı sadece sobaya yakacak odun olur!"
+              ],
+              "en": [
+                "An empty rum keg is the cruelest sight on the seven seas—hard pass!"
+              ]
+            }
+          },
+          "r2_key": "themes/pirate-ship/items/bone-dry-empty-rum-keg.webp"
         }
       ]
     },
@@ -3436,6 +4718,674 @@
             }
           },
           "r2_key": "themes/zombie-crew/items/bunker-cat-laser.webp"
+        },
+        {
+          "id": "zombie-crew-hazmat-breacher-firefighter",
+          "slug": "hazmat-breacher-firefighter",
+          "name": {
+            "tr": "Zırhlı İtfaiye Baltalı Komando",
+            "en": "Armored Hazmat Breacher Firefighter"
+          },
+          "desc": {
+            "tr": "İs lekeli sarı-siyah yanmaz kıyafeti, boynundaki gaz maskesi ve çelik Halligan baltasıyla kilitli kapıları söken deneyimli müdahale uzmanı.",
+            "en": "Seasoned breacher in soot-dusted yellow-black bunker gear, respirator mask at the neck, and a heavy steel Halligan axe built to pry open barricaded doors."
+          },
+          "base_value": 86,
+          "slot_key": null,
+          "scene_x": 12.0,
+          "scene_y": 36.0,
+          "scene_w": 18.0,
+          "z_index": 13,
+          "synergy_tags": ["combat", "heavy", "hero"],
+          "anti_synergy_tags": ["chaos", "fragile"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Hiçbir çelik kapı bu baltaya dayanamaz!"],
+              "en": ["No steel door can hold against this Halligan axe!"]
+            },
+            "onOverpay": {
+              "tr": ["Bütçeyi zorladık ama sığınağa giriş çıkış garanti!"],
+              "en": ["Stretched the budget, but breach access is guaranteed!"]
+            },
+            "onPass": {
+              "tr": ["Ağır zırhla sessiz keşfe çıkılmaz."],
+              "en": ["Too bulky for silent night recon."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/hazmat-breacher-firefighter.webp"
+        },
+        {
+          "id": "zombie-crew-rooftop-ghillie-sniper",
+          "slug": "rooftop-ghillie-sniper",
+          "name": {
+            "tr": "Kamuflajlı Çatı Keskin Nişancısı",
+            "en": "Rooftop Ghillie Recon Sniper"
+          },
+          "desc": {
+            "tr": "Zeytin yeşili kamuflaj pelerini ve susturuculu kurmalı tüfeğiyle kilometrelerce öteden zombi tehditlerini sessizce indiren gözcü.",
+            "en": "Calm recon marksman draped in olive-brown burlap ghillie netting with a suppressed bolt-action rifle, neutralizing threats silently from afar."
+          },
+          "base_value": 88,
+          "slot_key": null,
+          "scene_x": 34.0,
+          "scene_y": 24.0,
+          "scene_w": 18.0,
+          "z_index": 12,
+          "synergy_tags": ["scout", "combat", "hero"],
+          "anti_synergy_tags": ["loud", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Çatıdaki gölgemiz bütün mahalleyi koruyacak!"],
+              "en": ["Our shadow on the roof will watch over the whole block!"]
+            },
+            "onOverpay": {
+              "tr": ["Mühimmatı kıt ama tek atışı bir sürüyü durdurur."],
+              "en": ["Ammo is scarce, yet one shot stops an ambush."]
+            },
+            "onPass": {
+              "tr": ["Sığınak içi yakın çarpışmada tüfeği uzun kalır."],
+              "en": ["That long rifle is awkward in tight bunker corridors."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/rooftop-ghillie-sniper.webp"
+        },
+        {
+          "id": "zombie-crew-subway-armored-mechanic",
+          "slug": "subway-armored-mechanic",
+          "name": {
+            "tr": "Zırhlı Metro Tamircisi & Makinist",
+            "en": "Subway Armored Welder Mechanic"
+          },
+          "desc": {
+            "tr": "Perçinli hurda çelik omuzlukları, kaynak gözlüğü ve dev boru anahtarıyla her türlü aracı ve jeneratörü çalışır hale getiren usta.",
+            "en": "Grease-smudged transit mechanic wearing riveted scrap-steel shoulder guards, welding visor, and a heavy pipe wrench to keep rigs running."
+          },
+          "base_value": 80,
+          "slot_key": null,
+          "scene_x": 56.0,
+          "scene_y": 40.0,
+          "scene_w": 17.0,
+          "z_index": 11,
+          "synergy_tags": ["mechanic", "engineer", "bunker"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Artık ne araç bozulur ne sığınak kapısı sıkışır!"],
+              "en": [
+                "No engine breaks down and no blast door jams on our watch!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Ustanın emeği pahalı ama araçsız hayatta kalınmaz."],
+              "en": [
+                "Steep fee, but survival without working engines is impossible."
+              ]
+            },
+            "onPass": {
+              "tr": ["Elindeki boru anahtarı yakın dövüşte yavaş kalır."],
+              "en": ["A heavy wrench swings slow when sprinters rush in."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/subway-armored-mechanic.webp"
+        },
+        {
+          "id": "zombie-crew-bunker-botanist-chemist",
+          "slug": "bunker-botanist-chemist",
+          "name": {
+            "tr": "Sığınak Botanikçisi & Kimyager",
+            "en": "Bunker Hydroponics Chemist"
+          },
+          "desc": {
+            "tr": "Mumlu kanvas önlüğü ve mühürlü cam kültür kavanozlarıyla yeraltında hem taze besin hem de temel antiseptik üreten araştırmacı.",
+            "en": "Practical greenhouse chemist in waxed canvas apron and nitrile gloves tending sealed seedling culture jars to sustain food and clean medicine."
+          },
+          "base_value": 78,
+          "slot_key": null,
+          "scene_x": 20.0,
+          "scene_y": 54.0,
+          "scene_w": 16.0,
+          "z_index": 10,
+          "synergy_tags": ["bunker", "medical", "tech"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Yeraltında hem taze yeşillik hem ilaç üreteceğiz!"],
+              "en": [
+                "Fresh greens and clean tinctures right inside the bunker!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Pahalıya geldi ama uzun kuşatmada hayat kurtarır."],
+              "en": ["Pricey hire, yet priceless during a months-long siege."]
+            },
+            "onPass": {
+              "tr": ["Cam kavanozlar çatışmada hemen kırılır."],
+              "en": ["Glass culture jars won't survive a chaotic firefight."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/bunker-botanist-chemist.webp"
+        },
+        {
+          "id": "zombie-crew-tactical-comms-specialist",
+          "slug": "tactical-comms-specialist",
+          "name": {
+            "tr": "Özel Kuvvetler Telsiz Uzmanı",
+            "en": "Tactical Signals & Comms Specialist"
+          },
+          "desc": {
+            "tr": "Taktik kulaklığı ve sırtındaki uzun antenli saha telsiziyle diğer kurtulan konvoylarla şifreli bağlantı kuran haberci.",
+            "en": "Field radio operator wearing a tactical headset, olive plate carrier, and long-whip backpack transceiver linking scattered survivor outposts."
+          },
+          "base_value": 68,
+          "slot_key": null,
+          "scene_x": 74.0,
+          "scene_y": 30.0,
+          "scene_w": 16.0,
+          "z_index": 9,
+          "synergy_tags": ["scout", "tech", "bunker"],
+          "anti_synergy_tags": ["loud", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Şifreli frekanslarımız sonunda kesintisiz çalışıyor!"],
+              "en": ["Encrypted squad channels are finally crystal clear!"]
+            },
+            "onOverpay": {
+              "tr": ["Anten menzili için fazla verdik ama koordinasyon şart."],
+              "en": [
+                "Overpaid for signal range, but squad coordination is key."
+              ]
+            },
+            "onPass": {
+              "tr": ["Uzun anteni dar tünellerde sürekli takılır."],
+              "en": ["That tall whip antenna snags in low tunnels."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/tactical-comms-specialist.webp"
+        },
+        {
+          "id": "zombie-crew-apocalypse-blacksmith-artisan",
+          "slug": "apocalypse-blacksmith-artisan",
+          "name": {
+            "tr": "Kıyamet Demircisi & Zırh Ustası",
+            "en": "Scrapyard Blacksmith Armorer"
+          },
+          "desc": {
+            "tr": "Yanık deri önlüğü, kalın eldivenleri ve omuzladığı ağır çekiciyle hurda metalleri sağlam kalkanlara ve silahlara döven usta.",
+            "en": "Burly bearded blacksmith in scorched leather apron and gauntlet gloves resting a forged cross-peen hammer, turning scrap steel into armor."
+          },
+          "base_value": 76,
+          "slot_key": null,
+          "scene_x": 44.0,
+          "scene_y": 46.0,
+          "scene_w": 18.0,
+          "z_index": 11,
+          "synergy_tags": ["engineer", "heavy", "combat"],
+          "anti_synergy_tags": ["fragile"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Bütün ekibe kurşun geçirmez zırh döveceğiz!"],
+              "en": ["Forging custom steel plates for the entire squad!"]
+            },
+            "onOverpay": {
+              "tr": ["Kömür ve çelik pahalı ama işçilik ömürlük."],
+              "en": ["Coal and iron cost plenty, yet his craftsmanship lasts."]
+            },
+            "onPass": {
+              "tr": ["Örs sesi bütün mahalledeki zombileri toplar."],
+              "en": [
+                "Hammering on an anvil rings like a dinner bell for hordes."
+              ]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/apocalypse-blacksmith-artisan.webp"
+        },
+        {
+          "id": "zombie-crew-parkour-compound-archer",
+          "slug": "parkour-compound-archer",
+          "name": {
+            "tr": "Parkurcu Makaralı Okçu İzci",
+            "en": "Urban Parkour Compound Archer"
+          },
+          "desc": {
+            "tr": "Korumalı dizlikleri, koyu kapüşonu ve sessiz makaralı av yayıyla harabeler arasında gölge gibi süzülerek iz süren çevik okçu.",
+            "en": "Agile rooftop runner in armored kneepads, charcoal hood, and quiver carrying a matte-olive compound bow for zero-noise takedowns."
+          },
+          "base_value": 74,
+          "slot_key": null,
+          "scene_x": 64.0,
+          "scene_y": 52.0,
+          "scene_w": 16.0,
+          "z_index": 12,
+          "synergy_tags": ["stealth", "scout", "hero"],
+          "anti_synergy_tags": ["loud", "chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Tek bir mermi harcamadan bütün sokağı temizler!"],
+              "en": ["Clears an entire street without firing a single bullet!"]
+            },
+            "onOverpay": {
+              "tr": ["Makaralı yay pahalı ama oklar tekrar kullanılıyor."],
+              "en": ["Steep bid, though reusable arrows pay for themselves."]
+            },
+            "onPass": {
+              "tr": ["Büyük sürü bastırırsa tek okçu yetişemez."],
+              "en": ["One bow can't hold back a full-speed swarm."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/parkour-compound-archer.webp"
+        },
+        {
+          "id": "zombie-crew-k9-medic-veterinarian",
+          "slug": "k9-medic-veterinarian",
+          "name": {
+            "tr": "Saha Veterineri & K9 İlk Yardım Uzmanı",
+            "en": "Field Trauma Vet & K9 Handler"
+          },
+          "desc": {
+            "tr": "Zeytin yeşili taktik yeleği, stetoskopu ve steril sargı setiyle hem ekip üyelerinin hem de K9 köpeklerinin yaralarını saran uzman.",
+            "en": "Field veterinarian in olive tactical vest with trauma pouch, stethoscope, and sterile bandage roll keeping both humans and K9 units battle-ready."
+          },
+          "base_value": 69,
+          "slot_key": null,
+          "scene_x": 28.0,
+          "scene_y": 64.0,
+          "scene_w": 16.0,
+          "z_index": 10,
+          "synergy_tags": ["medical", "animal", "loyal"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Hem ekibin hem K9 dostlarımızın sağlığı güvende!"],
+              "en": ["Both our crew and our K9 partners stay patched up!"]
+            },
+            "onOverpay": {
+              "tr": ["Tıbbi malzeme kıtlığında bu uzman altın değerinde."],
+              "en": ["In a medical shortage, a field vet is worth pure gold."]
+            },
+            "onPass": {
+              "tr": ["K9 yoksa normal cerrahla idare ederiz."],
+              "en": ["Without a K9 unit, regular trauma gear will do."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/k9-medic-veterinarian.webp"
+        },
+        {
+          "id": "zombie-crew-spiked-armored-school-bus",
+          "slug": "spiked-armored-school-bus",
+          "name": {
+            "tr": "Çivili Zırhlı Okul Otobüsü",
+            "en": "Spiked Armored War School Bus"
+          },
+          "desc": {
+            "tr": "Kaynaklı çelik pencere ızgaraları, önündeki çivili koçbaşı tamponu ve tavan yük rafıyla bütün sürüyü yarıp geçen yürüyen kale.",
+            "en": "Weathered yellow armored bus fitted with welded steel window grates, spiked ramming bumper, and roof cargo rack built to plow through hordes."
+          },
+          "base_value": 94,
+          "slot_key": null,
+          "scene_x": 6.0,
+          "scene_y": 44.0,
+          "scene_w": 28.0,
+          "z_index": 14,
+          "synergy_tags": ["vehicle", "heavy", "bunker"],
+          "anti_synergy_tags": ["fragile"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Çivili tamponla otobanı tek seferde açıyoruz!"],
+              "en": ["Clearing the whole highway in one pass with that ram!"]
+            },
+            "onOverpay": {
+              "tr": ["Tüm bütçeyi yaktık ama bu otobüs kendi başına bir üs!"],
+              "en": ["Broke the bank, yet this bus is a rolling fortress!"]
+            },
+            "onPass": {
+              "tr": ["Bu dev otobüsü saklayacak garajımız yok."],
+              "en": ["Nowhere to hide a monster bus this huge."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/spiked-armored-school-bus.webp"
+        },
+        {
+          "id": "zombie-crew-mobile-water-purification-rig",
+          "slug": "mobile-water-purification-rig",
+          "name": {
+            "tr": "Mobil Su Arıtma & Damıtma Ünitesi",
+            "en": "Mobile Water Purification Rig"
+          },
+          "desc": {
+            "tr": "Paslanmaz çelik şasisi, pirinç vanaları ve çift ağır hizmet filtresiyle kirli yağmur suyunu içilebilir hale getiren tekerlekli arıtma arabası.",
+            "en": "Rugged olive-drab wheeled stainless steel and brass water filtration cart with pressure tubes and twin heavy-duty filter canisters."
+          },
+          "base_value": 84,
+          "slot_key": null,
+          "scene_x": 52.0,
+          "scene_y": 66.0,
+          "scene_w": 17.0,
+          "z_index": 8,
+          "synergy_tags": ["bunker", "medical", "tech"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Temiz su demek sınırsız hayatta kalma demek!"],
+              "en": ["Clean drinking water means surviving indefinitely!"]
+            },
+            "onOverpay": {
+              "tr": ["Filtreler pahalı ama susuzluktan ölmeyeceğiz."],
+              "en": ["Filters cost extra, yet we will never go thirsty."]
+            },
+            "onPass": {
+              "tr": ["Şeffaf borular darbe alırsa su sızdırır."],
+              "en": ["Clear pressure tubes look vulnerable to debris."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/mobile-water-purification-rig.webp"
+        },
+        {
+          "id": "zombie-crew-automated-sentry-turret",
+          "slug": "automated-sentry-turret",
+          "name": {
+            "tr": "Hareket Sensörlü Nöbetçi Taret",
+            "en": "Automated Motion Sentry Turret"
+          },
+          "desc": {
+            "tr": "Çift optik kamerası ve sağlam üçayak sehpasıyla sığınak girişine yaklaşan her hareketli hedefi gece gündüz kilitleyen robotik savunma tareti.",
+            "en": "Matte-gunmetal robotic tripod sentry turret with dual optical lenses and ammo feed box guarding the bunker perimeter around the clock."
+          },
+          "base_value": 87,
+          "slot_key": null,
+          "scene_x": 76.0,
+          "scene_y": 58.0,
+          "scene_w": 17.0,
+          "z_index": 13,
+          "synergy_tags": ["combat", "tech", "bunker"],
+          "anti_synergy_tags": ["fragile"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Nöbetçi taret kuruldu, artık rahat uyuyabiliriz!"],
+              "en": ["Sentry turret deployed, we can finally sleep safe!"]
+            },
+            "onOverpay": {
+              "tr": ["Mermi kutusunu doldurmak zor ama otomatik savunma şart."],
+              "en": ["Feeding ammo is costly, yet automated guard duty wins."]
+            },
+            "onPass": {
+              "tr": ["Sensör yanlışlıkla bizim köpeğe kilitlenmesin."],
+              "en": ["Just hope the motion sensor doesn't target our own dog."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/automated-sentry-turret.webp"
+        },
+        {
+          "id": "zombie-crew-hepa-bunker-air-scrubber",
+          "slug": "hepa-bunker-air-scrubber",
+          "name": {
+            "tr": "HEPA Sığınak Hava Filtrasyon Ünitesi",
+            "en": "Industrial HEPA Bunker Air Scrubber"
+          },
+          "desc": {
+            "tr": "Cıvatalı hava emiş yakası ve pirinç basınç göstergesiyle sığınaktaki sporları, tozu ve zehirli gazları süzen endüstriyel çelik tambur.",
+            "en": "Heavy brushed-steel cylindrical air filtration drum with bolted intake duct collar and brass pressure gauge keeping bunker air breathable."
+          },
+          "base_value": 75,
+          "slot_key": null,
+          "scene_x": 14.0,
+          "scene_y": 72.0,
+          "scene_w": 16.0,
+          "z_index": 6,
+          "synergy_tags": ["bunker", "sterile", "tech"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Dışarıda spor fırtınası kopsa da içerisi tertemiz!"],
+              "en": ["Spore clouds outside, crisp clean air inside!"]
+            },
+            "onOverpay": {
+              "tr": ["Ağır bir makine ama ciğerlerimiz için her şeye değer."],
+              "en": ["Heavy unit, yet clean lungs are worth every credit."]
+            },
+            "onPass": {
+              "tr": ["Jeneratör olmadan bu hava filtresi çalışmaz."],
+              "en": ["Useless without steady generator power."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/hepa-bunker-air-scrubber.webp"
+        },
+        {
+          "id": "zombie-crew-armored-sidecar-motorcycle",
+          "slug": "armored-sidecar-motorcycle",
+          "name": {
+            "tr": "Zırhlı Sepetli Motosiklet",
+            "en": "Armored Sidecar Patrol Motorcycle"
+          },
+          "desc": {
+            "tr": "Dişli arazi lastikleri, perçinli çelik yan sepeti ve kanvas heybesiyle iki kişilik hızlı erzak baskınları için ideal devriye motoru.",
+            "en": "Matte-olive dual-sport motorcycle coupled to a riveted steel sidecar with knobby off-road tires and canvas pannier for fast two-person runs."
+          },
+          "base_value": 67,
+          "slot_key": null,
+          "scene_x": 40.0,
+          "scene_y": 70.0,
+          "scene_w": 20.0,
+          "z_index": 9,
+          "synergy_tags": ["vehicle", "scout", "speed"],
+          "anti_synergy_tags": ["fragile"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Yan sepette nişancıyla en dar sokaktan bile uçarız!"],
+              "en": [
+                "With a gunner in the sidecar, we weave through any alley!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Kamyon kadar korumalı değil ama hızı hayat kurtarır."],
+              "en": ["Less armor than a truck, yet speed keeps us alive."]
+            },
+            "onPass": {
+              "tr": ["Sepet yüzünden arazi engebesinde devrilebilir."],
+              "en": ["Sidecar balance gets tricky on rubble."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/armored-sidecar-motorcycle.webp"
+        },
+        {
+          "id": "zombie-crew-hydraulic-blast-door-hatch",
+          "slug": "hydraulic-blast-door-hatch",
+          "name": {
+            "tr": "Hidrolik Çelik Sığınak Kapağı",
+            "en": "Hydraulic Reinforced Blast Hatch"
+          },
+          "desc": {
+            "tr": "Çevirmeli kilit tekeri, kalın menteşeleri ve çift hidrolik pistonuyla yüzlerce zombinin baskısına bile milim oynamayan ağır zırh kapağı.",
+            "en": "Thick circular reinforced bunker blast hatch with handwheel lock, heavy steel hinges, and twin hydraulic pistons sealing the shelter tight."
+          },
+          "base_value": 82,
+          "slot_key": null,
+          "scene_x": 66.0,
+          "scene_y": 72.0,
+          "scene_w": 18.0,
+          "z_index": 7,
+          "synergy_tags": ["bunker", "heavy", "combat"],
+          "anti_synergy_tags": ["fragile"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Sığınak girişi artık geçilmez bir kaleye döndü!"],
+              "en": ["Our bunker entrance is now an impenetrable vault!"]
+            },
+            "onOverpay": {
+              "tr": ["Montajı zor olacak ama gece rahat uyutur."],
+              "en": ["Tough to bolt in, yet guarantees peaceful nights."]
+            },
+            "onPass": {
+              "tr": ["İçeride kalırsak açması yarım saat sürer."],
+              "en": ["Takes ages to crank open during an emergency exit."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/hydraulic-blast-door-hatch.webp"
+        },
+        {
+          "id": "zombie-crew-field-medical-cryo-cooler",
+          "slug": "field-medical-cryo-cooler",
+          "name": {
+            "tr": "Saha Tıbbi Kan & İlaç Soğutucusu",
+            "en": "Field Medical Cryo Cooler"
+          },
+          "desc": {
+            "tr": "Yalıtımlı mat gövdesinin içinde dizili cam serum şişelerini ve aşı tüplerini soğuk zincirde koruyan saha tipi tıbbi soğutma sandığı.",
+            "en": "Rugged matte-slate insulated medical field cryo chest cracked open to reveal racked glass serum vials kept safely chilled."
+          },
+          "base_value": 66,
+          "slot_key": null,
+          "scene_x": 26.0,
+          "scene_y": 42.0,
+          "scene_w": 15.0,
+          "z_index": 8,
+          "synergy_tags": ["medical", "sterile", "tech"],
+          "anti_synergy_tags": ["chaos"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Antivirüs serumları bozulmadan ekibe ulaştı!"],
+              "en": ["Every vial of serum stays ice-cold and potent!"]
+            },
+            "onOverpay": {
+              "tr": ["Soğuk zincir için değer, tek şişe hayat kurtarır."],
+              "en": ["Worth paying up to keep the cold chain intact."]
+            },
+            "onPass": {
+              "tr": ["Buz aküleri erirse içindeki şişeler ısınır."],
+              "en": [
+                "Once power drops, those glass vials won't stay cold long."
+              ]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/field-medical-cryo-cooler.webp"
+        },
+        {
+          "id": "zombie-crew-military-satcom-dish-rig",
+          "slug": "military-satcom-dish-rig",
+          "name": {
+            "tr": "Askeri Uydu İletişim Anteni",
+            "en": "Portable Military Satcom Dish Rig"
+          },
+          "desc": {
+            "tr": "Katlanabilir zeytin yeşili parabolik çanağı, alüminyum üçayağı ve saha alıcı kutusuyla kıtalararası acil yardım sinyali yakalayan uydu kiti.",
+            "en": "Collapsible olive-green parabolic field satellite dish on an aluminum tripod with rugged transceiver case pulling distant emergency signals."
+          },
+          "base_value": 64,
+          "slot_key": null,
+          "scene_x": 82.0,
+          "scene_y": 42.0,
+          "scene_w": 16.0,
+          "z_index": 6,
+          "synergy_tags": ["tech", "scout", "bunker"],
+          "anti_synergy_tags": ["fragile"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Başka şehirdeki güvenli bölgelerle bağlantı kurduk!"],
+              "en": ["Locked onto safe-zone broadcasts from across the region!"]
+            },
+            "onOverpay": {
+              "tr": ["Çatıya kurunca kör noktaları tamamen bitirir."],
+              "en": ["Pricier than radio, yet zero dead zones from the roof."]
+            },
+            "onPass": {
+              "tr": ["Fırtınada çanak rüzgardan devrilir."],
+              "en": ["High winds will topple that dish on an exposed roof."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/military-satcom-dish-rig.webp"
+        },
+        {
+          "id": "zombie-crew-collapsible-steel-watchtower",
+          "slug": "collapsible-steel-watchtower",
+          "name": {
+            "tr": "Katlanır Çelik Gözetleme Kulesi",
+            "en": "Collapsible Steel Guard Watchtower"
+          },
+          "desc": {
+            "tr": "Galvaniz kafes çelik gövdesi, ahşap gözcü platformu ve yan merdiveniyle sığınak çevresini yüksekten kontrol eden portatif nöbet kulesi.",
+            "en": "Compact galvanized lattice-steel guard observation tower frame with enclosed wooden crows-nest platform and side ladder for perimeter watch."
+          },
+          "base_value": 63,
+          "slot_key": null,
+          "scene_x": 48.0,
+          "scene_y": 18.0,
+          "scene_w": 16.0,
+          "z_index": 5,
+          "synergy_tags": ["bunker", "scout", "heavy"],
+          "anti_synergy_tags": ["fragile"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Gözcümüz artık bütün vadiyi tepeden izliyor!"],
+              "en": [
+                "Lookout now has clear high ground over the whole perimeter!"
+              ]
+            },
+            "onOverpay": {
+              "tr": ["Demir iskele pahalı ama görüş açısı kusursuz."],
+              "en": [
+                "Paid extra for steel lattice, yet the sightlines are unbeatable."
+              ]
+            },
+            "onPass": {
+              "tr": ["Açık kulede keskin nişancı rüzgarına maruz kalınır."],
+              "en": ["Too exposed up there if hostile scavengers spot us."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/collapsible-steel-watchtower.webp"
+        },
+        {
+          "id": "zombie-crew-solar-electric-buggy",
+          "slug": "solar-electric-buggy",
+          "name": {
+            "tr": "Sessiz Güneş Enerjili Keşif Buggy'si",
+            "en": "Silent Solar Recon Utility Buggy"
+          },
+          "desc": {
+            "tr": "Mat haki boru şasisi, tavanındaki güneş paneli ve dişli lastikleriyle tek damla benzin yakmadan fısıltı sessizliğinde ilerleyen keşif aracı.",
+            "en": "Compact matte-khaki tubular-frame electric recon buggy topped with a sleek dark solar panel roof and knobby tires for whisper-quiet runs."
+          },
+          "base_value": 69,
+          "slot_key": null,
+          "scene_x": 58.0,
+          "scene_y": 58.0,
+          "scene_w": 20.0,
+          "z_index": 11,
+          "synergy_tags": ["vehicle", "stealth", "tech"],
+          "anti_synergy_tags": ["loud"],
+          "trap_score": 0,
+          "bot_lines": {
+            "onWin": {
+              "tr": ["Sıfır motor sesi, sıfır benzin derdi—tam sessiz keşif!"],
+              "en": ["Zero engine roar, zero fuel needed—pure stealth recon!"]
+            },
+            "onOverpay": {
+              "tr": ["Güneş paneli pahalı ama benzinsiz dünyada kral oluruz."],
+              "en": [
+                "Solar roof wasn't cheap, yet fuel-free travel rules the wasteland."
+              ]
+            },
+            "onPass": {
+              "tr": ["Açık boru kafes büyük sürü çarpışmasında korumaz."],
+              "en": ["Open roll cage offers little cover if boxed in."]
+            }
+          },
+          "r2_key": "themes/zombie-crew/items/solar-electric-buggy.webp"
         }
       ]
     },

@@ -36,8 +36,8 @@ describe("Registered 2.5D Live Scenes — Multi-Theme Quality Gate", () => {
     }
   });
 
-  it("keeps 150 randomized 1..6 combinations per theme free of occlusion, scale inversion, and boundary escapes", () => {
-    const TRIALS_PER_THEME = 150;
+  it("keeps 250 randomized 1..6 combinations per theme free of occlusion, scale inversion, and boundary escapes", () => {
+    const TRIALS_PER_THEME = 250;
     const perThemeFailures: Array<{ slug: string; failedTrials: number }> = [];
 
     for (const config of configs) {

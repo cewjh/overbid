@@ -55,6 +55,18 @@ const DEFAULT_PROFILE: SandboxThemeProfile = {
         "honey-kaymak-plate",
       ],
     },
+    {
+      id: "feast6-expanded",
+      label: "6+: Semaver + Kuymak + Katmer + Bayat",
+      slugs: [
+        "antique-copper-samovar",
+        "copper-pan-kuymak",
+        "pistachio-warm-katmer-plate",
+        "tulip-tea-glasses-tray",
+        "tulum-cheese-walnut-board",
+        "stale-rock-hard-bread-heel",
+      ],
+    },
     { id: "clear", label: "Temizle", slugs: [] },
   ],
 };
@@ -100,6 +112,18 @@ const THEME_PROFILES: ReadonlyArray<SandboxThemeProfile> = [
           "enamel-coffee-kettle",
           "cedar-wood-canoe",
           "pink-flamingo-pool-float",
+        ],
+      },
+      {
+        id: "camp-6-expanded",
+        label: "6+: Kubbe + Mangal + Köpek + Sandal + Yelkenli + Ördek",
+        slugs: [
+          "geodesic-stargazer-dome-tent",
+          "cast-iron-wilderness-grill",
+          "loyal-golden-camp-dog",
+          "varnished-pine-rowboat",
+          "classic-wooden-sail-dinghy",
+          "giant-rubber-bath-ducky",
         ],
       },
       { id: "clear", label: "Temizle", slugs: [] },
@@ -154,6 +178,18 @@ const THEME_PROFILES: ReadonlyArray<SandboxThemeProfile> = [
         ],
       },
       {
+        id: "cigkofte-expanded",
+        label: "6+: Cevizli + Reyhan + Sumak Soğan + Tahin + Midye + Şalgam",
+        slugs: [
+          "walnut-adiyaman-cigkofte",
+          "purple-basil-dill-sprigs",
+          "sumac-red-onion-ribbons",
+          "tahini-lemon-glaze-drizzle",
+          "stuffed-mussels-side-plate",
+          "spicy-adana-salgam-glass",
+        ],
+      },
+      {
         id: "trap-combo",
         label: "Tuzak: Çikolata & Bütün Soğan",
         slugs: [
@@ -162,6 +198,18 @@ const THEME_PROFILES: ReadonlyArray<SandboxThemeProfile> = [
           "chocolate-spread-spoon",
           "ketchup-mayo-squeeze",
           "warm-flat-soda-bottle",
+        ],
+      },
+      {
+        id: "trap-expanded",
+        label: "Tuzak+: İsli Lavaş + Ananas + Diş Macunu + Turşu Kavanozu",
+        slugs: [
+          "double-lavash-smoky-cigkofte",
+          "curly-lollo-rosso-lettuce",
+          "canned-pineapple-chunks-wrap",
+          "mint-toothpaste-squeeze",
+          "mixed-street-pickle-jar",
+          "pistachio-baklava-side-plate",
         ],
       },
       { id: "clear", label: "Temizle", slugs: [] },
