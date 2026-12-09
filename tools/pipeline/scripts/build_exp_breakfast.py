@@ -82,25 +82,25 @@ ITEMS_SPEC = [
         "pass_en": ["Too steep for a carafe of juice."],
     },
     {
-        "slug": "glass-cola-bottle",
-        "name_tr": "Cam Şişe Kola",
-        "name_en": "Cold Glass Cola Bottle",
-        "desc_tr": "Buz gibi terlemiş klasik cam şişe kola — simitin asi eşlikçisi.",
-        "desc_en": "Chilled condensation-beaded glass cola bottle — rebellious simit pairing.",
+        "slug": "cold-village-milk-carafe",
+        "name_tr": "Soğuk Köy Sütü Sürahisi",
+        "name_en": "Chilled Village Milk Carafe",
+        "desc_tr": "Oluklu cam sürahide buz gibi soğuk tam yağlı taze köy sütü.",
+        "desc_en": "Fluted clear glass carafe filled with chilled creamy whole village milk.",
         "height_class": "tall",
-        "physical_scale": 0.62,
-        "real_size_cm": 23,
-        "base_value": 54,
-        "trap_score": 15,
-        "synergy_tags": ["drink", "cold", "street"],
-        "anti_synergy_tags": ["classic", "tea"],
+        "physical_scale": 0.72,
+        "real_size_cm": 24,
+        "base_value": 66,
+        "trap_score": 0,
+        "synergy_tags": ["drink", "cold", "classic", "sweet"],
+        "anti_synergy_tags": ["trap"],
         "slot_key": "table_tall",
-        "win_tr": ["Kahvaltıda soğuk kola lüksünü kimse sorgulamasın!"],
-        "win_en": ["Nobody judge my ice-cold breakfast cola!"],
-        "overpay_tr": ["Bir şişe kolaya servet ödedim."],
-        "overpay_en": ["Paid gourmet prices for a cold cola."],
-        "pass_tr": ["Sabah sabah kola çekmedi."],
-        "pass_en": ["Not feeling fizzy soda this early."],
+        "win_tr": ["Buz gibi köy sütü sürahisi sofraya indi!"],
+        "win_en": ["Chilled village milk carafe claimed for the spread!"],
+        "overpay_tr": ["Mandırayı da satın aldım galiba ama sütü mis gibi."],
+        "overpay_en": ["Paid boutique dairy prices for that milk carafe."],
+        "pass_tr": ["Sabah sabah süt yerine çay kovalarım."],
+        "pass_en": ["Saving budget for hot tea instead of milk."],
     },
     {
         "slug": "french-press-coffee",
@@ -629,46 +629,46 @@ ITEMS_SPEC = [
         "pass_en": ["Passing on the pastry basket."],
     },
     {
-        "slug": "maple-berry-pancake-stack",
-        "name_tr": "Akçaağaç Şuruplu Pankek Kulesi",
-        "name_en": "Berry & Maple Pancake Stack",
-        "desc_tr": "Üstünde eriyen tereyağı, böğürtlen ve akçaağaç şurubuyla dört katlı pankek kulesi.",
-        "desc_en": "Warm stoneware plate with a tall stack of four fluffy pancakes, melting butter, berries, and maple syrup.",
-        "height_class": "medium",
-        "physical_scale": 0.92,
-        "real_size_cm": 20,
-        "base_value": 74,
+        "slug": "warm-buttered-bazlama-plate",
+        "name_tr": "Tereyağlı Sıcak Bazlama Dilimleri",
+        "name_en": "Warm Buttered Bazlama Flatbread",
+        "desc_tr": "Üstünde köy tereyağı ve kekik erimiş dumanı tüten sıcak taş fırın bazlama dilimleri.",
+        "desc_en": "Warm stoneware plate of thick griddled bazlama flatbread wedges glistening with melted herb butter.",
+        "height_class": "low",
+        "physical_scale": 0.78,
+        "real_size_cm": 23,
+        "base_value": 72,
         "trap_score": 0,
-        "synergy_tags": ["pastry", "sweet", "modern"],
+        "synergy_tags": ["pastry", "hot", "classic"],
         "anti_synergy_tags": ["trap"],
         "slot_key": "table_plate",
-        "win_tr": ["Şuruplu pankek kulesi tatlı açığını kapattı!"],
-        "win_en": ["Maple berry pancake stack claimed!"],
-        "overpay_tr": ["İthal akçaağaç şurubu faturayı kabarttı."],
-        "overpay_en": ["Paid luxury brunch rates for that pancake stack."],
-        "pass_tr": ["Pankek bana ağır geldi."],
-        "pass_en": ["Skipping the pancake tower."],
+        "win_tr": ["Tereyağlı sıcak bazlama dilimleri sofrayı ısıttı!"],
+        "win_en": ["Warm buttered bazlama wedges landed hot off the griddle!"],
+        "overpay_tr": ["Köy fırını ekmeğine biraz fazla çıktım ama lokum gibi."],
+        "overpay_en": ["Overpaid for griddled bazlama, zero regrets on that butter melt."],
+        "pass_tr": ["Bazlamayı pas geçip simit beklerim."],
+        "pass_en": ["Passing on the bazlama plate."],
     },
     {
-        "slug": "avocado-sourdough-toast-plate",
-        "name_tr": "Avokadolu Ekşi Maya Tost",
-        "name_en": "Avocado Sourdough Toast",
-        "desc_tr": "Kızarmış kalın ekşi maya ekmeği üstünde dilimlenmiş avokado, susam ve pul biber.",
-        "desc_en": "Thick toasted artisan sourdough topped with fanned ripe avocado slices, chili flakes, and sesame seeds.",
+        "slug": "hatay-zahter-olive-oil-bowl",
+        "name_tr": "Zeytinyağlı Hatay Zahter Kasesi",
+        "name_en": "Hatay Zahter & Olive Oil Bowl",
+        "desc_tr": "Taş kasede sızma zeytinyağı içinde kavrulmuş susamlı, sumaklı Hatay kahvaltılık zahter.",
+        "desc_en": "Speckled ceramic bowl of aromatic Hatay zahter spice blend steeped in golden extra-virgin olive oil.",
         "height_class": "low",
-        "physical_scale": 0.96,
-        "real_size_cm": 21,
-        "base_value": 68,
+        "physical_scale": 0.62,
+        "real_size_cm": 16,
+        "base_value": 64,
         "trap_score": 0,
-        "synergy_tags": ["fresh", "modern", "pastry"],
+        "synergy_tags": ["dip", "classic", "savory", "spread"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "table_plate",
-        "win_tr": ["Modern dokunuşlu avokado tost masaya yerleşti."],
-        "win_en": ["Artisan avocado sourdough toast secured!"],
-        "overpay_tr": ["Üçüncü dalga kahvaltı fiyatından ödedim."],
-        "overpay_en": ["Paid trendy café prices for avocado toast."],
-        "pass_tr": ["Avokadoyu başkası yesin."],
-        "pass_en": ["Passing on avocado toast."],
+        "slot_key": "table_bowl",
+        "win_tr": ["Ekmek banmalık zeytinyağlı Hatay zahteri benimdir!"],
+        "win_en": ["Hatay zahter & olive oil bowl claimed for serious bread dipping!"],
+        "overpay_tr": ["Bir kase zahter-zeytinyağına baharat çarşısı parası verdim."],
+        "overpay_en": ["Paid spice-bazaar premiums for olive oil & zahter."],
+        "pass_tr": ["Zahteri başkası banıp yesin."],
+        "pass_en": ["Skipping the zahter dipping bowl."],
     },
     {
         "slug": "izmir-flaky-boyoz-plate",
@@ -819,25 +819,25 @@ ITEMS_SPEC = [
         "pass_en": ["Passing on the tulum board."],
     },
     {
-        "slug": "berry-granola-yogurt-bowl",
-        "name_tr": "Böğürtlenli Granola Yoğurt Kasesi",
-        "name_en": "Strained Yogurt & Berry Granola Bowl",
-        "desc_tr": "Süzme yoğurt üstünde ballı çıtır yulaf granola, yaban mersini ve taze ahududu kasesi.",
-        "desc_en": "Speckled ceramic bowl of thick strained yogurt topped with honey oat granola, blueberries, and raspberries.",
+        "slug": "braided-cecil-cheese-plate",
+        "name_tr": "Çeçil & Örgü Peynir Tabağı",
+        "name_en": "Braided & String Cheese Plate",
+        "desc_tr": "Seramik tabakta tel tel ayrılmış Erzurum çeçil peyniri ve taze maydanozlu örgü peynir.",
+        "desc_en": "Cream stoneware plate holding hand-braided Turkish cheese twists and delicate pulled string cecil cheese.",
         "height_class": "low",
-        "physical_scale": 0.80,
-        "real_size_cm": 17,
-        "base_value": 58,
+        "physical_scale": 0.74,
+        "real_size_cm": 21,
+        "base_value": 74,
         "trap_score": 0,
-        "synergy_tags": ["dairy", "sweet", "modern"],
+        "synergy_tags": ["cheese", "classic", "savory"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "table_bowl",
-        "win_tr": ["Sağlıklı granola yoğurt kasesi masada!"],
-        "win_en": ["Berry granola yogurt bowl secured!"],
-        "overpay_tr": ["Kahvaltı kasesine detoks spa fiyatı verdim."],
-        "overpay_en": ["Paid wellness-retreat rates for yogurt & berries."],
-        "pass_tr": ["Granola bana göre değil."],
-        "pass_en": ["Skipping the granola bowl."],
+        "slot_key": "table_plate",
+        "win_tr": ["Tel tel çeçil ve örgü peynir tabağı benimdir!"],
+        "win_en": ["Braided & string cheese plate locked in!"],
+        "overpay_tr": ["Yayla peynirine biraz yüksek bastım ama tel tel dökülüyor."],
+        "overpay_en": ["Paid highland creamery prices for braided & string cheese."],
+        "pass_tr": ["Peynir tabağını pas geçiyorum."],
+        "pass_en": ["Skipping the string cheese plate."],
     },
     {
         "slug": "hazelnut-cocoa-banana-dish",
@@ -903,25 +903,25 @@ ITEMS_SPEC = [
         "pass_en": ["Skipping the baked feta dish."],
     },
     {
-        "slug": "antique-copper-samovar",
-        "name_tr": "Antika Bakır Semaver",
-        "name_en": "Hammered Brass & Copper Tea Samovar",
-        "desc_tr": "Üstünde beyaz porselen demliği ve musluğuyla görkemli el dövmesi antika bakır semaver.",
-        "desc_en": "Ornate tall hammered copper and brass traditional Turkish tea samovar with porcelain teapot perched on top.",
-        "height_class": "tall",
-        "physical_scale": 1.45,
-        "real_size_cm": 34,
-        "base_value": 95,
+        "slug": "copper-pan-kavurma-eggs",
+        "name_tr": "Bakır Sahanda Kavurmalı Yumurta",
+        "name_en": "Copper Pan Kavurma & Eggs",
+        "desc_tr": "Pirinç kulplu bakır sahanda lokum gibi kavurma küpleri ve iki göz yumurta cızırtısı.",
+        "desc_en": "Two-handled hammered copper pan sizzling with tender diced braised kavurma beef and two sunny-side-up eggs.",
+        "height_class": "low",
+        "physical_scale": 0.80,
+        "real_size_cm": 24,
+        "base_value": 88,
         "trap_score": 0,
-        "synergy_tags": ["tea", "classic", "hot"],
-        "anti_synergy_tags": ["trap", "cold"],
-        "slot_key": "table_tall",
-        "win_tr": ["Antika bakır semaver geldi, masanın kralı belli oldu!"],
-        "win_en": ["Antique copper samovar claimed — instant centerpiece royalty!"],
-        "overpay_tr": ["Antikacıdan açık artırma kazandık ama çay hiç bitmeyecek!"],
-        "overpay_en": ["Paid heirloom prices for endless samovar tea!"],
-        "pass_tr": ["Semaver bütçemi aşıyor."],
-        "pass_en": ["Too steep for the grand samovar."],
+        "synergy_tags": ["egg", "hot", "classic", "savory"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "table_hot",
+        "win_tr": ["Bakır sahanda kavurmalı yumurta masanın şampiyonu oldu!"],
+        "win_en": ["Copper pan kavurma & eggs claimed — heavy-hitter breakfast secured!"],
+        "overpay_tr": ["Kavurma sahanına biraz cömert çıktım ama kokusu yeter."],
+        "overpay_en": ["Paid steakhouse rates for copper-pan kavurma & eggs."],
+        "pass_tr": ["Kavurmalı sahanı şimdilik bırakıyorum."],
+        "pass_en": ["Passing on the kavurma & eggs skillet."],
     },
     {
         "slug": "copper-turkish-coffee-set",
@@ -1056,7 +1056,6 @@ DEFAULT_RESCUE_SLUGS = {
     "garden-tomato-cucumber-platter",
     "sour-cherry-fig-jam-jars",
     "tulum-cheese-walnut-board",
-    "berry-granola-yogurt-bowl",
     "hazelnut-cocoa-banana-dish",
     "fresh-fig-strawberry-platter",
     "cherry-tomato-feta-baked-dish",
@@ -1066,7 +1065,7 @@ DEFAULT_RESCUE_SLUGS = {
     "stale-rock-hard-bread-heel",
 }
 
-# Sheet 2 ceramic plates, bowls & woven basket whose rims blend with #888C94 under BiRefNet
+# Sheet 2 & replacement ceramic plates, bowls & woven basket whose rims blend with #888C94 under BiRefNet
 PLATE_RESCUE_SLUGS = {
     "crispy-breakfast-fries-bowl",
     "turkish-cilbir-egg-bowl",
@@ -1075,11 +1074,24 @@ PLATE_RESCUE_SLUGS = {
     "crispy-sigara-boregi-plate",
     "pistachio-warm-katmer-plate",
     "warm-acma-croissant-basket",
-    "maple-berry-pancake-stack",
-    "avocado-sourdough-toast-plate",
     "izmir-flaky-boyoz-plate",
     "warm-tahini-pide-slices",
+    "warm-buttered-bazlama-plate",
+    "braided-cecil-cheese-plate",
 }
+
+REPLACEMENT_SHEET_SPEC = (
+    "sheet_raw_replace_5",
+    3,
+    3,
+    [
+        "cold-village-milk-carafe",
+        "copper-pan-kavurma-eggs",
+        "warm-buttered-bazlama-plate",
+        "hatay-zahter-olive-oil-bowl",
+        "braided-cecil-cheese-plate",
+    ],
+)
 
 
 def rescue_plate_cell(
@@ -1376,6 +1388,7 @@ def _sql_quote(value: str | None) -> str:
 
 def write_seed_sql(out_sql: Path) -> None:
     created_at_ms = 1700000000000
+    active_ids_sql = ", ".join(_sql_quote(f"{THEME_SLUG}-{item['slug']}") for item in ITEMS_SPEC)
     lines = [
         "-- Idempotent D1 seed for breakfast-table live 2.5D scene theme (48 items)",
         (
@@ -1390,6 +1403,7 @@ def write_seed_sql(out_sql: Path) -> None:
             "desc_tr=excluded.desc_tr, desc_en=excluded.desc_en, layout_mode=excluded.layout_mode, "
             "aspect_ratio=excluded.aspect_ratio, bg_r2_key=excluded.bg_r2_key, is_active=1;"
         ),
+        f"DELETE FROM items WHERE theme_id = {_sql_quote(THEME_ID)} AND id NOT IN ({active_ids_sql});",
     ]
     for idx, item in enumerate(ITEMS_SPEC):
         item_id = f"{THEME_SLUG}-{item['slug']}"
@@ -1511,18 +1525,28 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--rescue",
-        default=",".join(sorted(DEFAULT_RESCUE_SLUGS)),
+        default=None,
         help="Comma-separated item slugs to re-cut with exterior-preserving thin-object rescue",
     )
     parser.add_argument(
         "--plate-rescue",
-        default=",".join(sorted(PLATE_RESCUE_SLUGS)),
+        default=None,
         help="Comma-separated item slugs to re-cut with gradient-aware plate/bowl/basket BFS",
     )
     parser.add_argument(
         "--skip-slice",
         action="store_true",
         help="Skip slicing and only regenerate audit/config/sql from existing WebPs",
+    )
+    parser.add_argument(
+        "--slice-replacements",
+        action="store_true",
+        help="Slice ONLY the 5 replacement items from sheet_raw_replace_5 without touching the 43 existing item WebPs",
+    )
+    parser.add_argument(
+        "--rescue-only",
+        action="store_true",
+        help="Skip slicing and apply only explicitly requested --rescue / --plate-rescue passes without touching untouched WebPs",
     )
     parser.add_argument(
         "--reslice-sheet1",
@@ -1543,14 +1567,32 @@ def main() -> None:
             raise FileNotFoundError(f"Expected {bg_dest} or {bg_raw}")
 
     slugs = [item["slug"] for item in ITEMS_SPEC]
-    sheet_batches = [
-        (_find_sheet("sheet_raw"), slugs[0:16]),
-        (_find_sheet("sheet_raw_2"), slugs[16:32]),
-        (_find_sheet("sheet_raw_3"), slugs[32:48]),
+    repl_stem, repl_rows, repl_cols, repl_slugs = REPLACEMENT_SHEET_SPEC
+    repl_slug_set = set(repl_slugs)
+    repl_sheet_path = _find_sheet(repl_stem)
+
+    sheet_batches: list[tuple[Path | None, int, int, list[str]]] = [
+        (_find_sheet("sheet_raw"), 4, 4, slugs[0:16]),
+        (_find_sheet("sheet_raw_2"), 4, 4, slugs[16:32]),
+        (_find_sheet("sheet_raw_3"), 4, 4, slugs[32:48]),
     ]
 
-    if not args.skip_slice:
-        for idx, (sheet_path, batch_slugs) in enumerate(sheet_batches, start=1):
+    if args.slice_replacements:
+        if repl_sheet_path is None:
+            raise FileNotFoundError(f"Missing replacement sheet {repl_stem} in {RAW_DIR}")
+        print(
+            f"Slicing replacement sheet ({repl_sheet_path.name}, {repl_rows}x{repl_cols}) -> {len(repl_slugs)} items..."
+        )
+        slice_grid_sheet(
+            repl_sheet_path,
+            rows=repl_rows,
+            cols=repl_cols,
+            slugs=repl_slugs,
+            output_dir=items_dir,
+            use_rembg=True,
+        )
+    elif not args.skip_slice and not args.rescue_only:
+        for idx, (sheet_path, rows, cols, batch_slugs) in enumerate(sheet_batches, start=1):
             if idx == 1 and not args.reslice_sheet1:
                 if all((items_dir / f"{s}.webp").exists() for s in batch_slugs):
                     print("Sheet 1 already preserved (16/16 WebPs); skipping slice.")
@@ -1560,27 +1602,54 @@ def main() -> None:
             print(f"Slicing Sheet {idx} ({sheet_path.name}) -> {len(batch_slugs)} items...")
             slice_grid_sheet(
                 sheet_path,
-                rows=4,
-                cols=4,
+                rows=rows,
+                cols=cols,
                 slugs=batch_slugs,
                 output_dir=items_dir,
                 use_rembg=True,
             )
 
-    rescue_slugs = {s.strip() for s in args.rescue.split(",") if s.strip()}
+    if args.rescue is not None:
+        rescue_slugs = {s.strip() for s in args.rescue.split(",") if s.strip()}
+    elif args.slice_replacements:
+        rescue_slugs = DEFAULT_RESCUE_SLUGS & repl_slug_set
+    elif args.rescue_only or args.skip_slice:
+        rescue_slugs = set()
+    else:
+        rescue_slugs = set(DEFAULT_RESCUE_SLUGS)
+
+    if args.plate_rescue is not None:
+        plate_rescue_slugs = {s.strip() for s in args.plate_rescue.split(",") if s.strip()}
+    elif args.slice_replacements:
+        plate_rescue_slugs = PLATE_RESCUE_SLUGS & repl_slug_set
+    elif args.rescue_only or args.skip_slice:
+        plate_rescue_slugs = set()
+    else:
+        plate_rescue_slugs = set(PLATE_RESCUE_SLUGS)
+
+    # Replacement sheet takes priority for replacement slugs; never overwrite 43 untouched WebPs in --slice-replacements
+    rescue_sources: list[tuple[Path | None, int, int, list[str]]] = [
+        (repl_sheet_path, repl_rows, repl_cols, repl_slugs),
+    ]
+    if not args.slice_replacements:
+        rescue_sources.extend(
+            (sheet_path, rows, cols, [s for s in batch_slugs if s not in repl_slug_set])
+            for sheet_path, rows, cols, batch_slugs in sheet_batches
+        )
+
     if rescue_slugs:
-        for sheet_path, batch_slugs in sheet_batches:
+        for sheet_path, rows, cols, batch_slugs in rescue_sources:
             if sheet_path is None:
                 continue
             needed = [s for s in batch_slugs if s in rescue_slugs]
             if not needed:
                 continue
             sheet = Image.open(sheet_path).convert("RGBA")
-            cw, ch = sheet.width // 4, sheet.height // 4
+            cw, ch = sheet.width // cols, sheet.height // rows
             for idx, slug in enumerate(batch_slugs):
                 if slug not in rescue_slugs:
                     continue
-                r, c = divmod(idx, 4)
+                r, c = divmod(idx, cols)
                 px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
                 cell = sheet.crop((c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py))
                 rescued = rescue_thin_cell(cell)
@@ -1589,20 +1658,19 @@ def main() -> None:
                 )
                 print(f"RESCUED {slug}")
 
-    plate_rescue_slugs = {s.strip() for s in args.plate_rescue.split(",") if s.strip()}
     if plate_rescue_slugs:
-        for sheet_path, batch_slugs in sheet_batches:
+        for sheet_path, rows, cols, batch_slugs in rescue_sources:
             if sheet_path is None:
                 continue
             needed = [s for s in batch_slugs if s in plate_rescue_slugs]
             if not needed:
                 continue
             sheet = Image.open(sheet_path).convert("RGBA")
-            cw, ch = sheet.width // 4, sheet.height // 4
+            cw, ch = sheet.width // cols, sheet.height // rows
             for idx, slug in enumerate(batch_slugs):
                 if slug not in plate_rescue_slugs:
                     continue
-                r, c = divmod(idx, 4)
+                r, c = divmod(idx, cols)
                 px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
                 cell = sheet.crop((c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py))
                 if slug == "warm-acma-croissant-basket":
@@ -1641,10 +1709,13 @@ def main() -> None:
 
     audit_png = AUDIT_DIR / "breakfast-table_expand48_dark_audit.png"
     render_dark_audit(items_dir, slugs[16:48], audit_png)
+    replace_audit_png = AUDIT_DIR / "breakfast-table_replace_dark_audit.png"
+    render_dark_audit(items_dir, repl_slugs, replace_audit_png)
     ambient = analyze_table_ambient(bg_dest)
     write_ts_config(CONFIG_OUT, ambient, item_metas)
     write_seed_sql(SQL_OUT)
     print(f"AUDIT (32 new items): {audit_png}")
+    print(f"AUDIT (5 replacement items): {replace_audit_png}")
     print(f"AMBIENT: {ambient}")
     print(f"CONFIG: {CONFIG_OUT}")
     print(f"SQL: {SQL_OUT}")

@@ -25,13 +25,13 @@ const DEFAULT_PROFILE: SandboxThemeProfile = {
     tr: "Serpme Kahvaltı Sofrası Sandbox",
     en: "Turkish Breakfast 2.5D Sandbox",
   },
-  defaultSlugs: ["glass-cola-bottle", "sesame-simit-plate"],
+  defaultSlugs: ["cold-village-milk-carafe", "sesame-simit-plate"],
   presets: [
     { id: "hero", label: "1: Hero", slugs: ["sesame-simit-plate"] },
     {
       id: "reflow",
-      label: "2: Kola + Simit Reflow",
-      slugs: ["glass-cola-bottle", "sesame-simit-plate"],
+      label: "2: Süt + Simit Reflow",
+      slugs: ["cold-village-milk-carafe", "sesame-simit-plate"],
     },
     {
       id: "synergy4",
@@ -57,9 +57,9 @@ const DEFAULT_PROFILE: SandboxThemeProfile = {
     },
     {
       id: "feast6-expanded",
-      label: "6+: Semaver + Kuymak + Katmer + Bayat",
+      label: "6+: Kavurma + Kuymak + Katmer + Bayat",
       slugs: [
-        "antique-copper-samovar",
+        "copper-pan-kavurma-eggs",
         "copper-pan-kuymak",
         "pistachio-warm-katmer-plate",
         "tulip-tea-glasses-tray",
@@ -179,13 +179,13 @@ const THEME_PROFILES: ReadonlyArray<SandboxThemeProfile> = [
       },
       {
         id: "cigkofte-expanded",
-        label: "6+: Cevizli + Reyhan + Sumak Soğan + Tahin + Midye + Şalgam",
+        label: "6+: Cevizli + Reyhan + Sumak Soğan + Tahin + Jalapeno + Şalgam",
         slugs: [
           "walnut-adiyaman-cigkofte",
           "purple-basil-dill-sprigs",
           "sumac-red-onion-ribbons",
           "tahini-lemon-glaze-drizzle",
-          "stuffed-mussels-side-plate",
+          "jalapeno-pickle-rings",
           "spicy-adana-salgam-glass",
         ],
       },
@@ -202,14 +202,14 @@ const THEME_PROFILES: ReadonlyArray<SandboxThemeProfile> = [
       },
       {
         id: "trap-expanded",
-        label: "Tuzak+: İsli Lavaş + Ananas + Diş Macunu + Turşu Kavanozu",
+        label: "Tuzak+: İsli Lavaş + Ananas + Diş Macunu + Ezme + Patates",
         slugs: [
           "double-lavash-smoky-cigkofte",
           "curly-lollo-rosso-lettuce",
           "canned-pineapple-chunks-wrap",
           "mint-toothpaste-squeeze",
-          "mixed-street-pickle-jar",
-          "pistachio-baklava-side-plate",
+          "spicy-antep-ezme-spoonful",
+          "crispy-french-fries-wrap",
         ],
       },
       { id: "clear", label: "Temizle", slugs: [] },
