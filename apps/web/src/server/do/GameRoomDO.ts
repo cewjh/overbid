@@ -608,6 +608,25 @@ export class GameRoomDO extends Server<Env> {
       // Non-fatal in isolated DO tests without D1 migrations
     }
 
+    if (judgeResult.fallbackTier !== "primary") {
+      const logPayload = JSON.stringify({
+        event: "roast_judge_fallback",
+        roomCode: persisted.match.roomCode,
+        matchId: matchPermalinkId,
+        themeSlug: persisted.theme.slug,
+        fallbackTier: judgeResult.fallbackTier,
+        modelUsed: judgeResult.modelUsed,
+        latencyMs: judgeResult.latencyMs,
+        primaryError: judgeResult.primaryError,
+        fallbackError: judgeResult.fallbackError,
+      });
+      if (judgeResult.fallbackTier === "emergency") {
+        console.error(logPayload);
+      } else {
+        console.warn(logPayload);
+      }
+    }
+
     this.ctx.waitUntil(
       sendJudgeTraceToLangfuse(this.env, {
         roomCode: persisted.match.roomCode,
@@ -622,6 +641,9 @@ export class GameRoomDO extends Server<Env> {
         anonymizedInput: judgeResult.anonymizedInput,
         verdict: judgeResult.verdict,
         errorMessage: judgeResult.errorMessage,
+        primaryError: judgeResult.primaryError,
+        fallbackError: judgeResult.fallbackError,
+        fallbackRawOutput: judgeResult.fallbackRawOutput,
       }),
     );
 

@@ -19,6 +19,156 @@ export const PRIMARY_GEMINI_MODEL = "gemini-3.5-flash-lite";
 export const FALLBACK_WORKERS_AI_MODEL =
   "@cf/google/gemma-4-26b-a4b-it" as const;
 
+export const JUDGE_VERDICT_JSON_SCHEMA = {
+  type: "object",
+  required: [
+    "contestant_roasts",
+    "overall_commentary",
+    "rankings",
+    "winner_id",
+  ],
+  additionalProperties: false,
+  properties: {
+    contestant_roasts: {
+      type: "array",
+      minItems: 2,
+      maxItems: 6,
+      items: {
+        type: "object",
+        required: ["slot_id", "roast", "best_buy", "worst_overpay"],
+        additionalProperties: false,
+        properties: {
+          slot_id: { type: "string", pattern: "^p[1-6]$" },
+          roast: { type: "string", minLength: 1 },
+          best_buy: { type: "string", minLength: 1 },
+          worst_overpay: { type: "string", minLength: 1 },
+        },
+      },
+    },
+    overall_commentary: {
+      type: "string",
+      minLength: 1,
+    },
+    rankings: {
+      type: "array",
+      minItems: 2,
+      maxItems: 6,
+      items: {
+        type: "object",
+        required: ["slot_id", "score_0_to_100", "rank"],
+        additionalProperties: false,
+        properties: {
+          slot_id: { type: "string", pattern: "^p[1-6]$" },
+          score_0_to_100: { type: "number", minimum: 0, maximum: 100 },
+          rank: { type: "integer", minimum: 1, maximum: 6 },
+        },
+      },
+    },
+    winner_id: {
+      type: "string",
+      pattern: "^p[1-6]$",
+    },
+  },
+} satisfies Record<string, unknown>;
+
+const SLOT_ID_PATTERN = /^p[1-6]$/;
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Normalizes minor structural drift in Workers AI fallback JSON (e.g. slot-keyed maps
+ * instead of arrays, `score` alias, or missing `rank`) without fabricating prose/scores.
+ */
+export function normalizeWorkersAiVerdict(raw: unknown): unknown {
+  if (!isPlainRecord(raw)) return raw;
+
+  const normalized: Record<string, unknown> = { ...raw };
+
+  if (isPlainRecord(raw.contestant_roasts)) {
+    const entries = Object.entries(raw.contestant_roasts);
+    if (
+      entries.every(([k, v]) => SLOT_ID_PATTERN.test(k) && isPlainRecord(v))
+    ) {
+      normalized.contestant_roasts = entries.map(([slotId, entry]) => ({
+        slot_id: slotId,
+        ...(entry as Record<string, unknown>),
+      }));
+    }
+  }
+
+  let rankingsRaw = raw.rankings;
+  if (isPlainRecord(rankingsRaw)) {
+    const entries = Object.entries(rankingsRaw);
+    if (
+      entries.every(([k, v]) => SLOT_ID_PATTERN.test(k) && isPlainRecord(v))
+    ) {
+      rankingsRaw = entries.map(([slotId, entry]) => ({
+        slot_id: slotId,
+        ...(entry as Record<string, unknown>),
+      }));
+    }
+  }
+
+  if (Array.isArray(rankingsRaw)) {
+    const mapped = rankingsRaw.map((item) => {
+      if (!isPlainRecord(item)) return item;
+      const copy: Record<string, unknown> = { ...item };
+      if (copy.slot_id === undefined && typeof copy.id === "string") {
+        copy.slot_id = copy.id;
+      }
+      if (
+        copy.score_0_to_100 === undefined &&
+        typeof copy.score === "number" &&
+        Number.isFinite(copy.score)
+      ) {
+        copy.score_0_to_100 = copy.score;
+      }
+      return copy;
+    });
+
+    const needsRank = mapped.some(
+      (item) => isPlainRecord(item) && typeof item.rank !== "number",
+    );
+    const allHaveScores = mapped.every(
+      (item) =>
+        isPlainRecord(item) &&
+        typeof item.score_0_to_100 === "number" &&
+        Number.isFinite(item.score_0_to_100),
+    );
+
+    if (needsRank && allHaveScores) {
+      const sorted = [...(mapped as Array<Record<string, unknown>>)].sort(
+        (a, b) => (b.score_0_to_100 as number) - (a.score_0_to_100 as number),
+      );
+      normalized.rankings = sorted.map((entry, idx) => ({
+        ...entry,
+        rank: idx + 1,
+      }));
+    } else {
+      normalized.rankings = mapped;
+    }
+  }
+
+  return normalized;
+}
+
+class WorkersAiFallbackError extends Error {
+  readonly rawOutput?: string;
+
+  constructor(message: string, rawOutput?: string) {
+    super(message);
+    this.name = "WorkersAiFallbackError";
+    this.rawOutput = rawOutput;
+  }
+}
+
+function formatErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return String(err);
+}
+
 export function extractWorkersAiChatText(response: unknown): string {
   if (typeof response === "string") return response;
   if (typeof response !== "object" || response === null) return "";
@@ -73,6 +223,9 @@ export interface JudgeExecutionResult {
   outputTokens?: number;
   anonymizedInput: string;
   errorMessage?: string;
+  primaryError?: string;
+  fallbackError?: string;
+  fallbackRawOutput?: string;
 }
 
 export interface StreamJudgeOptions {
@@ -238,32 +391,62 @@ async function runDefaultWorkersAiFallback(
     throw new Error("Workers AI binding unavailable");
   }
 
-  const response = await env.AI.run(FALLBACK_WORKERS_AI_MODEL, {
+  const fallbackSchemaInstruction = [
+    "Return ONLY valid JSON matching this exact structure (no markdown, no extra keys):",
+    '{"contestant_roasts":[{"slot_id":"p1","roast":"...","best_buy":"...","worst_overpay":"..."}],"overall_commentary":"...","rankings":[{"slot_id":"p1","score_0_to_100":85,"rank":1}],"winner_id":"p1"}',
+    "CRITICAL: Both contestant_roasts and rankings MUST be JSON arrays (not objects), and every rankings item MUST include slot_id, score_0_to_100 (0-100), and rank (1..N).",
+  ].join("\n");
+
+  const aiInput = {
     messages: [
       {
-        role: "system",
-        content: `${built.systemPrompt}\nReturn ONLY valid JSON matching keys: contestant_roasts, overall_commentary, rankings, winner_id.`,
+        role: "system" as const,
+        content: `${built.systemPrompt}\n${fallbackSchemaInstruction}`,
       },
-      { role: "user", content: built.userPrompt },
+      { role: "user" as const, content: built.userPrompt },
     ],
-    max_tokens: 900,
-    response_format: { type: "json_object" },
+    max_tokens: 1400,
+    response_format: {
+      type: "json_schema" as const,
+      json_schema: {
+        name: "judge_verdict",
+        strict: true,
+        schema: JUDGE_VERDICT_JSON_SCHEMA,
+      },
+    },
     chat_template_kwargs: { enable_thinking: false },
-  });
+  };
+
+  const response = env.AI_GATEWAY_ID
+    ? await env.AI.run(FALLBACK_WORKERS_AI_MODEL, aiInput, {
+        gateway: { id: env.AI_GATEWAY_ID },
+      })
+    : await env.AI.run(FALLBACK_WORKERS_AI_MODEL, aiInput);
 
   const rawText = extractWorkersAiChatText(response);
 
   const jsonStart = rawText.indexOf("{");
   const jsonEnd = rawText.lastIndexOf("}");
   if (!rawText || jsonStart === -1 || jsonEnd === -1) {
-    throw new Error("Workers AI returned non-JSON verdict");
+    throw new WorkersAiFallbackError(
+      "Workers AI returned non-JSON verdict",
+      rawText.slice(0, 1200),
+    );
   }
 
-  const parsed = JSON.parse(rawText.slice(jsonStart, jsonEnd + 1)) as unknown;
-  return {
-    verdict: JudgeVerdictSchema.parse(parsed),
-    modelUsed: FALLBACK_WORKERS_AI_MODEL,
-  };
+  try {
+    const parsed = JSON.parse(rawText.slice(jsonStart, jsonEnd + 1)) as unknown;
+    const normalized = normalizeWorkersAiVerdict(parsed);
+    return {
+      verdict: JudgeVerdictSchema.parse(normalized),
+      modelUsed: FALLBACK_WORKERS_AI_MODEL,
+    };
+  } catch (err) {
+    throw new WorkersAiFallbackError(
+      formatErrorMessage(err),
+      rawText.slice(0, 1200),
+    );
+  }
 }
 
 export async function streamRoastVerdict(
@@ -300,6 +483,7 @@ export async function streamRoastVerdict(
       anonymizedInput: built.userPrompt,
     };
   } catch (primaryErr) {
+    const primaryError = formatErrorMessage(primaryErr);
     if (emittedAnyPartial) {
       await options.onReset?.("stream_error_fallback");
     }
@@ -316,10 +500,15 @@ export async function streamRoastVerdict(
         fallbackTier: "workers_ai",
         latencyMs: Date.now() - startedAt,
         anonymizedInput: built.userPrompt,
-        errorMessage:
-          primaryErr instanceof Error ? primaryErr.message : String(primaryErr),
+        errorMessage: primaryError,
+        primaryError,
       };
     } catch (fallbackErr) {
+      const fallbackError = formatErrorMessage(fallbackErr);
+      const fallbackRawOutput =
+        fallbackErr instanceof WorkersAiFallbackError
+          ? fallbackErr.rawOutput
+          : undefined;
       const emergency = computeEmergencyVerdict(
         built.contestants,
         options.match.settings.budget,
@@ -334,10 +523,10 @@ export async function streamRoastVerdict(
         fallbackTier: "emergency",
         latencyMs: Date.now() - startedAt,
         anonymizedInput: built.userPrompt,
-        errorMessage:
-          fallbackErr instanceof Error
-            ? fallbackErr.message
-            : String(fallbackErr),
+        errorMessage: `primary: ${primaryError} | fallback: ${fallbackError}`,
+        primaryError,
+        fallbackError,
+        fallbackRawOutput,
       };
     }
   }

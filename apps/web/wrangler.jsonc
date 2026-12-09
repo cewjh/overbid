@@ -51,5 +51,9 @@
     "PUBLIC_ASSETS_BASE_URL": "https://pub-9233b28557604308ab9a5e08eceb3d25.r2.dev",
     "LANGFUSE_BASE_URL": "https://cloud.langfuse.com",
     "SCENE_RENDER_PROVIDER": "auto"
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
   }
 }

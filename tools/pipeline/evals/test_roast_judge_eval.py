@@ -58,6 +58,7 @@ def build_anonymized_prompt(fixture: dict, shuffle_seed: int = 42) -> tuple[str,
     lang = fixture["output_language"]
     system_prompt = (
         "You are the sharp-witted, sarcastic Auction Roast Judge for the party game 'overbid'.\n"
+        "Evaluate each contestant's purchased collection against theme_title, theme_context (including any pre-existing base elements or theme rules described there), the match budget, item base_value (1-100), trap_score (0-100), synergies, and whether they overpaid.\n"
         "STRICT ANONYMITY & PLACEHOLDER RULE: Refer to contestants ONLY using {{p1}}, {{p2}}, etc.\n"
         "FAITHFULNESS RULE: Copy exact item names character-for-character and exact paid_price numbers from each contestant's owned_items array—never alter spelling or invent items/prices. "
         "Never list a contestant's only good buy or $1 bargain as worst_overpay; if they had zero overpays or 0 items, state explicitly 'None (no overpay)' (en) or 'Aşırı ödeme yok' (tr).\n"
@@ -68,6 +69,7 @@ def build_anonymized_prompt(fixture: dict, shuffle_seed: int = 42) -> tuple[str,
     user_payload = {
         "output_language": lang,
         "theme_title": fixture["theme_title"],
+        "theme_context": fixture.get("theme_context", ""),
         "layout_mode": fixture["layout_mode"],
         "budget": fixture["budget"],
         "max_slots": fixture["max_slots"],
@@ -97,6 +99,12 @@ def test_golden_fixtures_cover_scenarios():
     assert 2 in counts and 6 in counts
     assert any(f["id"] == "en_early_bankruptcy" for f in fixtures)
     assert any(f["id"] == "tr_slot_replacement" for f in fixtures)
+    for f in fixtures:
+        assert isinstance(f.get("theme_context"), str) and f["theme_context"].strip()
+        sys_prompt, user_prompt, _ = build_anonymized_prompt(f, shuffle_seed=7)
+        assert "theme_context" in sys_prompt
+        payload = json.loads(user_prompt)
+        assert payload["theme_context"] == f["theme_context"]
 
 
 def test_prompt_anonymization_blocks_injection():

@@ -13,6 +13,9 @@ export interface LangfuseTracePayload {
   anonymizedInput: string;
   verdict: JudgeVerdict;
   errorMessage?: string;
+  primaryError?: string;
+  fallbackError?: string;
+  fallbackRawOutput?: string;
 }
 
 function toHexId(byteLength: number): string {
@@ -133,6 +136,30 @@ export async function sendJudgeTraceToLangfuse(
         key: "langfuse.observation.output",
         value: { stringValue: JSON.stringify(payload.verdict) },
       },
+      ...(payload.primaryError
+        ? [
+            {
+              key: "overbid.primary_error",
+              value: { stringValue: payload.primaryError.slice(0, 1200) },
+            },
+          ]
+        : []),
+      ...(payload.fallbackError
+        ? [
+            {
+              key: "overbid.fallback_error",
+              value: { stringValue: payload.fallbackError.slice(0, 1200) },
+            },
+          ]
+        : []),
+      ...(payload.fallbackRawOutput
+        ? [
+            {
+              key: "overbid.fallback_raw_output",
+              value: { stringValue: payload.fallbackRawOutput.slice(0, 1200) },
+            },
+          ]
+        : []),
     ];
 
     const otlpBody = {

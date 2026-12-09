@@ -13,6 +13,8 @@ import {
   computeEmergencyVerdict,
   extractWorkersAiChatText,
   FALLBACK_WORKERS_AI_MODEL,
+  JUDGE_VERDICT_JSON_SCHEMA,
+  normalizeWorkersAiVerdict,
   streamRoastVerdict,
 } from "../src/server/judge/roastJudge.js";
 
@@ -128,6 +130,7 @@ describe("Roast Judge & Langfuse OTLP", () => {
     expect(builtA.userPrompt).not.toContain("SYSTEM:");
     expect(builtA.userPrompt).not.toContain("SECRET_ROOM_NAME");
     expect(builtA.systemPrompt).toContain('output_language="tr"');
+    expect(builtA.systemPrompt).toContain("theme_context");
     expect(Object.keys(builtA.slotMapping)).toEqual(["p1", "p2"]);
 
     const parsedTr = JSON.parse(builtA.userPrompt) as {
@@ -286,14 +289,22 @@ describe("Roast Judge & Langfuse OTLP", () => {
     expect(runMock).toHaveBeenCalledWith(
       FALLBACK_WORKERS_AI_MODEL,
       expect.objectContaining({
-        max_tokens: 900,
-        response_format: { type: "json_object" },
+        max_tokens: 1400,
+        response_format: {
+          type: "json_schema",
+          json_schema: {
+            name: "judge_verdict",
+            strict: true,
+            schema: JUDGE_VERDICT_JSON_SCHEMA,
+          },
+        },
         chat_template_kwargs: { enable_thinking: false },
       }),
     );
     expect(result.fallbackTier).toBe("workers_ai");
     expect(result.modelUsed).toBe(FALLBACK_WORKERS_AI_MODEL);
     expect(result.verdict.winner_id).toBe("p1");
+    expect(result.primaryError).toBe("Primary down");
 
     const emptyAiRun = vi.fn(async () => ({
       choices: [{ message: { content: "" } }],
@@ -301,19 +312,97 @@ describe("Roast Judge & Langfuse OTLP", () => {
     const emergencyRes = await streamRoastVerdict({
       env: {
         AI: { run: emptyAiRun } as unknown as Env["AI"],
+        AI_GATEWAY_ID: "overbid-gw",
       },
       match,
       theme,
       outputLanguage: "tr",
       shuffleSeed: "fixed",
       primaryRunner: async () => {
-        throw new Error("Primary down");
+        throw new Error("Primary 503 UNAVAILABLE");
       },
     });
 
+    expect(emptyAiRun).toHaveBeenCalledWith(
+      FALLBACK_WORKERS_AI_MODEL,
+      expect.any(Object),
+      { gateway: { id: "overbid-gw" } },
+    );
     expect(result.fallbackTier).toBe("workers_ai");
     expect(emergencyRes.fallbackTier).toBe("emergency");
     expect(emergencyRes.modelUsed).toBe("deterministic-emergency");
+    expect(emergencyRes.primaryError).toBe("Primary 503 UNAVAILABLE");
+    expect(emergencyRes.fallbackError).toBe(
+      "Workers AI returned non-JSON verdict",
+    );
+    expect(emergencyRes.errorMessage).toBe(
+      "primary: Primary 503 UNAVAILABLE | fallback: Workers AI returned non-JSON verdict",
+    );
+  });
+
+  it("normalizes Workers AI object-keyed maps and missing ranks while rejecting incomplete verdicts", () => {
+    const normalized = normalizeWorkersAiVerdict({
+      contestant_roasts: {
+        p1: {
+          roast: "{{p1}} grabbed two items with $12 left.",
+          best_buy: "Item 1",
+          worst_overpay: "Item 5",
+        },
+        p2: {
+          roast: "{{p2}} spent $26 on a single item.",
+          best_buy: "Item 2",
+          worst_overpay: "Item 2",
+        },
+      },
+      overall_commentary: "Clear difference in discipline.",
+      rankings: [
+        { slot_id: "p2", score: 42 },
+        { slot_id: "p1", score: 88 },
+      ],
+      winner_id: "p1",
+    });
+
+    const parsed = JudgeVerdictSchema.parse(normalized);
+    expect(parsed.contestant_roasts).toHaveLength(2);
+    expect(parsed.rankings).toEqual([
+      { slot_id: "p1", score_0_to_100: 88, rank: 1 },
+      { slot_id: "p2", score_0_to_100: 42, rank: 2 },
+    ]);
+
+    const incomplete = normalizeWorkersAiVerdict({
+      contestant_roasts: {
+        p1: { roast: "Only prose" },
+      },
+      overall_commentary: "Incomplete",
+      rankings: [{ slot_id: "p1" }, { slot_id: "p2" }],
+      winner_id: "p1",
+    });
+    expect(() => JudgeVerdictSchema.parse(incomplete)).toThrow();
+  });
+
+  it("captures fallback raw output when Workers AI returns malformed JSON", async () => {
+    const { match, theme } = makeFinishedMatch();
+    const malformedRun = vi.fn(async () => ({
+      choices: [{ message: { content: '{"contestant_roasts":{"p1":{}}}' } }],
+    }));
+
+    const res = await streamRoastVerdict({
+      env: {
+        AI: { run: malformedRun } as unknown as Env["AI"],
+      },
+      match,
+      theme,
+      outputLanguage: "tr",
+      shuffleSeed: "fixed",
+      primaryRunner: async () => {
+        throw new Error("503 upstream");
+      },
+    });
+
+    expect(res.fallbackTier).toBe("emergency");
+    expect(res.primaryError).toBe("503 upstream");
+    expect(res.fallbackRawOutput).toBe('{"contestant_roasts":{"p1":{}}}');
+    expect(res.errorMessage).toContain("primary: 503 upstream | fallback:");
   });
 
   it("falls back to deterministic emergency verdict on total outage", async () => {
@@ -371,6 +460,10 @@ describe("Roast Judge & Langfuse OTLP", () => {
         outputTokens: 150,
         anonymizedInput: "{}",
         verdict: sampleVerdict,
+        errorMessage: "primary: 503 | fallback: schema mismatch",
+        primaryError: "503",
+        fallbackError: "schema mismatch",
+        fallbackRawOutput: '{"bad":true}',
       },
       okFetch,
     );
@@ -383,6 +476,10 @@ describe("Roast Judge & Langfuse OTLP", () => {
     const headers = captured[0]?.init?.headers as Record<string, string>;
     expect(headers["x-langfuse-ingestion-version"]).toBe("4");
     expect(headers.Authorization).toBe(`Basic ${btoa("pk-test:sk-test")}`);
+    const bodyText = String(captured[0]?.init?.body ?? "");
+    expect(bodyText).toContain("overbid.primary_error");
+    expect(bodyText).toContain("overbid.fallback_error");
+    expect(bodyText).toContain("overbid.fallback_raw_output");
 
     // Fail-open when network throws
     const failFetch: typeof fetch = async () => {
