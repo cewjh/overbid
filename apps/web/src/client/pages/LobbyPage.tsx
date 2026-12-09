@@ -17,73 +17,11 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { SeatConfigurator } from "../components/SeatConfigurator.js";
+import { ThemeSelectorGrid } from "../components/ThemeSelectorGrid.js";
 import { translate } from "../i18n/index.js";
-import { resolveAssetUrl } from "../lib/assetUrl.js";
+import { FALLBACK_THEMES } from "../lib/fallbackThemes.js";
 import { webPlatformAdapter } from "../platform/webAdapter.js";
 import { useGameStore } from "../store/useGameStore.js";
-
-const FALLBACK_THEMES = [
-  {
-    slug: "dream-room",
-    title: { tr: "İkonik Lüks Çatı Katı", en: "Iconic Luxury Dream Loft" },
-    bgR2Key: "themes/dream-room/bg.webp",
-  },
-  {
-    slug: "pirate-ship",
-    title: { tr: "Korsan Kalyonu Güvertesi", en: "Pirate Galleon Deck" },
-    bgR2Key: "themes/pirate-ship/bg.webp",
-  },
-  {
-    slug: "zombie-crew",
-    title: { tr: "Zombi Sığınağı Ekibi", en: "Zombie Bunker Crew" },
-    bgR2Key: "themes/zombie-crew/bg.webp",
-  },
-  {
-    slug: "pizza-craft",
-    title: {
-      tr: "Usta İşi Pizza: Taş Fırın Atölyesi",
-      en: "Pizza Craft: Stone Oven Atelier",
-    },
-    bgR2Key: "themes/pizza-craft/bg.webp",
-  },
-  {
-    slug: "car-garage",
-    title: { tr: "Özel Garaj", en: "Private Garage" },
-    bgR2Key: "themes/car-garage/bg.webp",
-  },
-  {
-    slug: "desert-island",
-    title: {
-      tr: "Issız Ada Hayatta Kalma",
-      en: "Desert Island Survival",
-    },
-    bgR2Key: "themes/desert-island/bg.webp",
-  },
-  {
-    slug: "breakfast-table",
-    title: {
-      tr: "Serpme Kahvaltı Sofrası",
-      en: "Turkish Breakfast Feast",
-    },
-    bgR2Key: "exp-assets/themes/breakfast-table/bg.webp",
-  },
-  {
-    slug: "lakeside-camp",
-    title: {
-      tr: "Gölde Kamp & Hayatta Kalma",
-      en: "Lakeside Wilderness Camp",
-    },
-    bgR2Key: "exp-assets/themes/lakeside-camp/bg.webp",
-  },
-  {
-    slug: "cigkofte-durum",
-    title: {
-      tr: "Efsane Çiğköfte Dürüm",
-      en: "Legendary Cigkofte Wrap",
-    },
-    bgR2Key: "exp-assets/themes/cigkofte-durum/bg.webp",
-  },
-];
 
 export function LobbyPage({ roomCode }: { roomCode: string }) {
   const locale = useGameStore((s) => s.locale);
@@ -227,38 +165,14 @@ export function LobbyPage({ roomCode }: { roomCode: string }) {
             <h2 className="font-display text-xl font-semibold text-ink mb-3">
               {translate(locale, "lobby.theme")}
             </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {displayThemes.map((theme) => {
-                const selected = roomState.settings.themeSlug === theme.slug;
-                return (
-                  <button
-                    key={theme.slug}
-                    type="button"
-                    disabled={!isHost}
-                    aria-pressed={selected}
-                    onClick={() => updateSettings({ themeSlug: theme.slug })}
-                    className={`overflow-hidden rounded-[10px] border text-left transition-colors cursor-pointer disabled:opacity-65 disabled:cursor-not-allowed ${
-                      selected
-                        ? "border-accent ring-1 ring-accent bg-subtle"
-                        : "border-hairline bg-canvas hover:border-strong"
-                    }`}
-                  >
-                    <div className="aspect-video w-full bg-niche overflow-hidden">
-                      <img
-                        src={resolveAssetUrl(theme.bgR2Key)}
-                        alt={theme.title[locale]}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="px-2 py-1.5">
-                      <div className="text-[11px] font-semibold text-ink truncate">
-                        {theme.title[locale]}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <ThemeSelectorGrid
+              variant="lobby"
+              themes={displayThemes}
+              selectedSlug={roomState.settings.themeSlug}
+              locale={locale}
+              disabled={!isHost}
+              onSelect={(slug) => updateSettings({ themeSlug: slug })}
+            />
           </div>
 
           {isHost ? (

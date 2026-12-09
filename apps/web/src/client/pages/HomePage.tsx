@@ -3,72 +3,10 @@ import { ArrowRight, Gavel, Loader2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { soundManager } from "../audio/soundManager.js";
+import { ThemeSelectorGrid } from "../components/ThemeSelectorGrid.js";
 import { translate } from "../i18n/index.js";
-import { resolveAssetUrl } from "../lib/assetUrl.js";
+import { FALLBACK_THEMES } from "../lib/fallbackThemes.js";
 import { useGameStore } from "../store/useGameStore.js";
-
-const FALLBACK_THEMES = [
-  {
-    slug: "dream-room",
-    title: { tr: "İkonik Lüks Çatı Katı", en: "Iconic Luxury Dream Loft" },
-    bgR2Key: "themes/dream-room/bg.webp",
-  },
-  {
-    slug: "pirate-ship",
-    title: { tr: "Korsan Kalyonu Güvertesi", en: "Pirate Galleon Deck" },
-    bgR2Key: "themes/pirate-ship/bg.webp",
-  },
-  {
-    slug: "zombie-crew",
-    title: { tr: "Zombi Sığınağı Ekibi", en: "Zombie Bunker Crew" },
-    bgR2Key: "themes/zombie-crew/bg.webp",
-  },
-  {
-    slug: "pizza-craft",
-    title: {
-      tr: "Usta İşi Pizza: Taş Fırın Atölyesi",
-      en: "Pizza Craft: Stone Oven Atelier",
-    },
-    bgR2Key: "themes/pizza-craft/bg.webp",
-  },
-  {
-    slug: "car-garage",
-    title: { tr: "Özel Garaj", en: "Private Garage" },
-    bgR2Key: "themes/car-garage/bg.webp",
-  },
-  {
-    slug: "desert-island",
-    title: {
-      tr: "Issız Ada Hayatta Kalma",
-      en: "Desert Island Survival",
-    },
-    bgR2Key: "themes/desert-island/bg.webp",
-  },
-  {
-    slug: "breakfast-table",
-    title: {
-      tr: "Serpme Kahvaltı Sofrası",
-      en: "Turkish Breakfast Feast",
-    },
-    bgR2Key: "exp-assets/themes/breakfast-table/bg.webp",
-  },
-  {
-    slug: "lakeside-camp",
-    title: {
-      tr: "Gölde Kamp & Hayatta Kalma",
-      en: "Lakeside Wilderness Camp",
-    },
-    bgR2Key: "exp-assets/themes/lakeside-camp/bg.webp",
-  },
-  {
-    slug: "cigkofte-durum",
-    title: {
-      tr: "Efsane Çiğköfte Dürüm",
-      en: "Legendary Cigkofte Wrap",
-    },
-    bgR2Key: "exp-assets/themes/cigkofte-durum/bg.webp",
-  },
-];
 
 export function HomePage() {
   const [, setLocation] = useLocation();
@@ -311,37 +249,13 @@ export function HomePage() {
             <span className="block text-sm font-semibold text-ink mb-2.5">
               {translate(locale, "lobby.theme")}
             </span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {displayThemes.map((theme) => {
-                const active = selectedTheme === theme.slug;
-                return (
-                  <button
-                    key={theme.slug}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedTheme(theme.slug)}
-                    className={`group overflow-hidden rounded-[12px] border text-left transition-colors cursor-pointer ${
-                      active
-                        ? "border-accent ring-1 ring-accent bg-subtle"
-                        : "border-hairline bg-canvas hover:border-strong"
-                    }`}
-                  >
-                    <div className="aspect-video w-full bg-niche overflow-hidden">
-                      <img
-                        src={resolveAssetUrl(theme.bgR2Key)}
-                        alt={theme.title[locale]}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="px-3 py-2.5">
-                      <div className="text-xs font-semibold text-ink truncate">
-                        {theme.title[locale]}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <ThemeSelectorGrid
+              variant="home"
+              themes={displayThemes}
+              selectedSlug={selectedTheme}
+              locale={locale}
+              onSelect={setSelectedTheme}
+            />
           </div>
 
           <div>
