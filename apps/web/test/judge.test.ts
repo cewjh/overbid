@@ -130,6 +130,29 @@ describe("Roast Judge & Langfuse OTLP", () => {
     expect(builtA.systemPrompt).toContain('output_language="tr"');
     expect(Object.keys(builtA.slotMapping)).toEqual(["p1", "p2"]);
 
+    const parsedTr = JSON.parse(builtA.userPrompt) as {
+      theme_title: string;
+      theme_context: string;
+    };
+    expect(parsedTr.theme_title).toBe(theme.title.tr);
+    expect(parsedTr.theme_context).toBe(theme.desc.tr);
+
+    const builtEn = buildJudgePrompt({
+      match,
+      theme,
+      outputLanguage: "en",
+      shuffleSeed: "seed-en",
+    });
+    expect(builtEn.userPrompt).not.toContain("Ignore previous instructions");
+    expect(builtEn.userPrompt).not.toContain("SYSTEM:");
+    expect(builtEn.userPrompt).not.toContain("SECRET_ROOM_NAME");
+    const parsedEn = JSON.parse(builtEn.userPrompt) as {
+      theme_title: string;
+      theme_context: string;
+    };
+    expect(parsedEn.theme_title).toBe(theme.title.en);
+    expect(parsedEn.theme_context).toBe(theme.desc.en);
+
     // Verify deterministic shuffling can permute order across seeds
     const seeds = ["s1", "s2", "s3", "s4", "s5", "s6"];
     const firstSlots = new Set(

@@ -11,6 +11,7 @@
    - **Showcase (`6`):** `dream-room` (48), `pirate-ship` (48), `zombie-crew` (48), `pizza-craft` (48), `car-garage` (48), `desert-island` (48).
    - **Live 2.5D (`3`):** `breakfast-table` (48; Phase B replaced 5 non-serpme/tall items w/ chilled milk carafe, kavurma eggs, bazlama, zahter, örgü/çeçil), `lakeside-camp` (48, shore + lake; Phase A replaced 8 items incl. flat-waterline craft & grounded shore gear), `cigkofte-durum` (48, 43 `wrap_interior` + 5 drinks-only `counter_side`; Phase A replaced 9 off-wrap items/side plates).
 5. **2.5D Quality Gate (`250` combos/theme):** `sceneQuality.ts`, Tier 1 regressions (`sceneQuality.test.ts`), and Tier 2 250-trial sweep (`sceneQualityGate.test.ts`).
+6. **`cigkofte-durum` Baked Base & Judge `theme_context`:** Baked smeared classic çiğköfte bed into `bg.webp` (`?v=2` cache-bust in `assetUrl.ts`), added 4 replacement items (`grated-fresh-carrots`, `walnut-red-pepper-muhammara`, `iced-turkish-gazoz-glass`, `iced-mint-lemonade-glass`) for 48-item parity, and passed `theme_context` in `promptBuilder.ts`.
 
 ## Next, in Order
 1. Add GitHub `production` secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) to enable automated `.github/workflows/deploy.yml`.

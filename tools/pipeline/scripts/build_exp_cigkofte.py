@@ -1,16 +1,18 @@
-"""Builder & R2 asset script for the cigkofte-durum layered-stack 2.5D live scene (48 items + 4 spreads).
+"""Builder & R2 asset script for the cigkofte-durum layered-stack 2.5D live scene (48 items).
 
 Reads:
-  tools/pipeline/raw_assets/exp_cigkofte/bg_raw.{png,jpg}
+  tools/pipeline/raw_assets/exp_cigkofte/bg_raw_cigkofte.{png,jpg}
   tools/pipeline/raw_assets/exp_cigkofte/sheet_raw.{png,jpg}
   tools/pipeline/raw_assets/exp_cigkofte/sheet_raw_2.{png,jpg}
   tools/pipeline/raw_assets/exp_cigkofte/sheet_raw_3.{png,jpg}
-  tools/pipeline/raw_assets/exp_cigkofte/spreads_raw.{png,jpg}
+  tools/pipeline/raw_assets/exp_cigkofte/sheet_raw_replace_9.{png,jpg}
+  tools/pipeline/raw_assets/exp_cigkofte/sheet_raw_replace_base4.{png,jpg}
 Writes:
   tools/pipeline/raw_assets/r2/themes/cigkofte-durum/bg.webp
   tools/pipeline/raw_assets/r2/themes/cigkofte-durum/items/<slug>.webp
-  tools/pipeline/raw_assets/r2/themes/cigkofte-durum/items/<base-bed-slug>-spread.webp
+  tools/pipeline/raw_assets/test_birefnet/cigkofte-durum_base4_dark_audit.png
   tools/pipeline/raw_assets/test_birefnet/cigkofte-durum_expand48_dark_audit.png
+  tools/pipeline/raw_assets/test_birefnet/cigkofte-durum_zone_debug.png
   apps/web/src/client/scene25d/cigkofteConfig.ts
   apps/web/drizzle/seed_exp_cigkofte.sql
 """
@@ -47,14 +49,27 @@ THEME_SLUG = "cigkofte-durum"
 BG_KEY = "themes/cigkofte-durum/bg.webp"
 
 DEFAULT_RESCUE_SLUGS: set[str] = {
-    "double-lavash-smoky-cigkofte",
     "purple-basil-dill-sprigs",
     "fresh-lemon-juice-drizzle",
     "garlic-strained-yogurt-drizzle",
     "mint-toothpaste-squeeze",
     "spicy-adana-salgam-glass",
     "spiced-pickle-juice-cup",
+    "iced-turkish-gazoz-glass",
+    "iced-mint-lemonade-glass",
 }
+
+REPLACEMENT_BASE4_SHEET_SPEC = (
+    "sheet_raw_replace_base4",
+    2,
+    2,
+    [
+        "grated-fresh-carrots",
+        "walnut-red-pepper-muhammara",
+        "iced-turkish-gazoz-glass",
+        "iced-mint-lemonade-glass",
+    ],
+)
 
 REPLACEMENT_SHEET_SPEC = (
     "sheet_raw_replace_9",
@@ -142,58 +157,56 @@ ITEMS_SPEC = [
         "pass_en": ["Passing on the herb bundle."],
     },
     {
-        "slug": "hand-kneaded-cigkofte",
-        "name_tr": "El Yoğurması Çiğköfte",
-        "name_en": "Hand-Kneaded Cigkofte",
-        "desc_tr": "Lavaşın ortasına bastırılarak sürülmüş, ince bulgurlu ve cevizli gerçek el yoğurması çiğköfte.",
-        "desc_en": "Thick hand-pressed and smeared burgundy-spiced Anatolian cigkofte bed across the lavash.",
+        "slug": "grated-fresh-carrots",
+        "name_tr": "Rendelenmiş Taze Havuç",
+        "name_en": "Fresh Grated Carrots",
+        "desc_tr": "Lavaşın içine taze rendelenmiş, kıtır dokulu ve parlak turuncu taze havuç şeritleri.",
+        "desc_en": "Crisp, vibrant orange freshly grated carrot shreds adding sweet crunch inside the wrap.",
         "zone": "wrap_interior",
-        "layer_band": "base_bed",
-        "scatter_count": 1,
-        "max_rotation_deg": 4,
+        "layer_band": "topping",
+        "scatter_count": 3,
+        "max_rotation_deg": 28,
         "allow_flip_x": True,
         "height_class": "low",
-        "physical_scale": 1.75,
-        "real_size_cm": 27,
-        "scene_r2_key": "themes/cigkofte-durum/items/hand-kneaded-cigkofte-spread.webp",
-        "base_value": 94,
+        "physical_scale": 0.60,
+        "real_size_cm": 6.8,
+        "base_value": 74,
         "trap_score": 0,
-        "synergy_tags": ["core", "classic", "savory"],
-        "anti_synergy_tags": ["trap", "sweet"],
-        "slot_key": "wrap_bed",
-        "win_tr": ["Gerçek el yoğurması çiğköfte lavaşa bastırılarak sürüldü!"],
-        "win_en": ["Authentic hand-kneaded cigkofte pressed and smeared across the lavash!"],
-        "overpay_tr": ["Ustasının bileğine altın tarttık ama değdi!"],
-        "overpay_en": ["Paid artisanal gold for hand-kneaded perfection."],
-        "pass_tr": ["Bu fiyata kendim yoğururum."],
-        "pass_en": ["Too steep — waiting for the spicy batch."],
+        "synergy_tags": ["fresh", "crunch", "classic"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "wrap_topping",
+        "win_tr": ["Kıtır taze havuç şeritleri çiğköftenin üstüne serpildi!"],
+        "win_en": ["Vibrant freshly grated carrots scattered across the wrap!"],
+        "overpay_tr": ["Havuç rendesine manav ortaklığı ödedik."],
+        "overpay_en": ["Paid boutique salad-bar prices for grated carrots."],
+        "pass_tr": ["Havuçsuz da dürüm çıtır olur."],
+        "pass_en": ["Skipping the grated carrots this round."],
     },
     {
-        "slug": "extra-spicy-isot-cigkofte",
-        "name_tr": "Bol İsotlu Acı Çiğköfte",
-        "name_en": "Extra Spicy Urfa Isot Cigkofte",
-        "desc_tr": "Koyu Urfa isotu ve kırmızı biber pullarıyla lavaşa bastırılarak sürülmüş alevli çiğköfte.",
-        "desc_en": "Deep dark-crimson Urfa isot-crusted cigkofte bed smeared generously across the lavash.",
+        "slug": "walnut-red-pepper-muhammara",
+        "name_tr": "Cevizli Acılı Muhammara",
+        "name_en": "Spicy Walnut Muhammara",
+        "desc_tr": "Közlenmiş kırmızı biber, nar ekşisi ve iri kıyılmış ceviz içiyle hazırlanmış yöresel acılı Antep muhammarası.",
+        "desc_en": "Rich roasted red pepper and crushed walnut Antep muhammara paste with smoky isot chili warmth.",
         "zone": "wrap_interior",
-        "layer_band": "base_bed",
-        "scatter_count": 1,
-        "max_rotation_deg": 4,
+        "layer_band": "topping",
+        "scatter_count": 2,
+        "max_rotation_deg": 20,
         "allow_flip_x": True,
         "height_class": "low",
-        "physical_scale": 1.75,
-        "real_size_cm": 27,
-        "scene_r2_key": "themes/cigkofte-durum/items/extra-spicy-isot-cigkofte-spread.webp",
-        "base_value": 90,
+        "physical_scale": 0.64,
+        "real_size_cm": 7.4,
+        "base_value": 86,
         "trap_score": 0,
-        "synergy_tags": ["core", "spicy", "savory"],
+        "synergy_tags": ["savory", "spicy", "classic"],
         "anti_synergy_tags": ["trap", "sweet"],
-        "slot_key": "wrap_bed",
-        "win_tr": ["Urfa isotlu acı çiğköfte lavaşa sürüldü, dürüm alevlendi!"],
-        "win_en": ["Urfa isot cigkofte spread smoothly for authentic Anatolian fire!"],
-        "overpay_tr": ["Acı severiz dedik, bütçeyi yaktık."],
-        "overpay_en": ["Burned through the budget for Urfa heat."],
-        "pass_tr": ["Midemi yakmaya niyetim yok."],
-        "pass_en": ["Too spicy for my wallet."],
+        "slot_key": "wrap_topping",
+        "win_tr": ["Cevizli Antep muhammarası çiğköftenin üstüne nefis sürüldü!"],
+        "win_en": ["Smoky walnut Antep muhammara layered onto the cigkofte bed!"],
+        "overpay_tr": ["Cevizli muhammaraya meze tabağı hesabı verdik."],
+        "overpay_en": ["Paid full meze-platter prices for a spoonful of muhammara."],
+        "pass_tr": ["Acısı zaten yerinde, muhammara kalsın."],
+        "pass_en": ["Passing on the spicy walnut muhammara."],
     },
     {
         "slug": "sliced-vine-tomatoes",
@@ -543,58 +556,56 @@ ITEMS_SPEC = [
     },
     # --- Sheet 2 (Items 17-32) ---
     {
-        "slug": "walnut-adiyaman-cigkofte",
-        "name_tr": "Cevizli Özel Adıyaman Çiğköftesi",
-        "name_en": "Walnut-Studded Adiyaman Cigkofte",
-        "desc_tr": "İri kıyılmış ceviz içiyle yoğrulmuş, lavaşa bastırılarak sürülen hakiki Adıyaman çiğköftesi.",
-        "desc_en": "Pressed deep-mahogany Adiyaman cigkofte bed studded generously with crushed golden walnuts.",
-        "zone": "wrap_interior",
-        "layer_band": "base_bed",
+        "slug": "iced-turkish-gazoz-glass",
+        "name_tr": "Buzlu Klasik Gazoz",
+        "name_en": "Iced Classic Turkish Gazoz",
+        "desc_tr": "Çizgili klasik ince cam bardakta buz küpleriyle köpüren efsane Türk gazozu.",
+        "desc_en": "Chilled sparkling classic Turkish gazoz soda over crystal ice in a ribbed glass.",
+        "zone": "counter_side",
+        "layer_band": None,
         "scatter_count": 1,
-        "max_rotation_deg": 4,
-        "allow_flip_x": True,
-        "height_class": "low",
-        "physical_scale": 1.75,
-        "real_size_cm": 27,
-        "scene_r2_key": "themes/cigkofte-durum/items/walnut-adiyaman-cigkofte-spread.webp",
-        "base_value": 92,
+        "max_rotation_deg": 0,
+        "allow_flip_x": False,
+        "height_class": "tall",
+        "physical_scale": 1.0,
+        "real_size_cm": 15.5,
+        "base_value": 78,
         "trap_score": 0,
-        "synergy_tags": ["core", "classic", "savory"],
-        "anti_synergy_tags": ["trap", "sweet"],
-        "slot_key": "wrap_bed",
-        "win_tr": ["Cevizli Adıyaman çiğköftesi lavaşın ortasına yayıldı!"],
-        "win_en": ["Walnut-studded Adiyaman cigkofte smeared across the lavash!"],
-        "overpay_tr": ["Cevizine altın tarttık ama lokum gibi oldu."],
-        "overpay_en": ["Paid artisan walnut prices for the base spread."],
-        "pass_tr": ["Sade yoğurma bana yeter."],
-        "pass_en": ["Passing on the walnut batch this round."],
+        "synergy_tags": ["drink", "cool", "street"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "counter_drink",
+        "win_tr": ["Buz gibi köpüklü klasik Türk gazozu tezgaha kondu!"],
+        "win_en": ["Ice-cold sparkling Turkish gazoz landed on the counter!"],
+        "overpay_tr": ["Bir bardak gazoza mahalle bakkalını satın aldık."],
+        "overpay_en": ["Paid craft-cocktail prices for a glass of street gazoz."],
+        "pass_tr": ["Acıyı ayranla söndürürüz, gazoz kalsın."],
+        "pass_en": ["Passing on the iced gazoz this round."],
     },
     {
-        "slug": "double-lavash-smoky-cigkofte",
-        "name_tr": "Çift Lavaşlı İsli Ekstra Acı Taban",
-        "name_en": "Double-Lavash Smoky Isot Cigkofte",
-        "desc_tr": "Köz kokulu koyu kırmızı isli isot çiğköfte ve çift kat lavaş desteğiyle doyurucu taban.",
-        "desc_en": "Charcoal-kissed smoky dark-red isot cigkofte spread paired for hearty double-lavash wraps.",
-        "zone": "wrap_interior",
-        "layer_band": "base_bed",
+        "slug": "iced-mint-lemonade-glass",
+        "name_tr": "Taze Naneli Buzlu Limonata",
+        "name_en": "Iced Fresh Mint Lemonade",
+        "desc_tr": "İnce limon dilimi, taze yeşil nane yaprakları ve buz küpleriyle ev yapımı soğuk limonata.",
+        "desc_en": "Homemade cold Turkish lemonade with fresh green mint leaves, ice cubes, and a yellow lemon wheel.",
+        "zone": "counter_side",
+        "layer_band": None,
         "scatter_count": 1,
-        "max_rotation_deg": 4,
-        "allow_flip_x": True,
-        "height_class": "low",
-        "physical_scale": 1.75,
-        "real_size_cm": 27,
-        "scene_r2_key": "themes/cigkofte-durum/items/double-lavash-smoky-cigkofte-spread.webp",
-        "base_value": 91,
+        "max_rotation_deg": 0,
+        "allow_flip_x": False,
+        "height_class": "tall",
+        "physical_scale": 1.0,
+        "real_size_cm": 15.0,
+        "base_value": 82,
         "trap_score": 0,
-        "synergy_tags": ["core", "spicy", "savory"],
-        "anti_synergy_tags": ["trap", "sweet"],
-        "slot_key": "wrap_bed",
-        "win_tr": ["İsli Urfa çiğköfte çift lavaş gücüyle tabana serildi!"],
-        "win_en": ["Smoky dark-red isot cigkofte spread smooth and bold!"],
-        "overpay_tr": ["İs kokusuna ekstra kira ödedik."],
-        "overpay_en": ["Paid smokehouse premium for double-lavash cigkofte."],
-        "pass_tr": ["Tek lavaşla devam edelim."],
-        "pass_en": ["Too smoky for my budget."],
+        "synergy_tags": ["drink", "fresh", "cool"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "counter_drink",
+        "win_tr": ["Taze naneli buzlu limonata çiğköfte yanına ferahlık getirdi!"],
+        "win_en": ["Homemade iced mint lemonade arrived to cool down the spice!"],
+        "overpay_tr": ["Nane yaprağına yazlık beach club hesabı ödedik."],
+        "overpay_en": ["Paid beach-club prices for homemade lemonade."],
+        "pass_tr": ["Limonataya gerek yok, şalgam yeter."],
+        "pass_en": ["Skipping the mint lemonade this round."],
     },
     {
         "slug": "fresh-flatleaf-parsley",
@@ -1642,8 +1653,8 @@ def write_seed_sql(out_sql: Path) -> None:
         "INSERT INTO themes (id, slug, title_tr, title_en, desc_tr, desc_en, layout_mode, aspect_ratio, bg_r2_key, is_active, created_at) "
         f"VALUES ({_sql_quote(THEME_ID)}, {_sql_quote(THEME_SLUG)}, "
         f"{_sql_quote('Efsane Çiğköfte Dürüm')}, {_sql_quote('Legendary Cigkofte Wrap')}, "
-        f"{_sql_quote('Taze lavaşının içini göbek marul, el yoğurması çiğköfte, harmanlanan domates-turp-turşu-cips ve parlak nar ekşisiyle donat; çikolata ve bütün çiğ soğan tuzaklarından kaç.')}, "
-        f"{_sql_quote('Build the ultimate lavash cigkofte wrap with crisp lettuce, hand-kneaded patties, woven tomatoes, radish, pickles, crunchy chips, and glossy pomegranate glaze while dodging party traps.')}, "
+        f"{_sql_quote('Sıcak lavaşın üstüne klasik el yoğurması çiğköfte zaten sürülmüş durumda! Sen göbek marul, havuç, cevizli muhammara, domates, turp, turşu, cips, nar ekşisi ve soğuk içeceklerle efsane dürümü tamamla; çikolata, diş macunu ve bütün çiğ soğan tuzaklarından kaç.')}, "
+        f"{_sql_quote('Classic hand-kneaded cigkofte is already smeared across the warm lavash base! Bid on crisp lettuce, grated carrots, walnut muhammara, tomatoes, radish, pickles, crunchy chips, pomegranate glaze, and cold drinks to craft the ultimate wrap while dodging party traps.')}, "
         f"'scene_slots', '16:9', {_sql_quote(BG_KEY)}, 1, 1700000003000) "
         "ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, title_tr=excluded.title_tr, title_en=excluded.title_en, desc_tr=excluded.desc_tr, desc_en=excluded.desc_en, layout_mode=excluded.layout_mode, aspect_ratio=excluded.aspect_ratio, bg_r2_key=excluded.bg_r2_key, is_active=1;",
         f"DELETE FROM items WHERE theme_id = {_sql_quote(THEME_ID)} AND id NOT IN ({active_ids_sql});",
@@ -1882,6 +1893,7 @@ def extract_lavash_boundary_polygon(
     img = Image.open(bg_webp).convert("RGB")
     sw, sh = 384, 216
     small_rgb = img.resize((sw, sh), Image.Resampling.BILINEAR)
+    rgb_arr = np.array(small_rgb, dtype=np.float32)
     small_gray = small_rgb.convert("L")
     gray_arr = np.array(small_gray, dtype=np.float32)
     blur_arr = np.array(small_gray.filter(ImageFilter.GaussianBlur(4)), dtype=np.float32)
@@ -1890,21 +1902,48 @@ def extract_lavash_boundary_polygon(
     tex_energy = np.array(Image.fromarray(high_pass, mode="L").filter(ImageFilter.BoxBlur(4)), dtype=np.float32)
 
     # Restrict analysis inside central tabletop/kraft zone around the flatbread
-    x0_roi, x1_roi = int(sw * 0.26), int(sw * 0.74)
+    x0_roi, x1_roi = int(sw * 0.25), int(sw * 0.75)
     y0_roi, y1_roi = int(sh * 0.24), int(sh * 0.76)
     roi_tex = tex_energy[y0_roi:y1_roi, x0_roi:x1_roi]
     roi_blur_lum = blur_lum_arr[y0_roi:y1_roi, x0_roi:x1_roi]
+    roi_rg = rgb_arr[y0_roi:y1_roi, x0_roi:x1_roi, 0] - rgb_arr[y0_roi:y1_roi, x0_roi:x1_roi, 1]
 
-    # Lavash has high blister/char texture energy AND creamy-bright mean local luminance
-    lavash_raw = ((roi_tex >= 64.0) & (roi_blur_lum >= 145.0)).astype(np.uint8) * 255
+    # Lavash rim (high blister/char texture + bright crust) + inner cigkofte smear (high texture + rich red-brown)
+    lavash_raw = ((roi_tex >= 58.0) & ((roi_blur_lum >= 152.0) | (roi_rg >= 28.0))).astype(np.uint8) * 255
 
     # Small open removes stray paper edge lines; close seals dark char blisters inside crust
     mask_img = Image.fromarray(lavash_raw, mode="L")
-    mask_img = mask_img.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5))
+    mask_img = mask_img.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(5))
     mask = np.array(mask_img) >= 128
 
-    # Select largest connected component closest to lavash visual center (~0.50, 0.50)
+    # Exterior flood-fill from ROI perimeter pixels on ~mask so enclosed dark cigkofte interior holes are filled
     rh, rw = mask.shape
+    exterior = np.zeros_like(mask, dtype=bool)
+    ext_q: deque[tuple[int, int]] = deque()
+    for xx in range(rw):
+        for yy in (0, rh - 1):
+            if not mask[yy, xx] and not exterior[yy, xx]:
+                exterior[yy, xx] = True
+                ext_q.append((xx, yy))
+    for yy in range(rh):
+        for xx in (0, rw - 1):
+            if not mask[yy, xx] and not exterior[yy, xx]:
+                exterior[yy, xx] = True
+                ext_q.append((xx, yy))
+    while ext_q:
+        cx_i, cy_i = ext_q.popleft()
+        for nx_i, ny_i in (
+            (cx_i - 1, cy_i),
+            (cx_i + 1, cy_i),
+            (cx_i, cy_i - 1),
+            (cx_i, cy_i + 1),
+        ):
+            if 0 <= nx_i < rw and 0 <= ny_i < rh and not mask[ny_i, nx_i] and not exterior[ny_i, nx_i]:
+                exterior[ny_i, nx_i] = True
+                ext_q.append((nx_i, ny_i))
+    mask = ~exterior
+
+    # Select largest connected component closest to lavash visual center (~0.50, 0.50)
     seed_y = int(rh * 0.48)
     seed_x = int(rw * 0.50)
     visited = np.zeros_like(mask, dtype=bool)
@@ -2204,6 +2243,11 @@ def main() -> None:
         help="Comma-separated item slugs to re-cut with thin-object rescue",
     )
     parser.add_argument(
+        "--no-rescue",
+        action="store_true",
+        help="Disable thin-object rescue pass after slicing",
+    )
+    parser.add_argument(
         "--skip-slice",
         action="store_true",
         help="Skip slicing and only regenerate audit/config/sql from existing WebPs",
@@ -2216,12 +2260,22 @@ def main() -> None:
     parser.add_argument(
         "--reslice-sheet1",
         action="store_true",
-        help="Re-slice Sheet 1 and legacy spreads even if existing WebPs are already present",
+        help="Re-slice Sheet 1 even if existing WebPs are already present",
     )
     parser.add_argument(
         "--slice-replacements",
         action="store_true",
-        help="Slice only the 9 replacement items from sheet_raw_replace_9 without touching existing 39 items or 4 spreads",
+        help="Slice only the 9 replacement items from sheet_raw_replace_9 without touching existing items",
+    )
+    parser.add_argument(
+        "--slice-base4",
+        action="store_true",
+        help="Slice only the 4 replacement base items from sheet_raw_replace_base4 without touching existing 44 items",
+    )
+    parser.add_argument(
+        "--rebuild-bg",
+        action="store_true",
+        help="Process bg_raw_cigkofte.* and overwrite bg.webp",
     )
     args = parser.parse_args()
 
@@ -2229,12 +2283,17 @@ def main() -> None:
     items_dir = R2_OUT_DIR / "items"
     items_dir.mkdir(parents=True, exist_ok=True)
 
-    if not bg_dest.exists():
-        bg_raw = _find_sheet("bg_raw")
+    if args.rebuild_bg:
+        bg_raw = _find_sheet("bg_raw_cigkofte")
+        if bg_raw is None:
+            raise FileNotFoundError(f"Expected {RAW_DIR / 'bg_raw_cigkofte.*'}")
+        process_background_image(bg_raw, bg_dest, max_width=1280)
+    elif not bg_dest.exists():
+        bg_raw = _find_sheet("bg_raw_cigkofte") or _find_sheet("bg_raw")
         if bg_raw is not None:
             process_background_image(bg_raw, bg_dest, max_width=1280)
         else:
-            raise FileNotFoundError(f"Expected {bg_dest} or {RAW_DIR / 'bg_raw.*'}")
+            raise FileNotFoundError(f"Expected {bg_dest} or {RAW_DIR / 'bg_raw_cigkofte.*'}")
 
     slugs = [item["slug"] for item in ITEMS_SPEC]
     sheet_batches = [
@@ -2243,15 +2302,32 @@ def main() -> None:
         (_find_sheet("sheet_raw_3"), slugs[32:48]),
     ]
 
-    legacy_spreads = [
-        ("hand-kneaded-cigkofte", "hand-kneaded-cigkofte-spread", 101),
-        ("extra-spicy-isot-cigkofte", "extra-spicy-isot-cigkofte-spread", 202),
-    ]
-
     rep_stem, rep_rows, rep_cols, rep_slugs = REPLACEMENT_SHEET_SPEC
     rep_sheet_path = _find_sheet(rep_stem)
 
-    if args.slice_replacements:
+    base4_stem, base4_rows, base4_cols, base4_slugs = REPLACEMENT_BASE4_SHEET_SPEC
+    base4_sheet_path = _find_sheet(base4_stem)
+
+    if args.slice_base4:
+        if base4_sheet_path is None:
+            raise FileNotFoundError(f"Missing replacement base4 sheet {base4_stem}.* in {RAW_DIR}")
+        if not args.skip_slice and not args.rescue_only:
+            print(
+                f"Slicing base4 replacement sheet ({base4_sheet_path.name}, {base4_rows}x{base4_cols}) -> {len(base4_slugs)} items..."
+            )
+            slice_grid_sheet(
+                base4_sheet_path,
+                rows=base4_rows,
+                cols=base4_cols,
+                slugs=base4_slugs,
+                output_dir=items_dir,
+                use_rembg=True,
+            )
+            for slug in base4_slugs:
+                p = items_dir / f"{slug}.webp"
+                cleaned = strip_stray_components(Image.open(p))
+                p.write_bytes(encode_webp_under_limit(cleaned, max_bytes=MAX_ITEM_WEBP_BYTES))
+    elif args.slice_replacements:
         if rep_sheet_path is None:
             raise FileNotFoundError(f"Missing replacement sheet {rep_stem}.* in {RAW_DIR}")
         if not args.skip_slice and not args.rescue_only:
@@ -2288,23 +2364,37 @@ def main() -> None:
                 use_rembg=True,
             )
 
-        for src_slug, spread_slug, seed in legacy_spreads:
-            spread_p = items_dir / f"{spread_slug}.webp"
-            if args.reslice_sheet1 or not spread_p.exists():
-                synthesize_cigkofte_spread(
-                    items_dir / f"{src_slug}.webp",
-                    spread_p,
-                    seed=seed,
-                )
-
-        spreads_raw = _find_sheet("spreads_raw")
-        if spreads_raw is None:
-            raise FileNotFoundError(f"Missing spreads_raw.* in {RAW_DIR}")
-        _slice_duo_spreads(spreads_raw, items_dir)
-
-    rescue_slugs = {s.strip() for s in args.rescue.split(",") if s.strip()}
+    rescue_slugs = (
+        set()
+        if args.no_rescue
+        else {s.strip() for s in args.rescue.split(",") if s.strip()}
+    )
     if rescue_slugs and (not args.skip_slice or args.rescue_only):
-        if args.slice_replacements:
+        if args.slice_base4:
+            base4_needed = [s for s in base4_slugs if s in rescue_slugs]
+            if base4_needed and base4_sheet_path is not None:
+                b4_sheet = Image.open(base4_sheet_path).convert("RGBA")
+                cw, ch = b4_sheet.width // base4_cols, b4_sheet.height // base4_rows
+                for cell_idx, slug in enumerate(base4_slugs):
+                    if slug not in base4_needed:
+                        continue
+                    r, c = divmod(cell_idx, base4_cols)
+                    px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
+                    cell = b4_sheet.crop(
+                        (c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py)
+                    )
+                    if slug in {"iced-turkish-gazoz-glass", "iced-mint-lemonade-glass"}:
+                        # Clear glass looks sharpest with pure BiRefNet alpha_matting=False (no floor shadow pickup)
+                        rescued = strip_stray_components(
+                            remove_background(cell, use_rembg=True, alpha_matting=False)
+                        )
+                    else:
+                        rescued = strip_stray_components(rescue_thin_cell(cell))
+                    (items_dir / f"{slug}.webp").write_bytes(
+                        encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
+                    )
+                    print(f"RESCUED BASE4 {slug}")
+        elif args.slice_replacements:
             rep_needed = [s for s in rep_slugs if s in rescue_slugs]
             if rep_needed and rep_sheet_path is not None:
                 rep_sheet = Image.open(rep_sheet_path).convert("RGBA")
@@ -2347,13 +2437,6 @@ def main() -> None:
                     )
                     print(f"RESCUED {slug}")
 
-    spread_slugs = [
-        "hand-kneaded-cigkofte-spread",
-        "extra-spicy-isot-cigkofte-spread",
-        "walnut-adiyaman-cigkofte-spread",
-        "double-lavash-smoky-cigkofte-spread",
-    ]
-
     bg_size = bg_dest.stat().st_size
     assert bg_size <= MAX_BG_WEBP_BYTES, f"bg.webp too big: {bg_size}"
     print(f"BG: {bg_dest} ({bg_size} bytes)")
@@ -2369,7 +2452,7 @@ def main() -> None:
             if scene_key
             else card_p
         )
-        assert geom_p.exists(), f"Missing scene spread WebP: {geom_p}"
+        assert geom_p.exists(), f"Missing scene WebP: {geom_p}"
         card_sz = card_p.stat().st_size
         sz = geom_p.stat().st_size
         meta = analyze_item_geometry(geom_p)
@@ -2383,24 +2466,21 @@ def main() -> None:
             f"{sz:5d}B fill={meta['alphaFillRatio']:.2f} baseY={meta['baselineY']:.3f} footW={meta['footprintWidthRatio']:.3f}"
         )
 
-    audit_slugs = slugs[16:48] + [
-        "walnut-adiyaman-cigkofte-spread",
-        "double-lavash-smoky-cigkofte-spread",
-    ]
+    audit_slugs = slugs[16:48]
     audit_png = AUDIT_DIR / "cigkofte-durum_expand48_dark_audit.png"
     render_dark_audit(items_dir, audit_slugs, audit_png)
+    base4_audit_png = AUDIT_DIR / "cigkofte-durum_base4_dark_audit.png"
+    render_dark_audit(items_dir, base4_slugs, base4_audit_png, cols=2)
     replace_audit_png = AUDIT_DIR / "cigkofte-durum_replace_dark_audit.png"
     render_dark_audit(items_dir, rep_slugs, replace_audit_png, cols=3)
-    spreads_audit_png = AUDIT_DIR / "cigkofte-durum_spreads_dark_audit.png"
-    render_spreads_dark_audit(items_dir, spread_slugs, spreads_audit_png)
     zone_debug_png = AUDIT_DIR / "cigkofte-durum_zone_debug.png"
     boundary_polygon, wrap_quad = extract_lavash_boundary_polygon(bg_dest, zone_debug_png)
     ambient = analyze_scene_ambient(bg_dest)
     write_ts_config(CONFIG_OUT, ambient, item_metas, wrap_quad, boundary_polygon)
     write_seed_sql(SQL_OUT)
-    print(f"AUDIT (32 new + 2 spreads): {audit_png}")
+    print(f"AUDIT (32 items): {audit_png}")
+    print(f"BASE4_AUDIT (4 new): {base4_audit_png}")
     print(f"REPLACE_AUDIT (9 new): {replace_audit_png}")
-    print(f"SPREADS_AUDIT: {spreads_audit_png}")
     print(f"ZONE_DEBUG: {zone_debug_png}")
     print(f"AMBIENT: {ambient}")
     print(f"CONFIG: {CONFIG_OUT}")

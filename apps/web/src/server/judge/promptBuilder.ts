@@ -104,6 +104,7 @@ export function buildJudgePrompt(params: {
   const payload = {
     output_language: outputLanguage,
     theme_title: theme.title[outputLanguage],
+    theme_context: theme.desc[outputLanguage],
     layout_mode: theme.layoutMode,
     budget: match.settings.budget,
     max_slots: match.settings.maxSlots,
