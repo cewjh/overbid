@@ -34,5 +34,5 @@ Apply this skill whenever adding or modifying 2.5D live scenes (`packages/game-c
   - `SPARSE_SCATTER`: multi-item zone nearest normalized neighbor distance `<= 2.35`.
 - **Two-Tier Enforcement:**
   - **Tier 1 (pre-commit):** `packages/game-core/test/sceneQuality.test.ts` runs synthetic geometry assertions + real screenshot regression cases in `< 250 ms`.
-  - **Tier 2 (`apps/web` Vitest):** `apps/web/test/sceneQualityGate.test.ts` automatically sweeps every theme in `listLiveScene25DConfigs()` across **150 seeded `1..6` item combinations per theme**.
+  - **Tier 2 (`apps/web` Vitest):** `apps/web/test/sceneQualityGate.test.ts` automatically sweeps every theme in `listLiveScene25DConfigs()` across **250 seeded `1..6` item combinations per theme**.
 - **Red-First Rule:** Whenever a browser screenshot reveals a scale inversion, occlusion, clipping, or reflection bug, add a failing (Red) deterministic test case to `sceneQuality.test.ts` first, verify the failure, and only then tune `sceneLayout.ts` or theme configs until green.
