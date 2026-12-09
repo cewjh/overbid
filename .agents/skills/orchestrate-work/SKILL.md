@@ -1,39 +1,24 @@
 ---
 name: orchestrate-work
-description: Orchestrated execution routing for overbid — direct tiny fixes vs. Work Package subagent delegation, independent read-only checkpoint-reviewer audits, consolidated verification, and atomic Cloudflare D1/Workers shipping.
+description: Principle-based orchestration and subagent routing for overbid — when to stay direct vs. isolate research, dev, blind review, fix/re-review, final audit, and live E2E into clean subagent contexts.
 ---
 
-# `overbid` Execution Routing & Orchestration Rules
+# `overbid` Principle-Based Orchestration & Subagent Routing
 
-Follow this routing discipline so small edits stay fast and multi-package plans ship without manual chat hops, drift, or broken production state.
+Route work using these **three decision principles** rather than a rigid whitelist so small edits stay fast, heavy stages stay clean, and any novel stage self-routes correctly without manual per-plan chat hops.
 
-## 1. Execution Routing
-- **Tiny Fixes (`1–2` files, clear scope):** Execute directly in the current session without subagent overhead, then run the relevant targeted checks.
-- **All Detailed Planned Tasks:** Orchestrate end-to-end in the current coordinator session without manual per-plan chat-opener hops. Reserve `handoff` strictly for milestone close, context rot, or quota blocks.
+## 1. Core Decision Principles (Applies to Any Stage)
+1. **Noise Isolation (Context Hygiene):** Whenever a stage involves broad multi-file scanning, heavy code/asset production, verbose test/build logs, or specialized external tools, delegate it to an **isolated subagent** so raw intermediate noise is discarded on exit and the Orchestrator stays sharp.
+2. **Producer ≠ Reviewer (Zero Bias):** Every non-trivial implementation **and every remediation fix pass** (even 1–2 files triggered by a review finding) must be audited by an independent, read-only Blind Reviewer (`checkpoint-reviewer`, `EnableWriteTools: false`). On `VERDICT: BLOCKED (FAIL)`, run **`Fix (Implementer subagent) → Re-Review (Blind Reviewer)`** until `VERDICT: PASS`.
+3. **Coordination & Cost Balance:** Planning, architectural judgment, Work Package decomposition, synthesis, Full Verify/Ship orchestration (`run_command`, offloading noisy runs if needed), and user alignment remain with the **Orchestrator**. Standalone tiny, unambiguous `1–2` file edits or quick targeted lookups execute directly in the Orchestrator without `4×–15×` subagent token overhead.
 
-## 2. Orchestrated Multi-WP Workflow
-1. **Partition into Work Packages (WPs):**
-   - Split work into clear WPs with explicit file ownership and verification contracts.
-   - **Parallelize** independent WPs that touch disjoint files.
-   - **Sequence** dependent WPs or any WPs sharing local D1 state, CPU ONNX BiRefNet memory (avoid parallel `rembg` sessions), or overlapping files.
-2. **Delegate Each WP to a Scoped `self` Implementer:**
-   - Invoke `self` subagents with exact file scope, constraints, and verification commands.
-   - Maintain a durable review log artifact (`review_log.md` in `<Artifact Directory Path>`) for multi-WP efforts to track WP status, review verdicts, and fix follow-ups.
-3. **Immediate Blind Review (`checkpoint-reviewer`):**
-   - Immediately after each WP completes, define (if needed) and invoke an independent read-only `checkpoint-reviewer` subagent (`EnableWriteTools: false`).
-   - Inspect diffs, configs, SQL seeds/migrations, and generated visuals/screenshots (`read_file`), returning a strict `VERDICT: PASS` or `VERDICT: BLOCKED (FAIL)` with concrete file/line findings.
-4. **Consolidated Fix Pass & Full Verification:**
-   - Resolve blocking findings immediately (or batch non-blocking polish into a **Consolidated Fix Pass** before release).
-   - Run full workspace verification after the final code/seed edit:
-     - `pnpm biome check .`
-     - `pnpm typecheck`
-     - `pnpm --filter @overbid/game-core test`
-     - `pnpm --filter @overbid/web test`
-     - `pnpm --filter @overbid/web build`
-     - `uv --directory tools/pipeline run pytest -m "not live_llm"`
-   - Pass a **Final Release Audit** via `checkpoint-reviewer` (`VERDICT: PASS`) across the full diff and verification outputs.
-5. **Atomic Ship & Live Verification:**
-   - Test `--local` D1 seeding separately first; never mix `--local` and `--remote` checks in the same step.
-   - Commit and push `main`.
-   - Ship atomically: run `--remote` D1 migrations/seed (`NO_D1_WARNING=true pnpm --filter @overbid/web exec wrangler d1 execute overbid-db --file=... --remote`) immediately back-to-back with `pnpm --filter @overbid/web exec wrangler deploy` so schema/data and Worker code never drift.
-   - Verify live production (`https://overbid.cewjh-i.workers.dev`) using the `browser` subagent (`Model: "flash"`) and confirm `BROWSER_HOST_FACTS` origin + live screenshot check.
+## 2. Representative Lifecycle (Illustrative, Not Exhaustive)
+Any stage not listed below (e.g., security, performance, or migration audits) routes by the same 3 principles above.
+
+- **Research:** `1–2` targeted lookups → Orchestrator | broad codebase, documentation, or web exploration → `read-only` `research` subagent.
+- **Planning & User Alignment:** Orchestrator synthesizes research summaries into plans and aligns with the user directly in the coordinator session (no manual per-plan chat-opener hops; reserve `handoff` strictly for milestone close, context rot, or quota blocks).
+- **Development (Dev):** Partition into Work Packages (parallelize disjoint WPs; sequence dependent WPs or any sharing `--local` D1, CPU ONNX BiRefNet memory, or overlapping files) → delegate each WP to a scoped `self` Implementer with strict file ownership and explicit return contract; track multi-WP state in a durable `review_log.md` artifact.
+- **Blind Review:** Immediately after each WP → independent read-only `checkpoint-reviewer` inspecting files, diffs, configs, SQL, and visuals (`read_file`), returning `VERDICT: PASS` or `VERDICT: BLOCKED (FAIL)` with `BLOCKER / MAJOR / MINOR`.
+- **Fix → Re-Review Loop:** Route findings (immediately for blockers plus same-WP minors when convenient, or batched in a Consolidated Fix Pass for deferred non-blockers) to a Fix Implementer (`self`) subagent, then **always re-verify** via `checkpoint-reviewer` until `VERDICT: PASS`.
+- **Full Verify & Final Release Audit:** Run full workspace verification (`pnpm biome check .`, `pnpm typecheck`, `pnpm --filter @overbid/game-core test`, `pnpm --filter @overbid/web test`, `pnpm --filter @overbid/web build`, and `uv --directory tools/pipeline run pytest -m "not live_llm"`), then pass a Final Release Audit (`checkpoint-reviewer` `VERDICT: PASS`).
+- **Atomic Ship & Specialized Stages:** Verify `--local` D1 separately first, commit and push `main`, run `--remote` D1 migrations/seed back-to-back with `pnpm --filter @overbid/web exec wrangler deploy`, then verify live production (`https://overbid.cewjh-i.workers.dev`) via specialized `browser` (`Model: "flash"`, confirming `BROWSER_HOST_FACTS` origin + live screenshot) and other specialized subagents (`image-generator`) under the same 3 principles.
