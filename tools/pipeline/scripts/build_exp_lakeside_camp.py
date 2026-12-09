@@ -49,12 +49,31 @@ DEFAULT_RESCUE_SLUGS: set[str] = {
     "cedar-fly-fishing-rod-rack",
     "solar-campsite-string-post",
     "loyal-golden-camp-dog",
-    "vintage-wood-field-radio",
     "wooden-archery-target-stand",
     "broken-desk-lamp-in-woods",
     "pontoon-angler-float-craft",
     "classic-wooden-sail-dinghy",
+    "tandem-touring-kayak",
+    "folding-camp-cot-bed",
+    "canvas-tarp-shade-canopy",
+    "canvas-firewood-tote-rack",
 }
+
+REPLACEMENT_SHEET_SPEC: tuple[str, int, int, list[str]] = (
+    "sheet_raw_replace_8",
+    3,
+    3,
+    [
+        "inflatable-expedition-raft",
+        "tandem-touring-kayak",
+        "hand-lashed-log-raft",
+        "floating-camp-water-lounger",
+        "folding-camp-cot-bed",
+        "canvas-tarp-shade-canopy",
+        "wooden-expedition-camp-trunk",
+        "canvas-firewood-tote-rack",
+    ],
+)
 
 SHORE_BOUNDARY_POLYGON = [
     {"x": 0.06, "y": 0.5},
@@ -403,26 +422,26 @@ ITEMS_SPEC = [
         "pass_en": ["Passing on the angler rig."],
     },
     {
-        "slug": "wooden-fish-trap-crate",
-        "name_tr": "Şamandıralı Ahşap Balık Sepeti",
-        "name_en": "Floating Wood Livewell Crate",
-        "desc_tr": "Kırmızı-beyaz şamandıralarla bağlı, taze avı suda canlı tutan ahşap liva sandığı.",
-        "desc_en": "Weathered slatted lakeside fish livewell crate moored by twin red-white bobbers.",
+        "slug": "inflatable-expedition-raft",
+        "name_tr": "Çift Kürekli Keşif Şişme Botu",
+        "name_en": "Inflatable Expedition Raft",
+        "desc_tr": "Ahşap kürekleri yanlarına sabitlenmiş, haki-zeytin yeşili çift kişilik keşif şişme botu.",
+        "desc_en": "Rugged olive-green expedition inflatable raft fitted with twin wood oars and cushioned thwarts.",
         "zone": "lake_water",
-        "height_class": "low",
-        "physical_scale": 0.72,
-        "real_size_cm": 92,
-        "base_value": 56,
+        "height_class": "medium",
+        "physical_scale": 1.16,
+        "real_size_cm": 215,
+        "base_value": 78,
         "trap_score": 0,
-        "synergy_tags": ["fishing", "lake", "cooking"],
+        "synergy_tags": ["lake", "explore", "fishing"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "lake_prop",
-        "win_tr": ["Göl içi canlı balık liva sandığı yerini aldı!"],
-        "win_en": ["Floating livewell crate moored cleanly off the bank!"],
-        "overpay_tr": ["İki şamandıralı kasaya biraz fazla verdik."],
-        "overpay_en": ["Pricey wooden slats for holding future trout."],
-        "pass_tr": ["Balık yakalayamazsak kasa boş kalır."],
-        "pass_en": ["No point owning a fish box before catching fish."],
+        "slot_key": "lake_craft",
+        "win_tr": ["Çift kürekli keşif botu göle indi, tüm koyu gezeriz!"],
+        "win_en": ["Inflatable expedition raft launched — ready to explore every cove!"],
+        "overpay_tr": ["Şişme bota yat kamaralı tekne parası ödedik."],
+        "overpay_en": ["Paid yacht rates for rubber pontoons, rides smooth though."],
+        "pass_tr": ["Kürek çekmek için fazla yorgunum."],
+        "pass_en": ["Too much paddling for a lazy weekend."],
     },
     {
         "slug": "pink-flamingo-pool-float",
@@ -668,26 +687,26 @@ ITEMS_SPEC = [
         "pass_en": ["The alpine lake is my shower."],
     },
     {
-        "slug": "copper-thermos-enamel-set",
-        "name_tr": "Bakır Termos & Emaye Kupa Seti",
-        "name_en": "Copper Vacuum Thermos & Mug Set",
-        "desc_tr": "İki adet benekli orman yeşili emaye kupa ile birlikte fırçalanmış bakır vakumlu termos.",
-        "desc_en": "Brushed-copper insulated expedition vacuum flask paired with two speckled green enamel mugs.",
+        "slug": "canvas-firewood-tote-rack",
+        "name_tr": "Kanvas Odun Taşıma Sepeti",
+        "name_en": "Canvas Firewood Tote Rack",
+        "desc_tr": "Kıvrımlı siyah ferforje iskeleti ve kalın haki kanvas askısı içinde kuru huş odunları.",
+        "desc_en": "Curved wrought-iron fireside log cradle lined with heavy waxed canvas packed with split birch.",
         "zone": "shore_ground",
         "height_class": "low",
-        "physical_scale": 0.56,
-        "real_size_cm": 42,
-        "base_value": 56,
+        "physical_scale": 0.78,
+        "real_size_cm": 76,
+        "base_value": 60,
         "trap_score": 0,
-        "synergy_tags": ["cooking", "classic", "comfort"],
+        "synergy_tags": ["fire", "heat", "classic"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "shore_cook",
-        "win_tr": ["24 saat kaynar çay ve kahve bu bakır termosta!"],
-        "win_en": ["Piping hot trail brew locked inside brushed copper!"],
-        "overpay_tr": ["Bir termosa kafe abonelik parası ödedik."],
-        "overpay_en": ["Expensive flask, keeps coffee hot till sunrise though."],
-        "pass_tr": ["Demlik varsa ekstra kupaya girmem."],
-        "pass_en": ["Already got enough camp mugs."],
+        "slot_key": "shore_heat",
+        "win_tr": ["Kuru odun taşıma sepeti kamp ateşinin hemen yanında hazır!"],
+        "win_en": ["Canvas firewood tote rack stocked — campfire won't go cold tonight!"],
+        "overpay_tr": ["Bir sepet kuru çıraya butik şömine parası verdik."],
+        "overpay_en": ["Paid designer hearth prices for firewood storage."],
+        "pass_tr": ["Odunu kucakta taşırım, sepete gerek yok."],
+        "pass_en": ["My arms work fine for hauling logs."],
     },
     {
         "slug": "canvas-campfire-director-bench",
@@ -712,26 +731,26 @@ ITEMS_SPEC = [
         "pass_en": ["One seat is plenty for me."],
     },
     {
-        "slug": "cast-iron-campfire-waffle-iron",
-        "name_tr": "Döküm Kamp Waffle & Tost Kiti",
-        "name_en": "Cast-Iron Campfire Pie & Waffle Iron",
-        "desc_tr": "Kanvas kılıfının yanında duran uzun saplı döküm demir kamp tost ve waffle maşaları.",
-        "desc_en": "Twin long-handled seasoned black cast-iron campfire sandwich & waffle irons with canvas pouch.",
+        "slug": "folding-camp-cot-bed",
+        "name_tr": "Katlanır Kamp Yatağı",
+        "name_en": "Folding Canvas Camp Cot",
+        "desc_tr": "Çapraz ahşap ayaklı, haki kanvas gerili ve köşesinde katlı ekose battaniyeli kamp yatağı.",
+        "desc_en": "Cross-braced hardwood folding canvas camp cot topped with a folded plaid wool camp blanket.",
         "zone": "shore_ground",
-        "height_class": "low",
-        "physical_scale": 0.64,
-        "real_size_cm": 55,
-        "base_value": 62,
+        "height_class": "medium",
+        "physical_scale": 1.06,
+        "real_size_cm": 155,
+        "base_value": 74,
         "trap_score": 0,
-        "synergy_tags": ["cooking", "fire", "classic"],
+        "synergy_tags": ["shelter", "comfort", "classic"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "shore_cook",
-        "win_tr": ["Köz üstünde çıtır kaşarlı kamp tostu ve waffle zamanı!"],
-        "win_en": ["Ember-toasted campfire pies and waffles are officially on the menu!"],
-        "overpay_tr": ["İki kaşarlı tost için bayağı yüksek çıktık."],
-        "overpay_en": ["Paid gourmet brunch prices for cast-iron tongs."],
-        "pass_tr": ["Sabah kahvaltıda simit yeter."],
-        "pass_en": ["Skipping the waffle iron duty."],
+        "slot_key": "shore_comfort",
+        "win_tr": ["Yerden yüksekte, ekose battaniyeli rahat uyku artık garanti!"],
+        "win_en": ["Elevated off the damp pine floor — folding canvas cot & blanket locked in!"],
+        "overpay_tr": ["Katlanır karyolaya yayla oteli süiti parası verdik."],
+        "overpay_en": ["Paid boutique lodge rates for a canvas cot."],
+        "pass_tr": ["Mat serip yerde yatarım daha pratik."],
+        "pass_en": ["Sleeping pad on flat ground is plenty for me."],
     },
     {
         "slug": "tripod-stargazing-telescope",
@@ -823,26 +842,26 @@ ITEMS_SPEC = [
         "pass_en": ["Only passing because my pack is out of dog treats."],
     },
     {
-        "slug": "vintage-wood-field-radio",
-        "name_tr": "Ahşap Gövdeli Retro Kamp Radyosu",
-        "name_en": "Vintage Wood Field Shortwave Radio",
-        "desc_tr": "Pirinç kadranlı, deri askılı ve ince gümüş antenli ceviz kasalı kısa dalga retro saha radyosu.",
-        "desc_en": "Walnut-cased vintage shortwave field radio with brass tuning dials, leather strap, and silver antenna.",
+        "slug": "canvas-tarp-shade-canopy",
+        "name_tr": "Direkli Kanvas Kamp Tentesi",
+        "name_en": "Pitched Canvas Shade Canopy",
+        "desc_tr": "Altı ahşap direk üstünde gerili, kamp mutfağını ve oturma alanını koruyan geniş bej kanvas tente.",
+        "desc_en": "Wide beige waxed-canvas shelter tarp pitched taut on six sturdy timber poles for rain and sun shade.",
         "zone": "shore_ground",
-        "height_class": "low",
-        "physical_scale": 0.58,
-        "real_size_cm": 46,
-        "base_value": 60,
+        "height_class": "tall",
+        "physical_scale": 1.32,
+        "real_size_cm": 210,
+        "base_value": 86,
         "trap_score": 0,
-        "synergy_tags": ["tech", "classic", "guitar"],
+        "synergy_tags": ["shelter", "comfort", "classic"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "shore_vibe",
-        "win_tr": ["Hava durumu ve akşam cazı kısa dalgadan net çekiyor!"],
-        "win_en": ["Shortwave weather and twilight tunes tuned in crystal clear!"],
-        "overpay_tr": ["Retro ceviz kasaya antika müzayede farkı ödedik."],
-        "overpay_en": ["Paid collector prices for walnut dials."],
-        "pass_tr": ["Ormanda sessizlik daha güzel."],
-        "pass_en": ["Prefer pine wind over radio chatter."],
+        "slot_key": "shore_shelter",
+        "win_tr": ["Güneş de yağmur da işlemez, kamp meydanı gölgelendi!"],
+        "win_en": ["Pitched canvas canopy up — rain-proof lakeside lounge secured!"],
+        "overpay_tr": ["Bir kanvas brandaya açık hava çardağı parası ödedik."],
+        "overpay_en": ["Pricey timber poles and canvas, worth it if storms roll in."],
+        "pass_tr": ["Çam ağaçlarının gölgesi bana yeter."],
+        "pass_en": ["Pine canopy overhead is already free."],
     },
     {
         "slug": "wooden-archery-target-stand",
@@ -867,26 +886,26 @@ ITEMS_SPEC = [
         "pass_en": ["Passing before someone shoots the tent."],
     },
     {
-        "slug": "enameled-wilderness-med-box",
-        "name_tr": "Emaye Kamp İlk Yardım Sandığı",
-        "name_en": "Enameled Steel Wilderness First-Aid Chest",
-        "desc_tr": "Krom mandallı, sade kırmızı haç amblemli haki-krem emaye çelik doğa ilk yardım kutusu.",
-        "desc_en": "Olive-and-cream enameled steel wilderness first-aid chest with chrome latches and red cross emblem.",
+        "slug": "wooden-expedition-camp-trunk",
+        "name_tr": "Ahşap Keşif Kamp Sandığı",
+        "name_en": "Wooden Expedition Camp Trunk",
+        "desc_tr": "Dövme demir köşebentli, pirinç kilitli ve deri taşıma kulplu sağlam meşe kamp sandığı.",
+        "desc_en": "Iron-bound seasoned oak expedition footlocker trunk with brass clasp and stitched leather handles.",
         "zone": "shore_ground",
         "height_class": "low",
-        "physical_scale": 0.62,
-        "real_size_cm": 52,
-        "base_value": 71,
+        "physical_scale": 0.82,
+        "real_size_cm": 88,
+        "base_value": 66,
         "trap_score": 0,
-        "synergy_tags": ["shelter", "comfort", "tech"],
+        "synergy_tags": ["classic", "explore", "shelter"],
         "anti_synergy_tags": ["trap"],
         "slot_key": "shore_gear",
-        "win_tr": ["Kampın güvenliği ve tam ilk yardım seti emin ellerde!"],
-        "win_en": ["Steel wilderness first-aid chest locked in — safety first at camp!"],
-        "overpay_tr": ["Tedbirli olmak biraz pahalıya patladı."],
-        "overpay_en": ["Peace of mind in enamel steel didn't come cheap."],
-        "pass_tr": ["Yara bandı cebimde var zaten."],
-        "pass_en": ["Pocket bandages will have to do."],
+        "win_tr": ["Tüm erzak ve kamp malzemesi demir köşeli sandıkta güvende!"],
+        "win_en": ["Iron-bound expedition trunk secured — rations stay dry and critter-proof!"],
+        "overpay_tr": ["Meşe sandığa hazine kasası muamelesi yaptık."],
+        "overpay_en": ["Paid treasure-chest money for camp storage."],
+        "pass_tr": ["Sırt çantamda her şey sığıyor."],
+        "pass_en": ["My rucksack holds everything I need."],
     },
     {
         "slug": "collapsed-broken-pole-tent",
@@ -1021,48 +1040,48 @@ ITEMS_SPEC = [
         "pass_en": ["Solid ground picnics for me, thanks."],
     },
     {
-        "slug": "swan-pedal-lake-boat",
-        "name_tr": "Kuğu Şeklinde Pedallı Deniz Bisikleti",
-        "name_en": "Classic White Swan Pedal Boat",
-        "desc_tr": "Turuncu gagalı, iki kişilik nostaljik beyaz fiberglas kuğu pedallı göl bisikleti.",
-        "desc_en": "Charming white molded fiberglass twin-seat swan pedal lake boat with orange beak.",
+        "slug": "tandem-touring-kayak",
+        "name_tr": "Çift Kişilik Tur Kayağı",
+        "name_en": "Tandem Touring Kayak",
+        "desc_tr": "Zümrüt yeşili gövdeli, maun ahşap güverteli ve çift taraflı ahşap kürekli iki kişilik tur kayağı.",
+        "desc_en": "Emerald-green hull tandem touring kayak with varnished wood deck and double-bladed wood paddle.",
         "zone": "lake_water",
-        "height_class": "medium",
-        "physical_scale": 1.04,
-        "real_size_cm": 215,
-        "base_value": 73,
-        "trap_score": 5,
-        "synergy_tags": ["lake", "comfort", "explore"],
+        "height_class": "low",
+        "physical_scale": 1.32,
+        "real_size_cm": 255,
+        "base_value": 84,
+        "trap_score": 0,
+        "synergy_tags": ["lake", "explore", "fishing"],
         "anti_synergy_tags": ["trap"],
         "slot_key": "lake_craft",
-        "win_tr": ["Gölün en şirin beyaz kuğu pedallısı bizim!"],
-        "win_en": ["Classic white swan pedal boat claimed — nostalgic lake cruise!"],
-        "overpay_tr": ["Kuğu pedalına biraz turistik tarife ödedik."],
-        "overpay_en": ["Paid resort rental rates for a fiberglass swan."],
-        "pass_tr": ["Bacaklarım pedal çevirmeye yorulur."],
-        "pass_en": ["Too much leg day for a relaxing camp."],
+        "win_tr": ["Çift kişilik tur kayağıyla gölün karşı kıyısına süzülüyoruz!"],
+        "win_en": ["Tandem wood-deck touring kayak launched — fast glides across the lake!"],
+        "overpay_tr": ["Bir kayağa sürat teknesi parası bastık ama akıp gidiyor."],
+        "overpay_en": ["Paid speedboat rates for dual-paddle elegance."],
+        "pass_tr": ["Tek kişilik kano bana yeter."],
+        "pass_en": ["Too long for my solo paddle."],
     },
     {
-        "slug": "buoyant-brass-lake-beacon",
-        "name_tr": "Yüzer Pirinç Göl Feneri",
-        "name_en": "Floating Brass Lake Beacon Buoy",
-        "desc_tr": "Üstünde kafesli sıcak cam fener taşıyan kırmızı-pirinç minyatür yüzer göl şamandırası.",
-        "desc_en": "Traditional red-and-brass miniature lake marker buoy topped with a warm caged glass lantern.",
+        "slug": "hand-lashed-log-raft",
+        "name_tr": "Halatla Bağlı Kütük Sal",
+        "name_en": "Hand-Lashed Timber Log Raft",
+        "desc_tr": "Kalın kendir halatlarla sıkıca bağlanmış, ahşap kürekli klasik el yapımı çam kütük sal.",
+        "desc_en": "Classic hand-lashed pine timber log raft bound tightly with hemp rope and paired with a wooden paddle.",
         "zone": "lake_water",
-        "height_class": "medium",
-        "physical_scale": 0.74,
-        "real_size_cm": 95,
-        "base_value": 64,
+        "height_class": "low",
+        "physical_scale": 1.05,
+        "real_size_cm": 185,
+        "base_value": 72,
         "trap_score": 0,
-        "synergy_tags": ["lake", "light", "classic"],
+        "synergy_tags": ["lake", "classic", "explore"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "lake_prop",
-        "win_tr": ["Gece karanlığında sandallar kıyı yolunu şaşırmayacak!"],
-        "win_en": ["Brass beacon buoy lit — safe night navigation across the cove!"],
-        "overpay_tr": ["Deniz feneri bütçesini tek şamandıraya bastık."],
-        "overpay_en": ["Pricey little lighthouse for calm lake water."],
-        "pass_tr": ["Kıyıda fener varken suya şamandıra bırakmam."],
-        "pass_en": ["Passing on the floating beacon."],
+        "slot_key": "lake_craft",
+        "win_tr": ["Gerçek izci usulü halatlı kütük sal göle indirildi!"],
+        "win_en": ["Hand-lashed timber log raft moored — true frontier spirit on water!"],
+        "overpay_tr": ["Sekiz kütük ve biraz halata yat limanı kirası ödedik."],
+        "overpay_en": ["Paid custom shipyard rates for rope-lashed logs."],
+        "pass_tr": ["Ayaklarım ıslanmasın, sandal tercih ederim."],
+        "pass_en": ["Prefer high gunwales over wet toes."],
     },
     {
         "slug": "classic-wooden-sail-dinghy",
@@ -1087,26 +1106,26 @@ ITEMS_SPEC = [
         "pass_en": ["Too pricey if the afternoon breeze dies."],
     },
     {
-        "slug": "carved-wooden-mallard-decoys",
-        "name_tr": "Oyma Ahşap Yüzer Ördek Ailesi",
-        "name_en": "Carved Wood Floating Mallard Decoys",
-        "desc_tr": "El oyması boyalı sedir ağacından üçlü yüzer yeşilbaş göl ördeği maketleri.",
-        "desc_en": "Trio of hand-carved painted cedar mallard duck decoys grouped calmly on the waterline.",
+        "slug": "floating-camp-water-lounger",
+        "name_tr": "Yüzer Kamp Gölü Dinlenme Yatağı",
+        "name_en": "Floating Camp Water Lounger",
+        "desc_tr": "Haki kanvas kenarlı, krem şişme minderli ve entegre baş yastıklı göl içi yüzer şezlong.",
+        "desc_en": "Olive-trimmed canvas and cream ribbed floating lake lounger with built-in bolster pillow.",
         "zone": "lake_water",
         "height_class": "low",
-        "physical_scale": 0.68,
-        "real_size_cm": 90,
-        "base_value": 54,
-        "trap_score": 5,
-        "synergy_tags": ["lake", "classic", "fishing"],
+        "physical_scale": 0.96,
+        "real_size_cm": 165,
+        "base_value": 62,
+        "trap_score": 0,
+        "synergy_tags": ["lake", "comfort"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "lake_prop",
-        "win_tr": ["Göl kıyısına huzur ve el oyması zanaat geldi!"],
-        "win_en": ["Hand-carved cedar mallards floating peacefully off the reeds!"],
-        "overpay_tr": ["Üç tahta ördeğe sanat galerisi fiyatı verdik."],
-        "overpay_en": ["Paid folk-art gallery money for carved wood ducks."],
-        "pass_tr": ["Gerçek ördekler zaten bedavaya yüzüyor."],
-        "pass_en": ["Real ducks already visit the lake for free."],
+        "slot_key": "lake_craft",
+        "win_tr": ["Gölün ortasında güneşlenme ve keyif seansı başladı!"],
+        "win_en": ["Floating camp lounger deployed — prime lakeside afternoon drifting!"],
+        "overpay_tr": ["Su üstü şekerlemeye biraz yüksek fiyat çektik."],
+        "overpay_en": ["Pricey pool float, fits the alpine palette though."],
+        "pass_tr": ["Kıyıda hamak varken suda uyumam."],
+        "pass_en": ["I'd rather nap dry on shore."],
     },
     {
         "slug": "wooden-lakeside-floating-dock-raft",
@@ -1213,7 +1232,175 @@ def rescue_thin_cell(cell: Image.Image) -> Image.Image:
                 wire_a = min(255, int((dist - 16) * 10))
                 if wire_a > dst[x, y][3]:
                     dst[x, y] = (r, g, b, wire_a)
-    return crop_alpha_bounds(base)
+    return crop_alpha_bounds(strip_small_alpha_islands(base))
+
+
+def _peel_kayak_cast_shadow(image: Image.Image) -> Image.Image:
+    """Peel neutral-gray cast floor shadow upward from the bottom edge beneath the emerald kayak hull."""
+    rgba = image.convert("RGBA")
+    px = rgba.load()
+    if px is None:
+        return rgba
+    w, h = rgba.size
+    for x in range(w):
+        by = -1
+        for y in range(h - 1, -1, -1):
+            if px[x, y][3] > 20:
+                by = y
+                break
+        if by < 0:
+            continue
+        peel_ys: list[int] = []
+        y = by
+        while y >= 0 and len(peel_ys) < 24:
+            r, g, b, a = px[x, y]
+            if a <= 20:
+                break
+            chroma = max(r, g, b) - min(r, g, b)
+            if chroma <= 8 and (g - r) <= 6:
+                peel_ys.append(y)
+                y -= 1
+            else:
+                break
+        if peel_ys and y >= 0:
+            sr, sg, sb, sa = px[x, y]
+            if sa > 20 and (sg - sr) >= 7:
+                for py in peel_ys:
+                    px[x, py] = (0, 0, 0, 0)
+    return crop_alpha_bounds(strip_small_alpha_islands(rgba, min_pixels=36))
+
+
+def _clean_cot_foot_sliver(image: Image.Image) -> Image.Image:
+    """Trim horizontal thin low-chroma cast shadow slivers attached to cot feet in the bottom band."""
+    rgba = image.convert("RGBA")
+    px = rgba.load()
+    if px is None:
+        return rgba
+    w, h = rgba.size
+    y_start = int(h * 0.58)
+    candidates: list[tuple[int, int, int]] = []
+    for x in range(w):
+        segs: list[tuple[int, int]] = []
+        in_seg = False
+        sy = 0
+        for y in range(y_start, h):
+            if px[x, y][3] > 20 and not in_seg:
+                in_seg = True
+                sy = y
+            elif px[x, y][3] <= 20 and in_seg:
+                in_seg = False
+                segs.append((sy, y - 1))
+        if in_seg:
+            segs.append((sy, h - 1))
+        if not segs:
+            continue
+        y0, y1 = segs[-1]
+        if y0 <= y_start or (y1 - y0 + 1) > 5:
+            continue
+        is_gray_sliver = True
+        for yy in range(y0, y1 + 1):
+            r, g, b, _ = px[x, yy]
+            chroma = max(r, g, b) - min(r, g, b)
+            lum = (r + g + b) / 3.0
+            if chroma > 7 or lum < 42 or lum > 72:
+                is_gray_sliver = False
+                break
+        if is_gray_sliver:
+            candidates.append((x, y0, y1))
+
+    # Only trim contiguous horizontal runs >= 4px wide so 1-2px rounded rubber foot tips stay intact
+    runs: list[list[tuple[int, int, int]]] = []
+    for cand in candidates:
+        if (
+            runs
+            and cand[0] == runs[-1][-1][0] + 1
+            and abs(cand[1] - runs[-1][-1][1]) <= 2
+        ):
+            runs[-1].append(cand)
+        else:
+            runs.append([cand])
+
+    for run in runs:
+        if len(run) >= 4:
+            for cx, y0, y1 in run:
+                for cy in range(y0, y1 + 1):
+                    px[cx, cy] = (0, 0, 0, 0)
+
+    return crop_alpha_bounds(strip_small_alpha_islands(rgba, min_pixels=24))
+
+
+def rescue_replacement_cell(cell: Image.Image, slug: str = "") -> Image.Image:
+    """Thin-object rescue for studio gray sheets without restoring neutral cast ground shadows."""
+    base = remove_background(cell, use_rembg=True, alpha_matting=False)
+    rgba = cell.convert("RGBA")
+    src = rgba.load()
+    dst = base.load()
+    if src is None or dst is None:
+        return crop_alpha_bounds(strip_small_alpha_islands(base))
+    w, h = rgba.size
+    corners = [src[2, 2][:3], src[w - 3, 2][:3], src[2, h - 3][:3], src[w - 3, h - 3][:3]]
+    bg_r = sum(c[0] for c in corners) / 4.0
+    bg_g = sum(c[1] for c in corners) / 4.0
+    bg_b = sum(c[2] for c in corners) / 4.0
+
+    for y in range(h):
+        for x in range(w):
+            r, g, b, _ = src[x, y]
+            a = dst[x, y][3]
+            dist = ((r - bg_r) ** 2 + (g - bg_g) ** 2 + (b - bg_b) ** 2) ** 0.5
+            chroma = max(r, g, b) - min(r, g, b)
+            lum = (r + g + b) / 3.0
+            is_neutral_backdrop_or_shadow = chroma <= 14 and 68 <= lum <= 165 and dist <= 75
+            if a >= 96:
+                if is_neutral_backdrop_or_shadow and a < 210:
+                    dst[x, y] = (0, 0, 0, 0)
+                else:
+                    dst[x, y] = (r, g, b, a)
+            else:
+                # Only recover genuinely colored thin structures (brown wood poles/legs) or very dark iron (< 42 lum)
+                if not is_neutral_backdrop_or_shadow and (chroma >= 20 or lum < 42):
+                    dst[x, y] = (r, g, b, 255)
+                else:
+                    dst[x, y] = (0, 0, 0, 0)
+    out = crop_alpha_bounds(strip_small_alpha_islands(base, min_pixels=48))
+    if slug == "tandem-touring-kayak":
+        out = _peel_kayak_cast_shadow(out)
+    elif slug == "folding-camp-cot-bed":
+        out = _clean_cot_foot_sliver(out)
+    return out
+
+
+def strip_small_alpha_islands(image: Image.Image, min_pixels: int = 36) -> Image.Image:
+    """Zero out tiny disconnected alpha speckles/fragments (e.g. broken guy-line specks)."""
+    from collections import deque
+
+    rgba = image.convert("RGBA")
+    px = rgba.load()
+    if px is None:
+        return rgba
+    w, h = rgba.size
+    visited = bytearray(w * h)
+    for y in range(h):
+        for x in range(w):
+            idx = y * w + x
+            if visited[idx] or px[x, y][3] <= 20:
+                continue
+            comp: list[tuple[int, int]] = []
+            q: deque[tuple[int, int]] = deque([(x, y)])
+            visited[idx] = 1
+            while q:
+                cx, cy = q.popleft()
+                comp.append((cx, cy))
+                for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                    if 0 <= nx < w and 0 <= ny < h:
+                        n_idx = ny * w + nx
+                        if not visited[n_idx] and px[nx, ny][3] > 20:
+                            visited[n_idx] = 1
+                            q.append((nx, ny))
+            if len(comp) < min_pixels:
+                for cx, cy in comp:
+                    px[cx, cy] = (0, 0, 0, 0)
+    return rgba
 
 
 def rescue_geodesic_dome(cell: Image.Image) -> Image.Image:
@@ -1359,6 +1546,7 @@ def _sql_quote(value: str) -> str:
 
 
 def write_seed_sql(out_sql: Path) -> None:
+    active_ids_sql = ", ".join(_sql_quote(f"{THEME_SLUG}-{item['slug']}") for item in ITEMS_SPEC)
     lines: list[str] = [
         "-- Idempotent D1 seed for lakeside-camp live 2.5D scene theme (48 items)",
         "INSERT INTO themes (id, slug, title_tr, title_en, desc_tr, desc_en, layout_mode, aspect_ratio, bg_r2_key, is_active, created_at) "
@@ -1368,6 +1556,7 @@ def write_seed_sql(out_sql: Path) -> None:
         f"{_sql_quote('Build an alpine lakeside basecamp with canvas tents, crackling fire rings, canoes on calm water, and comedic camp traps.')}, "
         f"'scene_slots', '16:9', {_sql_quote(BG_KEY)}, 1, 1700000002000) "
         "ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, title_tr=excluded.title_tr, title_en=excluded.title_en, desc_tr=excluded.desc_tr, desc_en=excluded.desc_en, layout_mode=excluded.layout_mode, aspect_ratio=excluded.aspect_ratio, bg_r2_key=excluded.bg_r2_key, is_active=1;",
+        f"DELETE FROM items WHERE theme_id = {_sql_quote(THEME_ID)} AND id NOT IN ({active_ids_sql});",
     ]
 
     for idx, item in enumerate(ITEMS_SPEC):
@@ -1544,6 +1733,16 @@ def main() -> None:
         action="store_true",
         help="Re-slice Sheet 1 even if existing 16 WebPs are already present",
     )
+    parser.add_argument(
+        "--slice-replacements",
+        action="store_true",
+        help="Slice only the 8 replacement items from sheet_raw_replace_8 without overwriting the 40 untouched WebPs",
+    )
+    parser.add_argument(
+        "--rescue-only",
+        action="store_true",
+        help="Re-cut only the slugs listed in --rescue (works with --slice-replacements for sheet_raw_replace_8)",
+    )
     args = parser.parse_args()
 
     bg_dest = R2_OUT_DIR / "bg.webp"
@@ -1563,52 +1762,136 @@ def main() -> None:
         (_find_sheet("sheet_raw_2"), slugs[16:32]),
         (_find_sheet("sheet_raw_3"), slugs[32:48]),
     ]
+    rescue_slugs = {s.strip() for s in args.rescue.split(",") if s.strip()}
 
-    if not args.skip_slice:
-        for idx, (sheet_path, batch_slugs) in enumerate(sheet_batches, start=1):
-            if idx == 1 and not args.reslice_sheet1:
-                if all((items_dir / f"{s}.webp").exists() for s in batch_slugs):
-                    print("Sheet 1 already preserved (16/16 WebPs); skipping slice.")
-                    continue
-            if sheet_path is None:
-                raise FileNotFoundError(f"Missing sheet {idx} in {RAW_DIR}")
-            print(f"Slicing Sheet {idx} ({sheet_path.name}) -> {len(batch_slugs)} items...")
+    rep_stem, rep_rows, rep_cols, rep_slugs = REPLACEMENT_SHEET_SPEC
+    rep_sheet_path = _find_sheet(rep_stem)
+
+    if args.slice_replacements:
+        if rep_sheet_path is None:
+            raise FileNotFoundError(f"Missing replacement sheet {rep_stem} in {RAW_DIR}")
+        if not args.rescue_only:
+            print(
+                f"Slicing replacement sheet ({rep_sheet_path.name}, {rep_rows}x{rep_cols}) -> {len(rep_slugs)} items..."
+            )
             slice_grid_sheet(
-                sheet_path,
-                rows=4,
-                cols=4,
-                slugs=batch_slugs,
+                rep_sheet_path,
+                rows=rep_rows,
+                cols=rep_cols,
+                slugs=rep_slugs,
                 output_dir=items_dir,
                 use_rembg=True,
             )
-
-    rescue_slugs = {s.strip() for s in args.rescue.split(",") if s.strip()}
-    if rescue_slugs or not args.skip_slice:
-        for sheet_path, batch_slugs in sheet_batches:
-            if sheet_path is None:
-                continue
-            needed = [
-                s for s in batch_slugs
-                if s in rescue_slugs or s == "geodesic-stargazer-dome-tent"
-            ]
-            if not needed:
-                continue
-            sheet = Image.open(sheet_path).convert("RGBA")
-            cw, ch = sheet.width // 4, sheet.height // 4
-            for idx, slug in enumerate(batch_slugs):
-                if slug not in needed:
+        needed_rep = [s for s in rep_slugs if s in rescue_slugs]
+        if needed_rep:
+            rep_sheet = Image.open(rep_sheet_path).convert("RGBA")
+            cw, ch = rep_sheet.width // rep_cols, rep_sheet.height // rep_rows
+            for idx, slug in enumerate(rep_slugs):
+                if slug not in needed_rep:
                     continue
-                r, c = divmod(idx, 4)
+                r, c = divmod(idx, rep_cols)
                 px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
-                cell = sheet.crop((c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py))
-                if slug == "geodesic-stargazer-dome-tent":
-                    rescued = rescue_geodesic_dome(cell)
-                else:
-                    rescued = rescue_thin_cell(cell)
+                cell = rep_sheet.crop(
+                    (c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py)
+                )
+                rescued = rescue_replacement_cell(cell, slug=slug)
                 (items_dir / f"{slug}.webp").write_bytes(
                     encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
                 )
-                print(f"RESCUED {slug}")
+                print(f"RESCUED (replacement) {slug}")
+    elif args.rescue_only:
+        if rescue_slugs and not args.skip_slice:
+            needed_rep = [s for s in rep_slugs if s in rescue_slugs]
+            if needed_rep:
+                if rep_sheet_path is None:
+                    raise FileNotFoundError(f"Missing replacement sheet {rep_stem} in {RAW_DIR}")
+                rep_sheet = Image.open(rep_sheet_path).convert("RGBA")
+                cw, ch = rep_sheet.width // rep_cols, rep_sheet.height // rep_rows
+                for idx, slug in enumerate(rep_slugs):
+                    if slug not in needed_rep:
+                        continue
+                    r, c = divmod(idx, rep_cols)
+                    px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
+                    cell = rep_sheet.crop(
+                        (c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py)
+                    )
+                    rescued = rescue_replacement_cell(cell, slug=slug)
+                    (items_dir / f"{slug}.webp").write_bytes(
+                        encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
+                    )
+                    print(f"RESCUED (replacement) {slug}")
+
+            remaining_rescue = rescue_slugs - set(rep_slugs)
+            if remaining_rescue:
+                for sheet_path, batch_slugs in sheet_batches:
+                    if sheet_path is None:
+                        continue
+                    needed = [s for s in batch_slugs if s in remaining_rescue]
+                    if not needed:
+                        continue
+                    sheet = Image.open(sheet_path).convert("RGBA")
+                    cw, ch = sheet.width // 4, sheet.height // 4
+                    for idx, slug in enumerate(batch_slugs):
+                        if slug not in needed:
+                            continue
+                        r, c = divmod(idx, 4)
+                        px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
+                        cell = sheet.crop(
+                            (c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py)
+                        )
+                        if slug == "geodesic-stargazer-dome-tent":
+                            rescued = rescue_geodesic_dome(cell)
+                        else:
+                            rescued = rescue_thin_cell(cell)
+                        (items_dir / f"{slug}.webp").write_bytes(
+                            encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
+                        )
+                        print(f"RESCUED {slug}")
+    else:
+        if not args.skip_slice:
+            for idx, (sheet_path, batch_slugs) in enumerate(sheet_batches, start=1):
+                if idx == 1 and not args.reslice_sheet1:
+                    if all((items_dir / f"{s}.webp").exists() for s in batch_slugs):
+                        print("Sheet 1 already preserved (16/16 WebPs); skipping slice.")
+                        continue
+                if sheet_path is None:
+                    raise FileNotFoundError(f"Missing sheet {idx} in {RAW_DIR}")
+                print(f"Slicing Sheet {idx} ({sheet_path.name}) -> {len(batch_slugs)} items...")
+                slice_grid_sheet(
+                    sheet_path,
+                    rows=4,
+                    cols=4,
+                    slugs=batch_slugs,
+                    output_dir=items_dir,
+                    use_rembg=True,
+                )
+
+        if rescue_slugs and not args.skip_slice:
+            for sheet_path, batch_slugs in sheet_batches:
+                if sheet_path is None:
+                    continue
+                needed = [
+                    s for s in batch_slugs
+                    if s in rescue_slugs or s == "geodesic-stargazer-dome-tent"
+                ]
+                if not needed:
+                    continue
+                sheet = Image.open(sheet_path).convert("RGBA")
+                cw, ch = sheet.width // 4, sheet.height // 4
+                for idx, slug in enumerate(batch_slugs):
+                    if slug not in needed:
+                        continue
+                    r, c = divmod(idx, 4)
+                    px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
+                    cell = sheet.crop((c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py))
+                    if slug == "geodesic-stargazer-dome-tent":
+                        rescued = rescue_geodesic_dome(cell)
+                    else:
+                        rescued = rescue_thin_cell(cell)
+                    (items_dir / f"{slug}.webp").write_bytes(
+                        encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
+                    )
+                    print(f"RESCUED {slug}")
 
     bg_size = bg_dest.stat().st_size
     assert bg_size <= MAX_BG_WEBP_BYTES, f"bg.webp too big: {bg_size}"
@@ -1631,10 +1914,13 @@ def main() -> None:
 
     audit_png = AUDIT_DIR / "lakeside-camp_expand48_dark_audit.png"
     render_dark_audit(items_dir, slugs[16:48], audit_png)
+    replace_audit_png = AUDIT_DIR / "lakeside-camp_replace_dark_audit.png"
+    render_dark_audit(items_dir, REPLACEMENT_SHEET_SPEC[3], replace_audit_png)
     ambient = analyze_scene_ambient(bg_dest)
     write_ts_config(CONFIG_OUT, ambient, item_metas)
     write_seed_sql(SQL_OUT)
-    print(f"AUDIT (32 new items): {audit_png}")
+    print(f"AUDIT (32 items): {audit_png}")
+    print(f"AUDIT (8 replacements): {replace_audit_png}")
     print(f"AMBIENT: {ambient}")
     print(f"CONFIG: {CONFIG_OUT}")
     print(f"SQL: {SQL_OUT}")

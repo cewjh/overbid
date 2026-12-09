@@ -53,11 +53,25 @@ DEFAULT_RESCUE_SLUGS: set[str] = {
     "garlic-strained-yogurt-drizzle",
     "mint-toothpaste-squeeze",
     "spicy-adana-salgam-glass",
-    "mixed-street-pickle-jar",
-    "pistachio-baklava-side-plate",
     "spiced-pickle-juice-cup",
-    "stuffed-mussels-side-plate",
 }
+
+REPLACEMENT_SHEET_SPEC = (
+    "sheet_raw_replace_9",
+    3,
+    3,
+    [
+        "jalapeno-pickle-rings",
+        "crispy-french-fries-wrap",
+        "shredded-white-cabbage-slaw",
+        "charred-green-sivri-peppers",
+        "purslane-fresh-leaves",
+        "sumac-lavash-crunch-chips",
+        "diced-shepherd-salad-mix",
+        "spicy-antep-ezme-spoonful",
+        "diced-pickled-beetroot",
+    ],
+)
 
 # Calibrated from inspected bg_raw.jpg & browser screenshots: wide horizontal bed centered on the lavash.
 WRAP_QUAD = {
@@ -739,56 +753,56 @@ ITEMS_SPEC = [
         "pass_en": ["Passing on roasted kapya strips."],
     },
     {
-        "slug": "juicy-lemon-wedges",
-        "name_tr": "Sıkmalık Taze Limon Dilimleri",
-        "name_en": "Fresh Juicy Lemon Wedges",
-        "desc_tr": "Taze kesilmiş, bol sulu parlak sarı sıkmalık limon dilimleri.",
-        "desc_en": "Two plump bright-yellow freshly cut juicy lemon wedges showing glistening pulp segments.",
+        "slug": "jalapeno-pickle-rings",
+        "name_tr": "Turşu Jalapeno Dilimleri",
+        "name_en": "Pickled Jalapeño Rings",
+        "desc_tr": "Salamura edilmiş, ekşi ve ateşli kıtır yeşil jalapeno biber halkaları.",
+        "desc_en": "Brined tangy-hot green pickled jalapeño pepper rings adding sharp zesty heat.",
         "zone": "wrap_interior",
         "layer_band": "topping",
         "scatter_count": 2,
-        "max_rotation_deg": 30,
-        "allow_flip_x": True,
-        "height_class": "low",
-        "physical_scale": 0.52,
-        "real_size_cm": 6.0,
-        "base_value": 82,
-        "trap_score": 0,
-        "synergy_tags": ["fresh", "tangy", "classic"],
-        "anti_synergy_tags": ["trap"],
-        "slot_key": "wrap_topping",
-        "win_tr": ["Taze limon dilimleri sıkılmaya hazır şekilde yerini aldı!"],
-        "win_en": ["Fresh juicy lemon wedges locked in for bright citrus lift!"],
-        "overpay_tr": ["Limonun tanesine narenciye bahçesi parası verdik."],
-        "overpay_en": ["Paid orchard luxury pricing for lemon wedges."],
-        "pass_tr": ["Nar ekşisi varsa limona gerek yok."],
-        "pass_en": ["Skipping fresh lemon wedges."],
-    },
-    {
-        "slug": "spiced-crunchy-chickpeas",
-        "name_tr": "Baharatlı Kıtır Nohut",
-        "name_en": "Spiced Crunchy Roasted Chickpeas",
-        "desc_tr": "Kimyon ve kırmızı toz biberle fırınlanmış kıtır kavrulmuş nohut taneleri.",
-        "desc_en": "Small loose scatter of cumin-and-paprika-dusted crispy roasted golden chickpeas.",
-        "zone": "wrap_interior",
-        "layer_band": "topping",
-        "scatter_count": 4,
-        "max_rotation_deg": 40,
+        "max_rotation_deg": 36,
         "allow_flip_x": True,
         "height_class": "low",
         "physical_scale": 0.50,
-        "real_size_cm": 5.6,
-        "base_value": 66,
+        "real_size_cm": 5.8,
+        "base_value": 76,
         "trap_score": 0,
-        "synergy_tags": ["crunch", "spicy", "street"],
+        "synergy_tags": ["spicy", "tangy", "crunch"],
         "anti_synergy_tags": ["trap"],
         "slot_key": "wrap_topping",
-        "win_tr": ["Baharatlı kıtır nohutlar dürümün içine çıtırtı serpti!"],
-        "win_en": ["Spiced crispy roasted chickpeas scattered for crunch!"],
-        "overpay_tr": ["Bir avuç nohuda kuruyemişçi dükkanı açtık."],
-        "overpay_en": ["Overpaid for roasted spiced chickpeas."],
-        "pass_tr": ["Nohut dürümün içinde yuvarlanmasın."],
-        "pass_en": ["Passing on the crunchy chickpeas."],
+        "win_tr": ["Turşu jalapeno halkaları dürüme keskin bir ateş kattı!"],
+        "win_en": ["Pickled jalapeño rings locked in for sharp tangy heat!"],
+        "overpay_tr": ["İki halka jalapenoya Meksika uçak bileti ödedik."],
+        "overpay_en": ["Paid imported spice prices for a handful of jalapeño rings."],
+        "pass_tr": ["Acısı Urfa isotla yeter, jalapeno kalsın."],
+        "pass_en": ["Passing on the jalapeño rings this round."],
+    },
+    {
+        "slug": "sumac-lavash-crunch-chips",
+        "name_tr": "Sumaklı Çıtır Lavaş Kıtırı",
+        "name_en": "Sumac Crispy Lavash Chips",
+        "desc_tr": "Zeytinyağı ve mayhoş sumakla fırınlanmış altın sarısı çıtır lavaş üçgenleri.",
+        "desc_en": "Oven-crisped golden lavash triangles dusted with olive oil and tangy burgundy sumac.",
+        "zone": "wrap_interior",
+        "layer_band": "topping",
+        "scatter_count": 2,
+        "max_rotation_deg": 36,
+        "allow_flip_x": True,
+        "height_class": "low",
+        "physical_scale": 0.56,
+        "real_size_cm": 6.8,
+        "base_value": 78,
+        "trap_score": 0,
+        "synergy_tags": ["crunch", "tangy", "street"],
+        "anti_synergy_tags": ["trap"],
+        "slot_key": "wrap_topping",
+        "win_tr": ["Sumaklı çıtır lavaş kıtırları her ısırığa ses verdi!"],
+        "win_en": ["Sumac crispy lavash chips scattered for authentic wrap crunch!"],
+        "overpay_tr": ["Fırınlanmış üç parça lavaşa fırın kirası ödedik."],
+        "overpay_en": ["Overpaid for crispy sumac-dusted lavash triangles."],
+        "pass_tr": ["Dürüm zaten lavaşta, kıtırı eksik olsun."],
+        "pass_en": ["Skipping the lavash crunch chips."],
     },
     {
         "slug": "thin-cucumber-ribbons",
@@ -817,30 +831,30 @@ ITEMS_SPEC = [
         "pass_en": ["Skipping the cucumber ribbons."],
     },
     {
-        "slug": "toasted-walnut-crumbles",
-        "name_tr": "Kavrulmuş Ceviz İçi Parçaları",
-        "name_en": "Toasted Anatolian Walnut Halves",
-        "desc_tr": "Hafif kavrulmuş, çıtır ve yağlı iri Anadolu ceviz içi parçaları.",
-        "desc_en": "Three golden toasted Anatolian walnut halves and chunky broken walnut pieces.",
+        "slug": "diced-pickled-beetroot",
+        "name_tr": "Küp Pancar Turşusu",
+        "name_en": "Diced Pickled Beetroot",
+        "desc_tr": "Yakut kırmızısı şalgamlı salamura suyundan çıkmış küp doğranmış kıtır pancar turşusu.",
+        "desc_en": "Deep ruby-magenta diced pickled beetroot cubes with crisp tangy earthy bite.",
         "zone": "wrap_interior",
         "layer_band": "topping",
-        "scatter_count": 3,
-        "max_rotation_deg": 36,
+        "scatter_count": 2,
+        "max_rotation_deg": 32,
         "allow_flip_x": True,
         "height_class": "low",
         "physical_scale": 0.52,
         "real_size_cm": 6.0,
-        "base_value": 79,
+        "base_value": 69,
         "trap_score": 0,
-        "synergy_tags": ["crunch", "classic", "savory"],
+        "synergy_tags": ["tangy", "crunch", "topping"],
         "anti_synergy_tags": ["trap"],
         "slot_key": "wrap_topping",
-        "win_tr": ["Kavrulmuş ceviz içleri çiğköfteyle muhteşem buluştu!"],
-        "win_en": ["Toasted Anatolian walnut halves scattered over the wrap!"],
-        "overpay_tr": ["Cevizin kilosunu altından hesapladılar."],
-        "overpay_en": ["Paid truffle rates for toasted walnuts."],
-        "pass_tr": ["Cevizsiz daha hafif olsun."],
-        "pass_en": ["Leaving the walnut crumbles."],
+        "win_tr": ["Küp pancar turşuları dürüme yakut rengi ve ekşilik kattı!"],
+        "win_en": ["Ruby diced pickled beetroot cubes scattered cleanly inside!"],
+        "overpay_tr": ["İki küp pancara mücevher değerlemesi yaptırdık."],
+        "overpay_en": ["Paid artisan cellar pricing for pickled beetroot cubes."],
+        "pass_tr": ["Pancar turşusu tabakta kalsın."],
+        "pass_en": ["Leaving the pickled beetroot behind."],
     },
     {
         "slug": "sumac-red-onion-ribbons",
@@ -869,30 +883,30 @@ ITEMS_SPEC = [
         "pass_en": ["Passing on sumac red onions."],
     },
     {
-        "slug": "smoky-roasted-eggplant-bits",
-        "name_tr": "Közlenmiş Patlıcan Parçaları",
-        "name_en": "Smoky Charred Eggplant Slices",
-        "desc_tr": "Zeytinyağıyla parlatılmış, ipeksi dokulu közlenmiş Anadolu patlıcan dilimleri.",
-        "desc_en": "Silky smoky charred Anatolian eggplant slices brushed lightly with olive oil.",
+        "slug": "spicy-antep-ezme-spoonful",
+        "name_tr": "Acılı Antep Ezmesi",
+        "name_en": "Spicy Antep Tomato-Pepper Ezme",
+        "desc_tr": "Zırhtan çekilmiş domates, acı biber, nar ekşisi ve maydanozlu bol lezzetli Antep ezmesi.",
+        "desc_en": "Vibrant minced spicy Antep tomato-and-pepper ezme relish with fresh herbs and pomegranate glaze.",
         "zone": "wrap_interior",
         "layer_band": "topping",
-        "scatter_count": 3,
-        "max_rotation_deg": 26,
+        "scatter_count": 2,
+        "max_rotation_deg": 24,
         "allow_flip_x": True,
         "height_class": "low",
-        "physical_scale": 0.57,
-        "real_size_cm": 6.6,
-        "base_value": 72,
+        "physical_scale": 0.52,
+        "real_size_cm": 6.2,
+        "base_value": 81,
         "trap_score": 0,
-        "synergy_tags": ["savory", "classic", "topping"],
+        "synergy_tags": ["spicy", "savory", "classic"],
         "anti_synergy_tags": ["trap"],
         "slot_key": "wrap_topping",
-        "win_tr": ["Köz patlıcan parçaları dürüme kadife gibi lezzet kattı!"],
-        "win_en": ["Smoky charred eggplant slices layered smoothly!"],
-        "overpay_tr": ["Köz patlıcana şef tadım menüsü fiyatı verdik."],
-        "overpay_en": ["Overpaid for smoky roasted eggplant."],
-        "pass_tr": ["Patlıcansız sade dürüm iyidir."],
-        "pass_en": ["Skipping roasted eggplant this round."],
+        "win_tr": ["Zırh kıyması Antep ezmesi dürüme ocakbaşı imzası attı!"],
+        "win_en": ["Spicy Antep tomato-pepper ezme layered boldly over the cigkofte!"],
+        "overpay_tr": ["Bir kaşık ezmeye kebapçı masası hesabı ödedik."],
+        "overpay_en": ["Paid full meze-platter rates for a spoonful of Antep ezme."],
+        "pass_tr": ["Ezme meze tabağında kalsın."],
+        "pass_en": ["Skipping the Antep ezme spoonful."],
     },
     {
         "slug": "crispy-fried-shallot-bits",
@@ -935,7 +949,7 @@ ITEMS_SPEC = [
         "physical_scale": 0.51,
         "real_size_cm": 5.8,
         "base_value": 62,
-        "trap_score": 5,
+        "trap_score": 0,
         "synergy_tags": ["street", "crunch", "topping"],
         "anti_synergy_tags": ["trap"],
         "slot_key": "wrap_topping",
@@ -948,30 +962,30 @@ ITEMS_SPEC = [
     },
     # --- Sheet 3 (Items 33-48) ---
     {
-        "slug": "sliced-ripe-avocado-fan",
-        "name_tr": "Dilimlenmiş Olgun Avokado",
-        "name_en": "Sliced Ripe Avocado Fan",
-        "desc_tr": "Kremsi kıvamda olgunlaşmış, ince dilimli zümrüt yeşili avokado yelpazesi.",
-        "desc_en": "Three crescent slices of creamy emerald-green ripe avocado fanned cleanly.",
+        "slug": "diced-shepherd-salad-mix",
+        "name_tr": "İnce Kıyım Çoban Salata",
+        "name_en": "Finely Diced Shepherd Salad",
+        "desc_tr": "Küp doğranmış sulu domates, körpe salatalık, yeşil sivri biber ve taze maydanoz harmanı.",
+        "desc_en": "Crisp finely diced Turkish shepherd salad mix of ripe tomatoes, cucumbers, green chilies, and parsley.",
         "zone": "wrap_interior",
         "layer_band": "topping",
         "scatter_count": 2,
-        "max_rotation_deg": 22,
+        "max_rotation_deg": 26,
         "allow_flip_x": True,
         "height_class": "low",
-        "physical_scale": 0.60,
-        "real_size_cm": 7.2,
-        "base_value": 76,
+        "physical_scale": 0.54,
+        "real_size_cm": 6.6,
+        "base_value": 75,
         "trap_score": 0,
-        "synergy_tags": ["fresh", "cool", "topping"],
+        "synergy_tags": ["fresh", "classic", "topping"],
         "anti_synergy_tags": ["trap"],
         "slot_key": "wrap_topping",
-        "win_tr": ["Olgun avokado dilimleri acıyı kremsi dokusuyla dengeledi!"],
-        "win_en": ["Creamy ripe avocado slices fanned cleanly inside the wrap!"],
-        "overpay_tr": ["Avokadoya lüks kahvaltı kasesi fiyatı ödedik."],
-        "overpay_en": ["Paid brunch-cafe luxury rates for three avocado slices."],
-        "pass_tr": ["Geleneksel dürüme avokado girmesin."],
-        "pass_en": ["Keeping it classic — passing on avocado."],
+        "win_tr": ["İnce kıyım çoban salata dürüme bahar ferahlığı getirdi!"],
+        "win_en": ["Finely diced shepherd salad tossed cleanly into the wrap!"],
+        "overpay_tr": ["Bir kaşık çoban salataya yazlık restoran hesabı verdik."],
+        "overpay_en": ["Steep bid for finely diced shepherd salad."],
+        "pass_tr": ["Domates ve yeşilliği ayrı seçerim."],
+        "pass_en": ["Passing on the diced shepherd salad."],
     },
     {
         "slug": "pickled-turnip-pink-slices",
@@ -1250,30 +1264,30 @@ ITEMS_SPEC = [
         "pass_en": ["Passing on the salgam glass."],
     },
     {
-        "slug": "mixed-street-pickle-jar",
-        "name_tr": "Karışık Lahana & Biber Turşusu Kavanozu",
-        "name_en": "Mixed Street Pickle Glass Jar",
-        "desc_tr": "Pembe lahana, acı biber ve kornişon dolu el yapımı sokak arabası cam turşu kavanozu.",
-        "desc_en": "Unbranded clear glass street-cart pickle jar packed with pink cabbage, green chilies, and cucumbers.",
-        "zone": "counter_side",
-        "layer_band": None,
-        "scatter_count": 1,
-        "max_rotation_deg": 0,
-        "allow_flip_x": False,
-        "height_class": "tall",
-        "physical_scale": 1.04,
-        "real_size_cm": 15,
-        "base_value": 74,
+        "slug": "purslane-fresh-leaves",
+        "name_tr": "Taze Semizotu Yaprakları",
+        "name_en": "Fresh Purslane Leaves",
+        "desc_tr": "Etli, serin ve hafif mayhoş taze bahçe semizotu filizleri ve yaprakları.",
+        "desc_en": "Crisp succulent bright-green fresh garden purslane sprigs with tender stems.",
+        "zone": "wrap_interior",
+        "layer_band": "core",
+        "scatter_count": 2,
+        "max_rotation_deg": 20,
+        "allow_flip_x": True,
+        "height_class": "low",
+        "physical_scale": 0.62,
+        "real_size_cm": 7.8,
+        "base_value": 70,
         "trap_score": 0,
-        "synergy_tags": ["crunch", "tangy", "classic"],
+        "synergy_tags": ["greens", "fresh", "herb"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "counter_side",
-        "win_tr": ["Koca kavanoz sokak turşusu tezgahın baş köşesine yerleşti!"],
-        "win_en": ["Mixed street pickle jar claimed for the counter!"],
-        "overpay_tr": ["Turşu kavanozuna antika müzayedesi fiyatı ödedik."],
-        "overpay_en": ["Paid antique glass prices for a jar of street pickles."],
-        "pass_tr": ["Bir kavanoz turşu fazla gelir."],
-        "pass_en": ["Leaving the full pickle jar behind."],
+        "slot_key": "wrap_greens",
+        "win_tr": ["Taze semizotu yaprakları acının üstüne serinlik serdi!"],
+        "win_en": ["Fresh crisp purslane leaves tucked cleanly over the cigkofte!"],
+        "overpay_tr": ["Bir tutam semizotuna organik çiftlik hissesi aldık."],
+        "overpay_en": ["Paid organic farmer's market pricing for purslane leaves."],
+        "pass_tr": ["Semizotu cacığa kalsın."],
+        "pass_en": ["Skipping the purslane sprigs."],
     },
     {
         "slug": "chilled-churned-ayran-jug",
@@ -1302,56 +1316,56 @@ ITEMS_SPEC = [
         "pass_en": ["Passing on the full ayran pitcher."],
     },
     {
-        "slug": "pistachio-baklava-side-plate",
-        "name_tr": "Fıstıklı Baklava Tabağı",
-        "name_en": "Crispy Pistachio Baklava Side Plate",
-        "desc_tr": "Dürüm sonrası kapanış için bol Antep fıstıklı çıtır iki dilim baklava tabağı.",
-        "desc_en": "Two crisp golden syrup-glazed pistachio baklava diamonds on a brass-rimmed saucer.",
-        "zone": "counter_side",
-        "layer_band": None,
-        "scatter_count": 1,
-        "max_rotation_deg": 0,
-        "allow_flip_x": False,
+        "slug": "crispy-french-fries-wrap",
+        "name_tr": "Çıtır Patates Kızartması",
+        "name_en": "Crispy Golden French Fries",
+        "desc_tr": "Dışı altın çıtır, hafif pul biber serpilmiş sokak dürümü usulü taze patates kızartması.",
+        "desc_en": "Crispy golden-brown hand-cut french fries lightly dusted with red chili flakes.",
+        "zone": "wrap_interior",
+        "layer_band": "topping",
+        "scatter_count": 2,
+        "max_rotation_deg": 28,
+        "allow_flip_x": True,
         "height_class": "low",
-        "physical_scale": 1.08,
-        "real_size_cm": 16,
-        "base_value": 84,
+        "physical_scale": 0.58,
+        "real_size_cm": 7.2,
+        "base_value": 80,
         "trap_score": 0,
-        "synergy_tags": ["sweet", "classic", "street"],
+        "synergy_tags": ["crunch", "street", "savory"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "counter_side",
-        "win_tr": ["Acılı çiğköftenin ardından fıstıklı baklava tabağı geldi!"],
-        "win_en": ["Crispy pistachio baklava plate completes the feast!"],
-        "overpay_tr": ["İki dilim baklavaya Gaziantep bileti kestik."],
-        "overpay_en": ["Paid gold-bullion prices for two slices of baklava."],
-        "pass_tr": ["Tatlıya yer kalmadı."],
-        "pass_en": ["Too full for baklava dessert."],
+        "slot_key": "wrap_topping",
+        "win_tr": ["Çıtır patates kızartması dürüme efsane sokak lezzeti kattı!"],
+        "win_en": ["Crispy golden french fries tucked straight into the wrap!"],
+        "overpay_tr": ["Bir tutam patatese Belçika bileti kestik."],
+        "overpay_en": ["Paid gourmet steakhouse prices for wrap fries."],
+        "pass_tr": ["Dürümde patates olmadan da doyarım."],
+        "pass_en": ["Skipping french fries on this wrap."],
     },
     {
-        "slug": "extra-lemon-chili-bowl",
-        "name_tr": "Ekstra Limon & Acı Biber Kasesi",
-        "name_en": "Extra Lemon Wedges & Chili Bowl",
-        "desc_tr": "Dövme bakır kasede yedek taze limon dilimleri ve acı turşu biberler.",
-        "desc_en": "Small hammered copper side bowl filled with extra fresh lemon wedges and pickled chilis.",
-        "zone": "counter_side",
-        "layer_band": None,
-        "scatter_count": 1,
-        "max_rotation_deg": 0,
-        "allow_flip_x": False,
+        "slug": "charred-green-sivri-peppers",
+        "name_tr": "Közlenmiş Yeşil Sivri Biber",
+        "name_en": "Charred Green Sivri Peppers",
+        "desc_tr": "Izgarada hafif közlenip kabarcıklanmış, tatlı-acı yeşil Anadolu sivri biberleri.",
+        "desc_en": "Blistered grill-charred bright-green Turkish sivri peppers bringing smoky heat.",
+        "zone": "wrap_interior",
+        "layer_band": "topping",
+        "scatter_count": 2,
+        "max_rotation_deg": 24,
+        "allow_flip_x": True,
         "height_class": "low",
-        "physical_scale": 0.94,
-        "real_size_cm": 13,
-        "base_value": 68,
+        "physical_scale": 0.58,
+        "real_size_cm": 7.4,
+        "base_value": 74,
         "trap_score": 0,
-        "synergy_tags": ["fresh", "spicy", "classic"],
+        "synergy_tags": ["spicy", "savory", "classic"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "counter_side",
-        "win_tr": ["Bakır kasede yedek limon ve biberler tezgaha kondu!"],
-        "win_en": ["Copper side bowl of extra lemons and pickled chilis ready!"],
-        "overpay_tr": ["Yan ikram kasesine biraz fazla açıldık."],
-        "overpay_en": ["Overpaid for the complimentary condiment bowl."],
-        "pass_tr": ["Dürümün içi zaten dolu."],
-        "pass_en": ["Passing on the extra side bowl."],
+        "slot_key": "wrap_topping",
+        "win_tr": ["Közlenmiş yeşil sivri biberler dürümün üstüne dumanlı lezzet serdi!"],
+        "win_en": ["Charred green sivri peppers tucked cleanly along the wrap!"],
+        "overpay_tr": ["Üç köz bibere ocakbaşı ustası bonusu verdik."],
+        "overpay_en": ["Overpaid for blistered green sivri peppers."],
+        "pass_tr": ["Köz biber dürümün dışında kalsın."],
+        "pass_en": ["Passing on the charred sivri peppers."],
     },
     {
         "slug": "spiced-pickle-juice-cup",
@@ -1380,30 +1394,30 @@ ITEMS_SPEC = [
         "pass_en": ["Skipping the pickle brine cup."],
     },
     {
-        "slug": "stuffed-mussels-side-plate",
-        "name_tr": "Limonlu Midye Dolma Tabağı",
-        "name_en": "Lemon Stuffed Mussels Side Plate",
-        "desc_tr": "Tarçınlı yenibaharlı iç pilavla doldurulmuş bol limonlu gece sokak lezzeti midye dolmalar.",
-        "desc_en": "Small oval ceramic street-food plate stacked with glossy black half-shell spiced rice stuffed mussels.",
-        "zone": "counter_side",
-        "layer_band": None,
-        "scatter_count": 1,
-        "max_rotation_deg": 0,
-        "allow_flip_x": False,
-        "height_class": "medium",
-        "physical_scale": 1.12,
-        "real_size_cm": 17,
-        "base_value": 86,
+        "slug": "shredded-white-cabbage-slaw",
+        "name_tr": "İnce Kıyım Beyaz Lahana",
+        "name_en": "Finely Shredded White Cabbage",
+        "desc_tr": "İncecik kıyılmış, maydanoz benekli gevrek ve sulu taze beyaz lahana salatası.",
+        "desc_en": "Crisp finely shredded pale-green white cabbage ribbons flecked with fresh parsley.",
+        "zone": "wrap_interior",
+        "layer_band": "core",
+        "scatter_count": 2,
+        "max_rotation_deg": 22,
+        "allow_flip_x": True,
+        "height_class": "low",
+        "physical_scale": 0.62,
+        "real_size_cm": 7.8,
+        "base_value": 68,
         "trap_score": 0,
-        "synergy_tags": ["street", "savory", "classic"],
+        "synergy_tags": ["greens", "crunch", "fresh"],
         "anti_synergy_tags": ["trap"],
-        "slot_key": "counter_side",
-        "win_tr": ["Limonlu midye dolma tabağı gece ziyafetini tamamladı!"],
-        "win_en": ["Lemon-topped stuffed mussels plate joins the cigkofte counter!"],
-        "overpay_tr": ["Tek tabak midyeye balıkçı teknesi kiraladık."],
-        "overpay_en": ["Paid seafood-platter money for street midye dolma."],
-        "pass_tr": ["Sadece çiğköfteyle yetiniyorum."],
-        "pass_en": ["Passing on the stuffed mussels plate."],
+        "slot_key": "wrap_greens",
+        "win_tr": ["İnce kıyım beyaz lahana dürümün çıtır yatağını kurdu!"],
+        "win_en": ["Finely shredded white cabbage layered crisp inside the wrap!"],
+        "overpay_tr": ["İki tutam lahanaya salata barı açtık."],
+        "overpay_en": ["Paid steep produce rates for shredded cabbage."],
+        "pass_tr": ["Göbek marul yeter, lahana kalsın."],
+        "pass_en": ["Passing on the shredded white cabbage."],
     },
 ]
 
@@ -1414,6 +1428,47 @@ def _resolve_raw_image(stem: str) -> Path:
         if cand.exists():
             return cand
     raise FileNotFoundError(f"Expected {RAW_DIR / stem}.{{png,jpg,jpeg,webp}}")
+
+
+def strip_stray_components(image: Image.Image, min_ratio: float = 0.05) -> Image.Image:
+    """Drop tiny disconnected alpha islands/droplets (< min_ratio of main cluster) and re-crop."""
+    from collections import deque
+
+    rgba = image.convert("RGBA")
+    arr = np.array(rgba)
+    mask = arr[:, :, 3] > 20
+    h, w = mask.shape
+    vis = np.zeros((h, w), dtype=bool)
+    comps: list[list[tuple[int, int]]] = []
+    for y in range(h):
+        for x in range(w):
+            if mask[y, x] and not vis[y, x]:
+                q: deque[tuple[int, int]] = deque([(x, y)])
+                vis[y, x] = True
+                pts: list[tuple[int, int]] = []
+                while q:
+                    cx, cy = q.popleft()
+                    pts.append((cx, cy))
+                    for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                        if 0 <= nx < w and 0 <= ny < h and mask[ny, nx] and not vis[ny, nx]:
+                            vis[ny, nx] = True
+                            q.append((nx, ny))
+                comps.append(pts)
+    if not comps:
+        return rgba
+    largest = max(len(c) for c in comps)
+    threshold = max(25, int(largest * min_ratio))
+    keep = np.zeros((h, w), dtype=bool)
+    for comp in comps:
+        if len(comp) >= threshold:
+            for px_i, py_i in comp:
+                keep[py_i, px_i] = True
+    # Preserve anti-aliased fringe pixels adjacent to kept components
+    keep_dilated = keep.copy()
+    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+        keep_dilated |= np.roll(np.roll(keep, dy, axis=0), dx, axis=1)
+    arr[~keep_dilated] = (0, 0, 0, 0)
+    return crop_alpha_bounds(Image.fromarray(arr, mode="RGBA"))
 
 
 def rescue_thin_cell(cell: Image.Image) -> Image.Image:
@@ -1557,10 +1612,9 @@ def analyze_scene_ambient(bg_webp: Path) -> dict[str, object]:
     }
 
 
-def render_dark_audit(items_dir: Path, slugs: list[str], out_png: Path) -> None:
+def render_dark_audit(items_dir: Path, slugs: list[str], out_png: Path, cols: int = 4) -> None:
     cell = 220
     pad = 16
-    cols = 4
     rows = max(1, (len(slugs) + cols - 1) // cols)
     canvas = Image.new("RGB", (cols * cell, rows * cell), (20, 24, 33))
     for idx, slug in enumerate(slugs):
@@ -1580,6 +1634,9 @@ def _sql_quote(value: str) -> str:
 
 
 def write_seed_sql(out_sql: Path) -> None:
+    active_ids_sql = ", ".join(
+        _sql_quote(f"{THEME_SLUG}-{item['slug']}") for item in ITEMS_SPEC
+    )
     lines: list[str] = [
         "-- Idempotent D1 seed for cigkofte-durum layered 2.5D scene (48 items, R2-backed)",
         "INSERT INTO themes (id, slug, title_tr, title_en, desc_tr, desc_en, layout_mode, aspect_ratio, bg_r2_key, is_active, created_at) "
@@ -1589,6 +1646,7 @@ def write_seed_sql(out_sql: Path) -> None:
         f"{_sql_quote('Build the ultimate lavash cigkofte wrap with crisp lettuce, hand-kneaded patties, woven tomatoes, radish, pickles, crunchy chips, and glossy pomegranate glaze while dodging party traps.')}, "
         f"'scene_slots', '16:9', {_sql_quote(BG_KEY)}, 1, 1700000003000) "
         "ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, title_tr=excluded.title_tr, title_en=excluded.title_en, desc_tr=excluded.desc_tr, desc_en=excluded.desc_en, layout_mode=excluded.layout_mode, aspect_ratio=excluded.aspect_ratio, bg_r2_key=excluded.bg_r2_key, is_active=1;",
+        f"DELETE FROM items WHERE theme_id = {_sql_quote(THEME_ID)} AND id NOT IN ({active_ids_sql});",
     ]
 
     for idx, item in enumerate(ITEMS_SPEC):
@@ -2160,6 +2218,11 @@ def main() -> None:
         action="store_true",
         help="Re-slice Sheet 1 and legacy spreads even if existing WebPs are already present",
     )
+    parser.add_argument(
+        "--slice-replacements",
+        action="store_true",
+        help="Slice only the 9 replacement items from sheet_raw_replace_9 without touching existing 39 items or 4 spreads",
+    )
     args = parser.parse_args()
 
     bg_dest = R2_OUT_DIR / "bg.webp"
@@ -2185,7 +2248,29 @@ def main() -> None:
         ("extra-spicy-isot-cigkofte", "extra-spicy-isot-cigkofte-spread", 202),
     ]
 
-    if not args.skip_slice and not args.rescue_only:
+    rep_stem, rep_rows, rep_cols, rep_slugs = REPLACEMENT_SHEET_SPEC
+    rep_sheet_path = _find_sheet(rep_stem)
+
+    if args.slice_replacements:
+        if rep_sheet_path is None:
+            raise FileNotFoundError(f"Missing replacement sheet {rep_stem}.* in {RAW_DIR}")
+        if not args.skip_slice and not args.rescue_only:
+            print(
+                f"Slicing replacement sheet ({rep_sheet_path.name}, {rep_rows}x{rep_cols}) -> {len(rep_slugs)} items..."
+            )
+            slice_grid_sheet(
+                rep_sheet_path,
+                rows=rep_rows,
+                cols=rep_cols,
+                slugs=rep_slugs,
+                output_dir=items_dir,
+                use_rembg=True,
+            )
+            for slug in rep_slugs:
+                p = items_dir / f"{slug}.webp"
+                cleaned = strip_stray_components(Image.open(p))
+                p.write_bytes(encode_webp_under_limit(cleaned, max_bytes=MAX_ITEM_WEBP_BYTES))
+    elif not args.skip_slice and not args.rescue_only:
         for idx, (sheet_path, batch_slugs) in enumerate(sheet_batches, start=1):
             if idx == 1 and not args.reslice_sheet1:
                 if all((items_dir / f"{s}.webp").exists() for s in batch_slugs):
@@ -2219,29 +2304,48 @@ def main() -> None:
 
     rescue_slugs = {s.strip() for s in args.rescue.split(",") if s.strip()}
     if rescue_slugs and (not args.skip_slice or args.rescue_only):
-        for idx, (sheet_path, batch_slugs) in enumerate(sheet_batches, start=1):
-            if idx == 1 and not args.reslice_sheet1:
-                continue
-            if sheet_path is None:
-                continue
-            needed = [s for s in batch_slugs if s in rescue_slugs]
-            if not needed:
-                continue
-            sheet = Image.open(sheet_path).convert("RGBA")
-            cw, ch = sheet.width // 4, sheet.height // 4
-            for cell_idx, slug in enumerate(batch_slugs):
-                if slug not in needed:
+        if args.slice_replacements:
+            rep_needed = [s for s in rep_slugs if s in rescue_slugs]
+            if rep_needed and rep_sheet_path is not None:
+                rep_sheet = Image.open(rep_sheet_path).convert("RGBA")
+                cw, ch = rep_sheet.width // rep_cols, rep_sheet.height // rep_rows
+                for cell_idx, slug in enumerate(rep_slugs):
+                    if slug not in rep_needed:
+                        continue
+                    r, c = divmod(cell_idx, rep_cols)
+                    px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
+                    cell = rep_sheet.crop(
+                        (c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py)
+                    )
+                    rescued = rescue_thin_cell(cell)
+                    (items_dir / f"{slug}.webp").write_bytes(
+                        encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
+                    )
+                    print(f"RESCUED REPLACEMENT {slug}")
+        else:
+            for idx, (sheet_path, batch_slugs) in enumerate(sheet_batches, start=1):
+                if idx == 1 and not args.reslice_sheet1:
                     continue
-                r, c = divmod(cell_idx, 4)
-                px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
-                cell = sheet.crop(
-                    (c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py)
-                )
-                rescued = rescue_thin_cell(cell)
-                (items_dir / f"{slug}.webp").write_bytes(
-                    encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
-                )
-                print(f"RESCUED {slug}")
+                if sheet_path is None:
+                    continue
+                needed = [s for s in batch_slugs if s in rescue_slugs]
+                if not needed:
+                    continue
+                sheet = Image.open(sheet_path).convert("RGBA")
+                cw, ch = sheet.width // 4, sheet.height // 4
+                for cell_idx, slug in enumerate(batch_slugs):
+                    if slug not in needed:
+                        continue
+                    r, c = divmod(cell_idx, 4)
+                    px, py = max(2, int(cw * 0.02)), max(2, int(ch * 0.02))
+                    cell = sheet.crop(
+                        (c * cw + px, r * ch + py, (c + 1) * cw - px, (r + 1) * ch - py)
+                    )
+                    rescued = rescue_thin_cell(cell)
+                    (items_dir / f"{slug}.webp").write_bytes(
+                        encode_webp_under_limit(rescued, max_bytes=MAX_ITEM_WEBP_BYTES)
+                    )
+                    print(f"RESCUED {slug}")
 
     spread_slugs = [
         "hand-kneaded-cigkofte-spread",
@@ -2285,6 +2389,8 @@ def main() -> None:
     ]
     audit_png = AUDIT_DIR / "cigkofte-durum_expand48_dark_audit.png"
     render_dark_audit(items_dir, audit_slugs, audit_png)
+    replace_audit_png = AUDIT_DIR / "cigkofte-durum_replace_dark_audit.png"
+    render_dark_audit(items_dir, rep_slugs, replace_audit_png, cols=3)
     spreads_audit_png = AUDIT_DIR / "cigkofte-durum_spreads_dark_audit.png"
     render_spreads_dark_audit(items_dir, spread_slugs, spreads_audit_png)
     zone_debug_png = AUDIT_DIR / "cigkofte-durum_zone_debug.png"
@@ -2293,6 +2399,7 @@ def main() -> None:
     write_ts_config(CONFIG_OUT, ambient, item_metas, wrap_quad, boundary_polygon)
     write_seed_sql(SQL_OUT)
     print(f"AUDIT (32 new + 2 spreads): {audit_png}")
+    print(f"REPLACE_AUDIT (9 new): {replace_audit_png}")
     print(f"SPREADS_AUDIT: {spreads_audit_png}")
     print(f"ZONE_DEBUG: {zone_debug_png}")
     print(f"AMBIENT: {ambient}")
