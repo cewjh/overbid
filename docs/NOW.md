@@ -1,27 +1,25 @@
 # NOW — Current Workspace State
 
-- **Last updated:** 2026-12-06
-- **Current milestone:** Overbid v2 + Live 2.5D Scene Engine (`breakfast-table`, `lakeside-camp` & `cigkofte-durum`) — `https://overbid.cewjh-i.workers.dev` (9 themes, 286 total items).
+- **Last updated:** 2026-12-09
+- **Current milestone:** Overbid v2 + 48-Item Parity & Live 2.5D Engine — `https://overbid.cewjh-i.workers.dev` (**9 themes × 48 = 432 items**, all on Cloudflare R2).
 
-## Shipped in v2 (Tasks 1–9)
-1. **Collection Showcase & AI Final Scene (`task-1`):** Unified `CollectionShowcase` grid (tags hidden) and host ON/OFF `AiSceneSettings` (`top_k: 2` default via `GameRoomDO` `ctx.waitUntil`, R2 snapshot, and `scene_render_update` WS push).
-2. **Theme Asset Production Skill (`task-2`):** Packaged 4×4 DSLR sheet generation, BiRefNet alpha cutout + dark-bg audit, R2 CORS upload, and D1 seeding into [`.agents/skills/theme-asset-production/SKILL.md`](../.agents/skills/theme-asset-production/SKILL.md).
-3. **Editorial Auction House UI/UX (`task-3`):** Dual `gallery` / `salon` UI themes, `Playfair Display` + `Plus Jakarta Sans` + `JetBrains Mono`, Lobby settings drawer, shortcuts (`1`/`2`/`3`/`P`), and `<canvas>` PNG export.
-4. **Pizza Craft (`pizza-craft`, 48 items):** Added bilingual 4th theme (49 R2 WebP assets) and responsive theme selector grids.
-5. **Private Garage (`car-garage`, 48 vehicles):** Added bilingual 5th theme (49 R2 WebP assets) to live `HomePage.tsx` & `LobbyPage.tsx` selectors.
-6. **Desert Island Survival (`desert-island`, 48 items):** Added bilingual 6th theme (49 R2 WebP assets, 4 traps) to D1 & `FALLBACK_THEMES`.
-7. **Live 2.5D Scene Engine + Two Real-Time Themes (`breakfast-table` & `lakeside-camp`, 16 items each):** Shipped `sceneLayout.ts` PBD multi-zone compositor, Safari-native `octx.shadowBlur` cast shadows, water wave reflections (`isWaterZone`), 6-slot visual inventory strip, and `RoastPodium` `Canlı Sahne | Ürün Vitrini` (+ `AI Sahne`) toggle.
-8. **2.5D Scene Quality Gate & Skill:** Added pure TS `sceneQuality.ts` evaluator, Tier 1 screenshot regressions (`sceneQuality.test.ts`), Tier 2 150-combo per-theme sweep (`sceneQualityGate.test.ts`), and [`.agents/skills/scene-25d-quality/SKILL.md`](../.agents/skills/scene-25d-quality/SKILL.md).
-9. **Cigkofte Wrap + `layered_stack` Mode (`cigkofte-durum`, 16 items):** Extracted `polygonGeometry.ts`, `layeredLayout.ts`, and `drizzle.ts`; added 20-vertex `boundaryPolygon` containment, Bridson Poisson-disk scattering, interleaved Z-order, rotation/flip transforms, and Safari-safe Bezier sauce drizzles.
+## Shipped Recently
+1. **Collection Showcase & AI Final Scene (`task-1`):** `CollectionShowcase` grid + host ON/OFF `AiSceneSettings` (`GameRoomDO` `ctx.waitUntil`, R2 snapshot, `scene_render_update`).
+2. **Theme Asset & 2.5D Quality Skills:** DSLR 4×4 sheets + BiRefNet + `#141821` audit + R2 CORS + D1 seed ([`theme-asset-production`](../.agents/skills/theme-asset-production/SKILL.md)); physical scale + Safari-safe shadows + quality gates ([`scene-25d-quality`](../.agents/skills/scene-25d-quality/SKILL.md)).
+3. **Editorial Auction House UI (`task-3`) + 2.5D Mode Badges (`ui-25d-mode-badges`):** `gallery` / `salon` UI themes, shortcuts (`1`/`2`/`3`/`P`), Lobby drawer, `<canvas>` PNG export, shared `ThemeSelectorGrid` + `FALLBACK_THEMES`, and minimal `2.5D` + `FlaskConical` corner pill w/ tooltip.
+4. **48-Item Parity Across All 9 Themes (`432` total items, all on R2):**
+   - **Showcase (`6`):** `dream-room` (48), `pirate-ship` (48), `zombie-crew` (48), `pizza-craft` (48), `car-garage` (48), `desert-island` (48).
+   - **Live 2.5D (`3`):** `breakfast-table` (48), `lakeside-camp` (48, shore + lake), `cigkofte-durum` (48, `layered_stack` + `counter_side` + 4 spreads + 9 `drizzleStyle` sauces). Legacy `public/exp-assets/` migrated cleanly to R2 and removed.
+5. **2.5D Quality Gate (`250` combos/theme):** `sceneQuality.ts`, Tier 1 regressions (`sceneQuality.test.ts`), and Tier 2 250-trial sweep (`sceneQualityGate.test.ts`).
 
 ## Next, in Order
-1. Add GitHub `production` environment secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) in repo settings to activate automated GitHub Actions deploys (`.github/workflows/deploy.yml`).
-2. Monitor Workers AI (`flux-2-klein-4b` → `flux-1-schnell`) / Gemini / `fal.ai` final AI scene renders across live 9-theme matches.
+1. Add GitHub `production` secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID = 8e48bfbe0756e8e730d36d9a1b2f836a`) to enable automated `.github/workflows/deploy.yml`.
+2. Monitor Workers AI / Gemini / `fal.ai` final AI scene renders across live 9-theme matches.
 
 ## Locked Decisions
 - **Repo:** `cewjh/overbid` (`main`, strict `.gitignore` + pre-commit secret scan).
-- **Stack:** Monorepo `pnpm workspaces`; Live runtime TS (`React 19 + Vite + Tailwind v4 + Motion + Zustand + Howler.js` + `@cloudflare/vite-plugin` + `Hono` + `PartyServer` DO/SQLite + `Drizzle/D1` + `R2` + `Vercel AI SDK + Zod + CF AI Gateway + Langfuse OTLP`); Offline pipeline Python 3.13 + `uv` + `google-genai` + `rembg` + `DeepEval` + `Langfuse`.
+- **Stack:** `pnpm` monorepo; TS (`React 19 + Vite + Tailwind v4 + Motion + Zustand + Howler.js` + `@cloudflare/vite-plugin` + `Hono` + `PartyServer` DO/SQLite + `Drizzle/D1` + `R2` + `Vercel AI SDK + Zod + CF AI Gateway + Langfuse OTLP`); Python 3.13 + `uv` + `google-genai` + `rembg` + `DeepEval` + `Langfuse`.
 
 ## Standing Context (Read Only When Needed)
-- Archived Plans: [`overbid-mvp.md`](./plans/archive/overbid-mvp.md), [`task-1-showcase-and-ai-scene.md`](./plans/archive/task-1-showcase-and-ai-scene.md), [`task-2-theme-asset-skill.md`](./plans/archive/task-2-theme-asset-skill.md), [`task-3-ui-ux-redesign.md`](./plans/archive/task-3-ui-ux-redesign.md), [`theme-pizza.md`](./plans/archive/theme-pizza.md), [`theme-car-garage.md`](./plans/archive/theme-car-garage.md), [`theme-desert-island.md`](./plans/archive/theme-desert-island.md), [`exp-breakfast-live-scene.md`](./plans/archive/exp-breakfast-live-scene.md), [`scene-quality-testing.md`](./plans/archive/scene-quality-testing.md), [`theme-cigkofte-durum.md`](./plans/archive/theme-cigkofte-durum.md)
+- Archived Plans: `docs/plans/archive/` (`48-item-expansion-master.md`, `ui-25d-mode-badges.md`, `expand-*-48.md`, `overbid-mvp.md`, `task-1..3`, `theme-*.md`, `exp-breakfast-live-scene.md`, `scene-quality-testing.md`)
 - Architecture & Invariants: [`docs/ARCHITECTURE.md`](./ARCHITECTURE.md) | [`docs/INVARIANTS.md`](./INVARIANTS.md)
